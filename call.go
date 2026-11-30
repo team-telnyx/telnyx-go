@@ -477,8 +477,8 @@ type ConversationRelayEmbeddedConfigParam struct {
 	//     `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`,
 	//     `Max`, `TTS2`.
 	//   - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`,
-	//     `s1`. `VoiceId` is a Fish Voice-Library reference ID.
+	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
+	//     `VoiceId` is a Fish Voice-Library reference ID.
 	//   - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
 	//     Supported model: `tts-rt-v2`. Browse the catalog via the
 	//     [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -495,6 +495,14 @@ type ConversationRelayEmbeddedConfigParam struct {
 	// Custom key-value parameters forwarded to the relay session as assistant dynamic
 	// variables.
 	CustomParameters map[string]any `json:"custom_parameters,omitzero"`
+	// An opt-in array of outbound WebSocket message streams to subscribe to.
+	// Recognized values are `speaker-events` (sends `agentSpeaking` and
+	// `clientSpeaking` messages) and `tokens-played` (sends `tokensPlayed` messages
+	// carrying the text just played over text-to-speech). When omitted, none of these
+	// messages are sent. Unrecognized values are accepted and ignored. (The TeXML
+	// `<ConversationRelay events="...">` attribute accepts the equivalent
+	// space-separated string, which is normalized to this array.)
+	Events []string `json:"events,omitzero"`
 	// Controls when caller input can interrupt assistant speech. `any` allows speech
 	// or DTMF interruptions; `none` disables interruptions; `speech` allows speech
 	// only; `dtmf` allows DTMF only.
@@ -518,10 +526,10 @@ type ConversationRelayEmbeddedConfigParam struct {
 	// Engine to use for speech recognition. Legacy values `A` - `Google`, `B` -
 	// `Telnyx` are supported for backward compatibility. For Conversation Relay, use
 	// this field with `transcription_engine_config`; the `transcription` object is not
-	// supported.
-	//
-	// Any of "Google", "Telnyx", "Deepgram", "Azure", "xAI", "AssemblyAI",
-	// "Speechmatics", "Soniox", "A", "B".
+	// supported. Any other name is the unique name of a community-registered STT
+	// engine: its key goes in `transcription_engine_config.api_key_ref` and its model,
+	// if any, in `transcription_engine_config.transcription_model` — see
+	// [Community STT engines](/docs/voice/stt/community-engines).
 	TranscriptionEngine ConversationRelayEmbeddedConfigTranscriptionEngine `json:"transcription_engine,omitzero"`
 	// Engine-specific transcription settings for Conversation Relay. This accepts the
 	// same provider-specific options used by the Call Transcription Start command,
@@ -547,7 +555,10 @@ func (r *ConversationRelayEmbeddedConfigParam) UnmarshalJSON(data []byte) error 
 // Engine to use for speech recognition. Legacy values `A` - `Google`, `B` -
 // `Telnyx` are supported for backward compatibility. For Conversation Relay, use
 // this field with `transcription_engine_config`; the `transcription` object is not
-// supported.
+// supported. Any other name is the unique name of a community-registered STT
+// engine: its key goes in `transcription_engine_config.api_key_ref` and its model,
+// if any, in `transcription_engine_config.transcription_model` — see
+// [Community STT engines](/docs/voice/stt/community-engines).
 type ConversationRelayEmbeddedConfigTranscriptionEngine string
 
 const (
@@ -576,7 +587,6 @@ type ConversationRelayEmbeddedConfigVoiceSettingsUnionParam struct {
 	OfInworld    *shared.InworldVoiceSettingsParam  `json:",omitzero,inline"`
 	OfXai        *shared.XaiVoiceSettingsParam      `json:",omitzero,inline"`
 	OfSoniox     *SonioxVoiceSettingsParam          `json:",omitzero,inline"`
-	OfAssemblyai *AssemblyAIVoiceSettingsParam      `json:",omitzero,inline"`
 	paramUnion
 }
 
@@ -589,8 +599,7 @@ func (u ConversationRelayEmbeddedConfigVoiceSettingsUnionParam) MarshalJSON() ([
 		u.OfResemble,
 		u.OfInworld,
 		u.OfXai,
-		u.OfSoniox,
-		u.OfAssemblyai)
+		u.OfSoniox)
 }
 func (u *ConversationRelayEmbeddedConfigVoiceSettingsUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -615,8 +624,6 @@ func (u *ConversationRelayEmbeddedConfigVoiceSettingsUnionParam) asAny() any {
 		return u.OfXai
 	} else if !param.IsOmitted(u.OfSoniox) {
 		return u.OfSoniox
-	} else if !param.IsOmitted(u.OfAssemblyai) {
-		return u.OfAssemblyai
 	}
 	return nil
 }
@@ -753,8 +760,6 @@ func (u ConversationRelayEmbeddedConfigVoiceSettingsUnionParam) GetType() *strin
 		return (*string)(&vt.Type)
 	} else if vt := u.OfSoniox; vt != nil {
 		return (*string)(&vt.Type)
-	} else if vt := u.OfAssemblyai; vt != nil {
-		return (*string)(&vt.Type)
 	}
 	return nil
 }
@@ -791,7 +796,6 @@ func init() {
 		apijson.Discriminator[shared.InworldVoiceSettingsParam]("inworld"),
 		apijson.Discriminator[shared.XaiVoiceSettingsParam]("xai"),
 		apijson.Discriminator[SonioxVoiceSettingsParam]("soniox"),
-		apijson.Discriminator[AssemblyAIVoiceSettingsParam]("assemblyai"),
 	)
 }
 
@@ -829,8 +833,6 @@ func (r *ConversationRelayInterruptionSettingsParam) UnmarshalJSON(data []byte) 
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Language-specific TTS and transcription settings for Conversation Relay.
-//
 // The property Language is required.
 type ConversationRelayLanguageParam struct {
 	// BCP 47 language tag for this language configuration.
@@ -850,10 +852,11 @@ type ConversationRelayLanguageParam struct {
 	// Engine to use for speech recognition. Legacy values `A` - `Google`, `B` -
 	// `Telnyx` are supported for backward compatibility. When provided in a
 	// Conversation Relay language entry, Telnyx derives `transcription_provider` and
-	// `speech_model` for that language.
-	//
-	// Any of "Google", "Telnyx", "Deepgram", "Azure", "xAI", "AssemblyAI",
-	// "Speechmatics", "Soniox", "A", "B".
+	// `speech_model` for that language. Any other name is the unique name of a
+	// community-registered STT engine: its key goes in
+	// `transcription_engine_config.api_key_ref` and its model, if any, in
+	// `transcription_engine_config.transcription_model` — see
+	// [Community STT engines](/docs/voice/stt/community-engines).
 	TranscriptionEngine ConversationRelayLanguageTranscriptionEngine `json:"transcription_engine,omitzero"`
 	// Engine-specific transcription settings for Conversation Relay. This accepts the
 	// same provider-specific options used by the Call Transcription Start command,
@@ -879,7 +882,11 @@ func (r *ConversationRelayLanguageParam) UnmarshalJSON(data []byte) error {
 // Engine to use for speech recognition. Legacy values `A` - `Google`, `B` -
 // `Telnyx` are supported for backward compatibility. When provided in a
 // Conversation Relay language entry, Telnyx derives `transcription_provider` and
-// `speech_model` for that language.
+// `speech_model` for that language. Any other name is the unique name of a
+// community-registered STT engine: its key goes in
+// `transcription_engine_config.api_key_ref` and its model, if any, in
+// `transcription_engine_config.transcription_model` — see
+// [Community STT engines](/docs/voice/stt/community-engines).
 type ConversationRelayLanguageTranscriptionEngine string
 
 const (
@@ -908,7 +915,6 @@ type ConversationRelayLanguageVoiceSettingsUnionParam struct {
 	OfInworld    *shared.InworldVoiceSettingsParam  `json:",omitzero,inline"`
 	OfXai        *shared.XaiVoiceSettingsParam      `json:",omitzero,inline"`
 	OfSoniox     *SonioxVoiceSettingsParam          `json:",omitzero,inline"`
-	OfAssemblyai *AssemblyAIVoiceSettingsParam      `json:",omitzero,inline"`
 	paramUnion
 }
 
@@ -921,8 +927,7 @@ func (u ConversationRelayLanguageVoiceSettingsUnionParam) MarshalJSON() ([]byte,
 		u.OfResemble,
 		u.OfInworld,
 		u.OfXai,
-		u.OfSoniox,
-		u.OfAssemblyai)
+		u.OfSoniox)
 }
 func (u *ConversationRelayLanguageVoiceSettingsUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -947,8 +952,6 @@ func (u *ConversationRelayLanguageVoiceSettingsUnionParam) asAny() any {
 		return u.OfXai
 	} else if !param.IsOmitted(u.OfSoniox) {
 		return u.OfSoniox
-	} else if !param.IsOmitted(u.OfAssemblyai) {
-		return u.OfAssemblyai
 	}
 	return nil
 }
@@ -1085,8 +1088,6 @@ func (u ConversationRelayLanguageVoiceSettingsUnionParam) GetType() *string {
 		return (*string)(&vt.Type)
 	} else if vt := u.OfSoniox; vt != nil {
 		return (*string)(&vt.Type)
-	} else if vt := u.OfAssemblyai; vt != nil {
-		return (*string)(&vt.Type)
 	}
 	return nil
 }
@@ -1123,7 +1124,6 @@ func init() {
 		apijson.Discriminator[shared.InworldVoiceSettingsParam]("inworld"),
 		apijson.Discriminator[shared.XaiVoiceSettingsParam]("xai"),
 		apijson.Discriminator[SonioxVoiceSettingsParam]("soniox"),
-		apijson.Discriminator[AssemblyAIVoiceSettingsParam]("assemblyai"),
 	)
 }
 
@@ -1466,6 +1466,15 @@ type CallDialParams struct {
 	Diversion param.Opt[string] `json:"diversion,omitzero"`
 	// Enables Dialogflow for the current call. The default value is false.
 	EnableDialogflow param.Opt[bool] `json:"enable_dialogflow,omitzero"`
+	// Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops
+	// unexpectedly. A reconnect uses the same `stream_url`, including its query
+	// string, and the same authentication token. Telnyx currently makes up to 4
+	// connection attempts per disconnect, over several seconds. If the connection
+	// can't be restored, Telnyx sends a `streaming.failed` webhook and the call
+	// continues. When `false`, a disconnect ends the stream; if streaming had already
+	// started, Telnyx sends `streaming.stopped` instead of `streaming.failed`. See
+	// [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+	EnableReconnect param.Opt[bool] `json:"enable_reconnect,omitzero"`
 	// The `from_display_name` string to be used as the caller id name (SIP From
 	// Display Name) presented to the destination (`to` number). The string should have
 	// a maximum of 128 characters, containing only letters, numbers, spaces, and
@@ -1643,6 +1652,15 @@ type CallDialParams struct {
 	//
 	// Any of "wav", "mp3".
 	RecordFormat CallDialParamsRecordFormat `json:"record_format,omitzero"`
+	// Applies to the recording started with `record`. Silences spoken details of the
+	// given kinds in the recording: `pci` (card number, expiry date, security code),
+	// `pii` (personal details such as names, phone numbers, addresses and other
+	// identifying numbers) and `phi` (health details such as medications, doses and
+	// conditions). Redaction works on English speech only. Redacted recordings are
+	// charged at the Deepgram speech-to-text rate.
+	//
+	// Any of "pci", "pii", "phi".
+	RecordRedaction []string `json:"record_redaction,omitzero"`
 	// The audio track to be recorded. Can be either `both`, `inbound` or `outbound`.
 	// If only single track is specified (`inbound`, `outbound`), `channels`
 	// configuration is ignored and it will be recorded as mono (single channel).

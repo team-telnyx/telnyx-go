@@ -365,6 +365,15 @@ type UacExternalSettings struct {
 	// The SIP proxy address of the external SIP peer used for registrations and
 	// outbound call routing.
 	Proxy string `json:"proxy"`
+	// Controls media encryption for calls from Telnyx to the external PBX. auto
+	// follows the SIP transport: SRTP with TLS, plain RTP with UDP or TCP. always
+	// requires SRTP on any transport. never uses plain RTP on any transport, including
+	// TLS. This does not change SIP signaling transport or PBX-to-Telnyx media
+	// behavior. Omit on update to preserve the saved value; send auto to restore
+	// transport-based behavior. Null and values outside the enum are rejected.
+	//
+	// Any of "auto", "always", "never".
+	SecureMedia UacExternalSettingsSecureMedia `json:"secure_media"`
 	// The transport protocol used for SIP signaling when communicating with the
 	// external SIP peer. One of UDP, TLS, or TCP.
 	//
@@ -385,6 +394,7 @@ type UacExternalSettings struct {
 		OutboundProxy respjson.Field
 		Password      respjson.Field
 		Proxy         respjson.Field
+		SecureMedia   respjson.Field
 		Transport     respjson.Field
 		UserAgent     respjson.Field
 		Username      respjson.Field
@@ -407,6 +417,20 @@ func (r *UacExternalSettings) UnmarshalJSON(data []byte) error {
 func (r UacExternalSettings) ToParam() UacExternalSettingsParam {
 	return param.Override[UacExternalSettingsParam](json.RawMessage(r.RawJSON()))
 }
+
+// Controls media encryption for calls from Telnyx to the external PBX. auto
+// follows the SIP transport: SRTP with TLS, plain RTP with UDP or TCP. always
+// requires SRTP on any transport. never uses plain RTP on any transport, including
+// TLS. This does not change SIP signaling transport or PBX-to-Telnyx media
+// behavior. Omit on update to preserve the saved value; send auto to restore
+// transport-based behavior. Null and values outside the enum are rejected.
+type UacExternalSettingsSecureMedia string
+
+const (
+	UacExternalSettingsSecureMediaAuto   UacExternalSettingsSecureMedia = "auto"
+	UacExternalSettingsSecureMediaAlways UacExternalSettingsSecureMedia = "always"
+	UacExternalSettingsSecureMediaNever  UacExternalSettingsSecureMedia = "never"
+)
 
 // The transport protocol used for SIP signaling when communicating with the
 // external SIP peer. One of UDP, TLS, or TCP.
@@ -454,6 +478,15 @@ type UacExternalSettingsParam struct {
 	//
 	// Any of "UDP", "TLS", "TCP".
 	Transport UacExternalSettingsTransport `json:"transport,omitzero"`
+	// Controls media encryption for calls from Telnyx to the external PBX. auto
+	// follows the SIP transport: SRTP with TLS, plain RTP with UDP or TCP. always
+	// requires SRTP on any transport. never uses plain RTP on any transport, including
+	// TLS. This does not change SIP signaling transport or PBX-to-Telnyx media
+	// behavior. Omit on update to preserve the saved value; send auto to restore
+	// transport-based behavior. Null and values outside the enum are rejected.
+	//
+	// Any of "auto", "always", "never".
+	SecureMedia UacExternalSettingsSecureMedia `json:"secure_media,omitzero"`
 	paramObj
 }
 

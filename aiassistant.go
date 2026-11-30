@@ -1506,6 +1506,11 @@ type AssistantToolTransferTransferTargetsTargetsListItem struct {
 	// `W` (1s pause), `*`, `#`. Maximum 64 characters. When omitted, no automatic DTMF
 	// is sent.
 	Extension string `json:"extension"`
+	// Media encryption for the transfer leg: `SRTP` (SDES-SRTP) or `DTLS` (DTLS-SRTP).
+	// Applies when `to` is a SIP URI; ignored for phone numbers.
+	//
+	// Any of "disabled", "SRTP", "DTLS".
+	MediaEncryption string `json:"media_encryption"`
 	// The warm transfer message to deliver to this specific target. When set, it takes
 	// precedence over the message the assistant composes from
 	// `warm_transfer_instructions`.
@@ -1518,16 +1523,24 @@ type AssistantToolTransferTransferTargetsTargetsListItem struct {
 	// SIP Authentication username used for SIP challenges. Applies when `to` is a SIP
 	// URI.
 	SipAuthUsername string `json:"sip_auth_username"`
+	// SIP signaling transport for the transfer leg. Use `TLS` for endpoints that only
+	// accept TLS (typically on port 5061), such as Cisco Webex. Applies when `to` is a
+	// SIP URI; ignored for phone numbers.
+	//
+	// Any of "UDP", "TCP", "TLS".
+	SipTransportProtocol string `json:"sip_transport_protocol"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		To              respjson.Field
-		Extension       respjson.Field
-		Message         respjson.Field
-		Name            respjson.Field
-		SipAuthPassword respjson.Field
-		SipAuthUsername respjson.Field
-		ExtraFields     map[string]respjson.Field
-		raw             string
+		To                   respjson.Field
+		Extension            respjson.Field
+		MediaEncryption      respjson.Field
+		Message              respjson.Field
+		Name                 respjson.Field
+		SipAuthPassword      respjson.Field
+		SipAuthUsername      respjson.Field
+		SipTransportProtocol respjson.Field
+		ExtraFields          map[string]respjson.Field
+		raw                  string
 	} `json:"-"`
 }
 
@@ -2214,7 +2227,7 @@ func (r *AssistantToolSkipTurnSkipTurn) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// (BETA) Lets the assistant look at recent image frames the client sent into the
+// Lets the assistant look at recent image frames the client sent into the
 // conversation (for example webcam or screen-share frames). Frames are sent with
 // `conversation.item.create` and `item.buffer: true`; they never trigger a
 // response on their own. The assistant decides when to look and which frames it
@@ -2246,10 +2259,10 @@ func (r *AssistantToolVision) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// (BETA) The pay tool allows the assistant to collect card payments from the
-// caller via DTMF during the conversation. Recording is automatically paused while
-// the pay tool is active and resumes when the payment flow completes. The
-// connector_name must reference a pay connector configured in the Telnyx API.
+// The pay tool allows the assistant to collect card payments from the caller via
+// DTMF during the conversation. Recording is automatically paused while the pay
+// tool is active and resumes when the payment flow completes. The connector_name
+// must reference a pay connector configured in the Telnyx API.
 type AssistantToolPay struct {
 	Pay  PayToolParamsResp `json:"pay" api:"required"`
 	Type constant.Pay      `json:"type" default:"pay"`
@@ -2945,6 +2958,17 @@ type AssistantToolTransferTransferTargetsTargetsListItemParam struct {
 	// SIP Authentication username used for SIP challenges. Applies when `to` is a SIP
 	// URI.
 	SipAuthUsername param.Opt[string] `json:"sip_auth_username,omitzero"`
+	// Media encryption for the transfer leg: `SRTP` (SDES-SRTP) or `DTLS` (DTLS-SRTP).
+	// Applies when `to` is a SIP URI; ignored for phone numbers.
+	//
+	// Any of "disabled", "SRTP", "DTLS".
+	MediaEncryption string `json:"media_encryption,omitzero"`
+	// SIP signaling transport for the transfer leg. Use `TLS` for endpoints that only
+	// accept TLS (typically on port 5061), such as Cisco Webex. Applies when `to` is a
+	// SIP URI; ignored for phone numbers.
+	//
+	// Any of "UDP", "TCP", "TLS".
+	SipTransportProtocol string `json:"sip_transport_protocol,omitzero"`
 	paramObj
 }
 
@@ -2954,6 +2978,15 @@ func (r AssistantToolTransferTransferTargetsTargetsListItemParam) MarshalJSON() 
 }
 func (r *AssistantToolTransferTransferTargetsTargetsListItemParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[AssistantToolTransferTransferTargetsTargetsListItemParam](
+		"media_encryption", "disabled", "SRTP", "DTLS",
+	)
+	apijson.RegisterFieldValidator[AssistantToolTransferTransferTargetsTargetsListItemParam](
+		"sip_transport_protocol", "UDP", "TCP", "TLS",
+	)
 }
 
 // Plays a short beep once the transfer completes and the calls are bridged, so the
@@ -3525,7 +3558,7 @@ func (r *AssistantToolSkipTurnSkipTurnParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// (BETA) Lets the assistant look at recent image frames the client sent into the
+// Lets the assistant look at recent image frames the client sent into the
 // conversation (for example webcam or screen-share frames). Frames are sent with
 // `conversation.item.create` and `item.buffer: true`; they never trigger a
 // response on their own. The assistant decides when to look and which frames it
@@ -3547,10 +3580,10 @@ func (r *AssistantToolVisionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// (BETA) The pay tool allows the assistant to collect card payments from the
-// caller via DTMF during the conversation. Recording is automatically paused while
-// the pay tool is active and resumes when the payment flow completes. The
-// connector_name must reference a pay connector configured in the Telnyx API.
+// The pay tool allows the assistant to collect card payments from the caller via
+// DTMF during the conversation. Recording is automatically paused while the pay
+// tool is active and resumes when the payment flow completes. The connector_name
+// must reference a pay connector configured in the Telnyx API.
 //
 // The properties Pay, Type are required.
 type AssistantToolPayParam struct {
@@ -3677,10 +3710,10 @@ const (
 	AuthenticationMethodCertificate AuthenticationMethod = "certificate"
 )
 
-// **Beta:** Configuration for the Telnyx open-source avatar provider. Use a stock
-// avatar or an organization-owned custom avatar returned by the Avatars API.
-// Discover the available stock catalog with GET /v2/ai/avatars and
-// filter[avatar_type]=stock; follow meta.total_pages to load every page.
+// Configuration for the Telnyx open-source avatar provider. Use a stock avatar or
+// an organization-owned custom avatar returned by the Avatars API. Discover the
+// available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock;
+// follow meta.total_pages to load every page.
 //
 // The properties AvatarID, BackgroundID, Model, Provider are required.
 type AvatarSettingsRequestParam struct {
@@ -4073,7 +4106,7 @@ func init() {
 // and waits. On the chat completion route the frontend keeps a single `delegate`
 // tool that returns immediately, so the conversation carries on while the backend
 // works. Either way the backend's answer is spoken as commentary or kept as silent
-// context, depending on `speak_results`. Beta feature.
+// context, depending on `speak_results`.
 type DelegationSettings struct {
 	// Whether the assistant delegates work to a backend model. Defaults to `true`: a
 	// GPT-Live assistant with delegation disabled can hold a conversation but can
@@ -4162,7 +4195,7 @@ const (
 // and waits. On the chat completion route the frontend keeps a single `delegate`
 // tool that returns immediately, so the conversation carries on while the backend
 // works. Either way the backend's answer is spoken as commentary or kept as silent
-// context, depending on `speak_results`. Beta feature.
+// context, depending on `speak_results`.
 type DelegationSettingsParam struct {
 	// Whether the assistant delegates work to a backend model. Defaults to `true`: a
 	// GPT-Live assistant with delegation disabled can hold a conversation but can
@@ -4235,17 +4268,21 @@ type ExternalLlm struct {
 	// authentication.
 	CertificateRef string `json:"certificate_ref"`
 	// Custom HTTP headers Telnyx sets on every request to the external LLM endpoint,
-	// in addition to the authentication header. Keys are header names, values are
-	// static strings. At most 32 headers. Reserved names are rejected:
-	// accept-encoding, authorization, connection, content-encoding, content-length,
-	// content-type, cookie, expect, host, keep-alive, proxy-authenticate,
-	// proxy-authorization, proxy-connection, set-cookie, te, trailer,
-	// transfer-encoding, upgrade, x-host-rewrite, x-request-id, x-trace-id, and any
-	// x-telnyx-_ or x-stainless-_ header; '\_' counts as '-' when names are compared.
-	// Names must be valid HTTP header names (RFC 7230 token, at most 128 characters)
-	// and must not repeat (case-insensitive). Values must be printable ASCII, at most
-	// 4096 characters, with no leading or trailing whitespace. Values are stored as
-	// plain text and returned when the assistant is retrieved.
+	// in addition to the authentication header. Keys are header names. A value may
+	// contain {{dynamic_variable}} placeholders and
+	// {{#integration_secret}}identifier{{/integration_secret}} sections, filled in for
+	// each conversation; a header whose variables do not resolve is left out of that
+	// request, and every referenced integration secret must exist when the assistant
+	// is saved. At most 32 headers. Reserved names are rejected: accept-encoding,
+	// authorization, connection, content-encoding, content-length, content-type,
+	// cookie, expect, host, keep-alive, proxy-authenticate, proxy-authorization,
+	// proxy-connection, set-cookie, te, trailer, transfer-encoding, upgrade,
+	// x-host-rewrite, x-request-id, x-trace-id, and any x-telnyx-_ or x-stainless-_
+	// header; '\_' counts as '-' when names are compared. Names must be valid HTTP
+	// header names (RFC 7230 token, at most 128 characters) and must not repeat
+	// (case-insensitive). Values must be printable ASCII, at most 4096 characters,
+	// with no leading or trailing whitespace. Values are stored as configured, so a
+	// retrieved assistant returns the template, never a resolved secret.
 	ExtraHeaders map[string]string `json:"extra_headers" api:"nullable"`
 	// When `true`, Telnyx forwards the assistant's dynamic variables to the external
 	// LLM endpoint as a top-level `extra_metadata` object on the chat completion
@@ -4311,17 +4348,21 @@ type ExternalLlmParam struct {
 	// URL used to retrieve an access token when certificate authentication is enabled.
 	TokenRetrievalURL param.Opt[string] `json:"token_retrieval_url,omitzero"`
 	// Custom HTTP headers Telnyx sets on every request to the external LLM endpoint,
-	// in addition to the authentication header. Keys are header names, values are
-	// static strings. At most 32 headers. Reserved names are rejected:
-	// accept-encoding, authorization, connection, content-encoding, content-length,
-	// content-type, cookie, expect, host, keep-alive, proxy-authenticate,
-	// proxy-authorization, proxy-connection, set-cookie, te, trailer,
-	// transfer-encoding, upgrade, x-host-rewrite, x-request-id, x-trace-id, and any
-	// x-telnyx-_ or x-stainless-_ header; '\_' counts as '-' when names are compared.
-	// Names must be valid HTTP header names (RFC 7230 token, at most 128 characters)
-	// and must not repeat (case-insensitive). Values must be printable ASCII, at most
-	// 4096 characters, with no leading or trailing whitespace. Values are stored as
-	// plain text and returned when the assistant is retrieved.
+	// in addition to the authentication header. Keys are header names. A value may
+	// contain {{dynamic_variable}} placeholders and
+	// {{#integration_secret}}identifier{{/integration_secret}} sections, filled in for
+	// each conversation; a header whose variables do not resolve is left out of that
+	// request, and every referenced integration secret must exist when the assistant
+	// is saved. At most 32 headers. Reserved names are rejected: accept-encoding,
+	// authorization, connection, content-encoding, content-length, content-type,
+	// cookie, expect, host, keep-alive, proxy-authenticate, proxy-authorization,
+	// proxy-connection, set-cookie, te, trailer, transfer-encoding, upgrade,
+	// x-host-rewrite, x-request-id, x-trace-id, and any x-telnyx-_ or x-stainless-_
+	// header; '\_' counts as '-' when names are compared. Names must be valid HTTP
+	// header names (RFC 7230 token, at most 128 characters) and must not repeat
+	// (case-insensitive). Values must be printable ASCII, at most 4096 characters,
+	// with no leading or trailing whitespace. Values are stored as configured, so a
+	// retrieved assistant returns the template, never a resolved secret.
 	ExtraHeaders map[string]string `json:"extra_headers,omitzero"`
 	// Authentication method used when connecting to the external LLM endpoint.
 	//
@@ -4360,17 +4401,21 @@ type ExternalLlmReqParam struct {
 	// URL used to retrieve an access token when certificate authentication is enabled.
 	TokenRetrievalURL param.Opt[string] `json:"token_retrieval_url,omitzero"`
 	// Custom HTTP headers Telnyx sets on every request to the external LLM endpoint,
-	// in addition to the authentication header. Keys are header names, values are
-	// static strings. At most 32 headers. Reserved names are rejected:
-	// accept-encoding, authorization, connection, content-encoding, content-length,
-	// content-type, cookie, expect, host, keep-alive, proxy-authenticate,
-	// proxy-authorization, proxy-connection, set-cookie, te, trailer,
-	// transfer-encoding, upgrade, x-host-rewrite, x-request-id, x-trace-id, and any
-	// x-telnyx-_ or x-stainless-_ header; '\_' counts as '-' when names are compared.
-	// Names must be valid HTTP header names (RFC 7230 token, at most 128 characters)
-	// and must not repeat (case-insensitive). Values must be printable ASCII, at most
-	// 4096 characters, with no leading or trailing whitespace. Values are stored as
-	// plain text and returned when the assistant is retrieved.
+	// in addition to the authentication header. Keys are header names. A value may
+	// contain {{dynamic_variable}} placeholders and
+	// {{#integration_secret}}identifier{{/integration_secret}} sections, filled in for
+	// each conversation; a header whose variables do not resolve is left out of that
+	// request, and every referenced integration secret must exist when the assistant
+	// is saved. At most 32 headers. Reserved names are rejected: accept-encoding,
+	// authorization, connection, content-encoding, content-length, content-type,
+	// cookie, expect, host, keep-alive, proxy-authenticate, proxy-authorization,
+	// proxy-connection, set-cookie, te, trailer, transfer-encoding, upgrade,
+	// x-host-rewrite, x-request-id, x-trace-id, and any x-telnyx-_ or x-stainless-_
+	// header; '\_' counts as '-' when names are compared. Names must be valid HTTP
+	// header names (RFC 7230 token, at most 128 characters) and must not repeat
+	// (case-insensitive). Values must be printable ASCII, at most 4096 characters,
+	// with no leading or trailing whitespace. Values are stored as configured, so a
+	// retrieved assistant returns the template, never a resolved secret.
 	ExtraHeaders map[string]string `json:"extra_headers,omitzero"`
 	// Authentication method used when connecting to the external LLM endpoint.
 	//
@@ -5256,7 +5301,10 @@ type FlowNodeReqParam struct {
 	// `fallback_models`, or `challenger` doesn't inherit the assistant's
 	// `fallback_models` or `challenger`; it uses only the ones it sets. Otherwise it
 	// inherits them, and they must fit the model and language the node runs; a change
-	// they no longer fit is rejected.
+	// they no longer fit is rejected. A node that selects a different community STT
+	// engine than the assistant's needs its own `api_key_ref`: a key belongs to its
+	// engine, so another engine does not inherit it. A node that keeps the assistant's
+	// engine inherits the key.
 	Transcription TranscriptionSettingsParam `json:"transcription,omitzero"`
 	// Node kind discriminator. `prompt` (default) is an LLM-driven step; `tool` is a
 	// standalone tool execution and `speak` a scripted message (see `ToolNodeReq` /
@@ -5422,10 +5470,10 @@ type InferenceEmbedding struct {
 	// fetches combined. An agent whose card cannot be fetched costs the assistant that
 	// capability for the conversation; it does not fail the call.
 	A2aAgents []AssistantA2AAgent `json:"a2a_agents"`
-	// **Beta:** Configuration for the Telnyx open-source avatar provider. Use a stock
-	// avatar or an organization-owned custom avatar returned by the Avatars API.
-	// Discover the available stock catalog with GET /v2/ai/avatars and
-	// filter[avatar_type]=stock; follow meta.total_pages to load every page.
+	// Configuration for the Telnyx open-source avatar provider. Use a stock avatar or
+	// an organization-owned custom avatar returned by the Avatars API. Discover the
+	// available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock;
+	// follow meta.total_pages to load every page.
 	AvatarSettings TelnyxAvatarSettings `json:"avatar_settings" api:"nullable"`
 	// Conversation flow as returned by the API.
 	ConversationFlow ConversationFlow `json:"conversation_flow"`
@@ -5435,7 +5483,7 @@ type InferenceEmbedding struct {
 	// and waits. On the chat completion route the frontend keeps a single `delegate`
 	// tool that returns immediately, so the conversation carries on while the backend
 	// works. Either way the backend's answer is spoken as commentary or kept as silent
-	// context, depending on `speak_results`. Beta feature.
+	// context, depending on `speak_results`.
 	DelegationSettings DelegationSettings `json:"delegation_settings"`
 	Description        string             `json:"description"`
 	// Map of dynamic variables and their values
@@ -5495,7 +5543,7 @@ type InferenceEmbedding struct {
 	// execute final tool calls such as sending a summary or updating a record via
 	// webhook or function tools. Integration and MCP server tools are not available
 	// post-conversation; call-control tools (e.g. hangup, transfer) are also
-	// unavailable. Beta feature.
+	// unavailable.
 	PostConversationSettings PostConversationSettings `json:"post_conversation_settings"`
 	PrivacySettings          PrivacySettings          `json:"privacy_settings"`
 	// IDs of missions related to this assistant.
@@ -5524,7 +5572,7 @@ type InferenceEmbedding struct {
 	// accepts messages injected back into the conversation. Telnyx opens the
 	// connection as a client, once per conversation. Delivery is best effort
 	// throughout: while the connection is down events are dropped rather than queued,
-	// and no socket failure is ever allowed to affect the call. Beta feature.
+	// and no socket failure is ever allowed to affect the call.
 	WebsocketSettings WebsocketSettings `json:"websocket_settings"`
 	// Configuration settings for the assistant's web widget.
 	WidgetSettings WidgetSettings `json:"widget_settings"`
@@ -5708,10 +5756,8 @@ type InferenceEmbeddingVoiceSettings struct {
 	// nuance. Only supported for Telnyx Ultra voices.
 	ExpressiveMode bool `json:"expressive_mode"`
 	// Two-letter ISO 639-1 code of the language the voice speaks, for example `es`.
-	// Only applicable to Soniox and AssemblyAI voices, which speak every language of
-	// their model. AssemblyAI accepts `en`, `es`, `de`, `fr`, `it`, and `pt`, as a
-	// literal code: a dynamic variable is rejected. When unset, the voice speaks
-	// English.
+	// Only applicable to Soniox voices, which speak every language of their model.
+	// When unset, the voice speaks English.
 	Language string `json:"language" api:"nullable"`
 	// Enhances recognition for specific languages and dialects during MiniMax TTS
 	// synthesis. Default is null (no boost). Set to 'auto' for automatic language
@@ -6064,10 +6110,8 @@ type InferenceEmbeddingVoiceSettingsParam struct {
 	// select the voice dynamically per call.
 	Voice string `json:"voice" api:"required"`
 	// Two-letter ISO 639-1 code of the language the voice speaks, for example `es`.
-	// Only applicable to Soniox and AssemblyAI voices, which speak every language of
-	// their model. AssemblyAI accepts `en`, `es`, `de`, `fr`, `it`, and `pt`, as a
-	// literal code: a dynamic variable is rejected. When unset, the voice speaks
-	// English.
+	// Only applicable to Soniox voices, which speak every language of their model.
+	// When unset, the voice speaks English.
 	Language param.Opt[string] `json:"language,omitzero"`
 	// The `identifier` for an integration secret
 	// [/v2/integration_secrets](https://developers.telnyx.com/api-reference/integration-secrets/create-a-secret)
@@ -7362,7 +7406,7 @@ const (
 // execute final tool calls such as sending a summary or updating a record via
 // webhook or function tools. Integration and MCP server tools are not available
 // post-conversation; call-control tools (e.g. hangup, transfer) are also
-// unavailable. Beta feature.
+// unavailable.
 type PostConversationSettings struct {
 	// Whether post-conversation processing is enabled. When true, the assistant will
 	// be invoked after the conversation ends to perform any final tool calls. Defaults
@@ -7387,7 +7431,7 @@ func (r *PostConversationSettings) UnmarshalJSON(data []byte) error {
 // execute final tool calls such as sending a summary or updating a record via
 // webhook or function tools. Integration and MCP server tools are not available
 // post-conversation; call-control tools (e.g. hangup, transfer) are also
-// unavailable. Beta feature.
+// unavailable.
 type PostConversationSettingsReqParam struct {
 	// Whether post-conversation processing is enabled. When true, the assistant will
 	// be invoked after the conversation ends to perform any final tool calls. Defaults
@@ -8418,10 +8462,10 @@ func init() {
 	)
 }
 
-// **Beta:** Configuration for the Telnyx open-source avatar provider. Use a stock
-// avatar or an organization-owned custom avatar returned by the Avatars API.
-// Discover the available stock catalog with GET /v2/ai/avatars and
-// filter[avatar_type]=stock; follow meta.total_pages to load every page.
+// Configuration for the Telnyx open-source avatar provider. Use a stock avatar or
+// an organization-owned custom avatar returned by the Avatars API. Discover the
+// available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock;
+// follow meta.total_pages to load every page.
 type TelnyxAvatarSettings struct {
 	// The Telnyx stock avatar or organization-owned custom avatar to render.
 	AvatarID AvatarID `json:"avatar_id" api:"required"`
@@ -8594,18 +8638,20 @@ type TranscriptionChallenger struct {
 	// `transcription.model`: both streaming (`deepgram/flux`, `deepgram/nova-3`,
 	// `deepgram/nova-2`, `assemblyai/universal-3-6-pro` or its legacy aliases
 	// `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`,
-	// `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `humain/realtime`,
-	// `reson8/turns`) or both non-streaming (`azure/fast`, `nvidia/parakeet-v3`,
-	// `omi-health/omi-med-stt-v1`, `cohere/ar-stt`, `distil-whisper/distil-large-v2`,
-	// `openai/whisper-large-v3-turbo`, `telnyx/basira`). It can be the same model as
-	// `transcription.model` on a different `language`.
+	// `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`,
+	// `humain/realtime`, `reson8/turns`) or both non-streaming (`azure/fast`,
+	// `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`, `cohere/ar-stt`,
+	// `distil-whisper/distil-large-v2`, `openai/whisper-large-v3-turbo`,
+	// `telnyx/basira`). It can be the same model as `transcription.model` on a
+	// different `language`.
 	//
 	// Any of "deepgram/flux", "deepgram/nova-3", "deepgram/nova-2", "azure/fast",
 	// "assemblyai/universal-3-6-pro", "assemblyai/universal-3-5-pro",
 	// "assemblyai/universal-streaming", "xai/grok-stt", "soniox/stt-rt-v4",
-	// "soniox/stt-rt-v5", "nvidia/parakeet-v3", "omi-health/omi-med-stt-v1",
-	// "humain/realtime", "reson8/turns", "cohere/ar-stt", "telnyx/basira",
-	// "distil-whisper/distil-large-v2", "openai/whisper-large-v3-turbo".
+	// "soniox/stt-rt-v5", "soniox/stt-rt-v6", "nvidia/parakeet-v3",
+	// "omi-health/omi-med-stt-v1", "humain/realtime", "reson8/turns", "cohere/ar-stt",
+	// "telnyx/basira", "distil-whisper/distil-large-v2",
+	// "openai/whisper-large-v3-turbo".
 	Model TranscriptionChallengerModel `json:"model" api:"required"`
 	// The language this model transcribes. Omit it or set it to `null` to use the
 	// language of `transcription.model`. The request is rejected when this model
@@ -8669,11 +8715,12 @@ func (r TranscriptionChallenger) ToParam() TranscriptionChallengerParam {
 // `transcription.model`: both streaming (`deepgram/flux`, `deepgram/nova-3`,
 // `deepgram/nova-2`, `assemblyai/universal-3-6-pro` or its legacy aliases
 // `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`,
-// `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `humain/realtime`,
-// `reson8/turns`) or both non-streaming (`azure/fast`, `nvidia/parakeet-v3`,
-// `omi-health/omi-med-stt-v1`, `cohere/ar-stt`, `distil-whisper/distil-large-v2`,
-// `openai/whisper-large-v3-turbo`, `telnyx/basira`). It can be the same model as
-// `transcription.model` on a different `language`.
+// `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`,
+// `humain/realtime`, `reson8/turns`) or both non-streaming (`azure/fast`,
+// `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`, `cohere/ar-stt`,
+// `distil-whisper/distil-large-v2`, `openai/whisper-large-v3-turbo`,
+// `telnyx/basira`). It can be the same model as `transcription.model` on a
+// different `language`.
 type TranscriptionChallengerModel string
 
 const (
@@ -8687,6 +8734,7 @@ const (
 	TranscriptionChallengerModelXaiGrokStt                   TranscriptionChallengerModel = "xai/grok-stt"
 	TranscriptionChallengerModelSonioxSttRtV4                TranscriptionChallengerModel = "soniox/stt-rt-v4"
 	TranscriptionChallengerModelSonioxSttRtV5                TranscriptionChallengerModel = "soniox/stt-rt-v5"
+	TranscriptionChallengerModelSonioxSttRtV6                TranscriptionChallengerModel = "soniox/stt-rt-v6"
 	TranscriptionChallengerModelNvidiaParakeetV3             TranscriptionChallengerModel = "nvidia/parakeet-v3"
 	TranscriptionChallengerModelOmiHealthOmiMedSttV1         TranscriptionChallengerModel = "omi-health/omi-med-stt-v1"
 	TranscriptionChallengerModelHumainRealtime               TranscriptionChallengerModel = "humain/realtime"
@@ -8732,18 +8780,20 @@ type TranscriptionChallengerParam struct {
 	// `transcription.model`: both streaming (`deepgram/flux`, `deepgram/nova-3`,
 	// `deepgram/nova-2`, `assemblyai/universal-3-6-pro` or its legacy aliases
 	// `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`,
-	// `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `humain/realtime`,
-	// `reson8/turns`) or both non-streaming (`azure/fast`, `nvidia/parakeet-v3`,
-	// `omi-health/omi-med-stt-v1`, `cohere/ar-stt`, `distil-whisper/distil-large-v2`,
-	// `openai/whisper-large-v3-turbo`, `telnyx/basira`). It can be the same model as
-	// `transcription.model` on a different `language`.
+	// `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`,
+	// `humain/realtime`, `reson8/turns`) or both non-streaming (`azure/fast`,
+	// `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`, `cohere/ar-stt`,
+	// `distil-whisper/distil-large-v2`, `openai/whisper-large-v3-turbo`,
+	// `telnyx/basira`). It can be the same model as `transcription.model` on a
+	// different `language`.
 	//
 	// Any of "deepgram/flux", "deepgram/nova-3", "deepgram/nova-2", "azure/fast",
 	// "assemblyai/universal-3-6-pro", "assemblyai/universal-3-5-pro",
 	// "assemblyai/universal-streaming", "xai/grok-stt", "soniox/stt-rt-v4",
-	// "soniox/stt-rt-v5", "nvidia/parakeet-v3", "omi-health/omi-med-stt-v1",
-	// "humain/realtime", "reson8/turns", "cohere/ar-stt", "telnyx/basira",
-	// "distil-whisper/distil-large-v2", "openai/whisper-large-v3-turbo".
+	// "soniox/stt-rt-v5", "soniox/stt-rt-v6", "nvidia/parakeet-v3",
+	// "omi-health/omi-med-stt-v1", "humain/realtime", "reson8/turns", "cohere/ar-stt",
+	// "telnyx/basira", "distil-whisper/distil-large-v2",
+	// "openai/whisper-large-v3-turbo".
 	Model TranscriptionChallengerModel `json:"model,omitzero" api:"required"`
 	// The language this model transcribes. Omit it or set it to `null` to use the
 	// language of `transcription.model`. The request is rejected when this model
@@ -8863,12 +8913,12 @@ type TranscriptionFallbackModel struct {
 	// `deepgram/nova-3`, `deepgram/nova-2`, `assemblyai/universal-3-6-pro` (or its
 	// legacy aliases `assemblyai/universal-3-5-pro` and
 	// `assemblyai/universal-streaming`), `xai/grok-stt`, `soniox/stt-rt-v4`,
-	// `soniox/stt-rt-v5`, `humain/realtime`, or `reson8/turns`.
+	// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, or `reson8/turns`.
 	//
 	// Any of "deepgram/flux", "deepgram/nova-3", "deepgram/nova-2",
 	// "assemblyai/universal-3-6-pro", "assemblyai/universal-3-5-pro",
 	// "assemblyai/universal-streaming", "xai/grok-stt", "soniox/stt-rt-v4",
-	// "soniox/stt-rt-v5", "humain/realtime", "reson8/turns".
+	// "soniox/stt-rt-v5", "soniox/stt-rt-v6", "humain/realtime", "reson8/turns".
 	Model TranscriptionFallbackModelModel `json:"model" api:"required"`
 	// The language the fallback transcribes. Omit it or set it to `null` to use the
 	// language of `transcription.model`. The request is rejected when the fallback
@@ -8911,7 +8961,7 @@ func (r TranscriptionFallbackModel) ToParam() TranscriptionFallbackModelParam {
 // `deepgram/nova-3`, `deepgram/nova-2`, `assemblyai/universal-3-6-pro` (or its
 // legacy aliases `assemblyai/universal-3-5-pro` and
 // `assemblyai/universal-streaming`), `xai/grok-stt`, `soniox/stt-rt-v4`,
-// `soniox/stt-rt-v5`, `humain/realtime`, or `reson8/turns`.
+// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, or `reson8/turns`.
 type TranscriptionFallbackModelModel string
 
 const (
@@ -8924,6 +8974,7 @@ const (
 	TranscriptionFallbackModelModelXaiGrokStt                   TranscriptionFallbackModelModel = "xai/grok-stt"
 	TranscriptionFallbackModelModelSonioxSttRtV4                TranscriptionFallbackModelModel = "soniox/stt-rt-v4"
 	TranscriptionFallbackModelModelSonioxSttRtV5                TranscriptionFallbackModelModel = "soniox/stt-rt-v5"
+	TranscriptionFallbackModelModelSonioxSttRtV6                TranscriptionFallbackModelModel = "soniox/stt-rt-v6"
 	TranscriptionFallbackModelModelHumainRealtime               TranscriptionFallbackModelModel = "humain/realtime"
 	TranscriptionFallbackModelModelReson8Turns                  TranscriptionFallbackModelModel = "reson8/turns"
 )
@@ -8938,12 +8989,12 @@ type TranscriptionFallbackModelParam struct {
 	// `deepgram/nova-3`, `deepgram/nova-2`, `assemblyai/universal-3-6-pro` (or its
 	// legacy aliases `assemblyai/universal-3-5-pro` and
 	// `assemblyai/universal-streaming`), `xai/grok-stt`, `soniox/stt-rt-v4`,
-	// `soniox/stt-rt-v5`, `humain/realtime`, or `reson8/turns`.
+	// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, or `reson8/turns`.
 	//
 	// Any of "deepgram/flux", "deepgram/nova-3", "deepgram/nova-2",
 	// "assemblyai/universal-3-6-pro", "assemblyai/universal-3-5-pro",
 	// "assemblyai/universal-streaming", "xai/grok-stt", "soniox/stt-rt-v4",
-	// "soniox/stt-rt-v5", "humain/realtime", "reson8/turns".
+	// "soniox/stt-rt-v5", "soniox/stt-rt-v6", "humain/realtime", "reson8/turns".
 	Model TranscriptionFallbackModelModel `json:"model,omitzero" api:"required"`
 	// The language the fallback transcribes. Omit it or set it to `null` to use the
 	// language of `transcription.model`. The request is rejected when the fallback
@@ -8967,8 +9018,10 @@ func (r *TranscriptionFallbackModelParam) UnmarshalJSON(data []byte) error {
 }
 
 type TranscriptionSettings struct {
-	// Integration secret identifier for the transcription provider API key. Currently
-	// used for Azure transcription regions that require a customer-provided API key.
+	// Integration secret identifier for the key the transcription provider is called
+	// with. Required with a community STT engine, whose key belongs to that engine
+	// (switching engines needs the new engine's key). Also used for Azure
+	// transcription regions that require a customer-provided API key.
 	APIKeyRef string `json:"api_key_ref"`
 	// A second speech-to-text model that transcribes alongside `transcription.model`,
 	// and the rule that decides which transcript the assistant uses.
@@ -8986,24 +9039,25 @@ type TranscriptionSettings struct {
 	// supported models will automatically detect the language. For `deepgram/flux`,
 	// supported values are: `auto` (Telnyx language detection controls the language
 	// hint), `multi` (no language hint), and language-specific hints `en`, `es`, `fr`,
-	// `de`, `hi`, `ru`, `pt`, `ja`, `it`, and `nl`. For `soniox/stt-rt-v4` and
-	// `soniox/stt-rt-v5`, `auto` omits the language hint and lets Soniox auto-detect;
-	// ISO 639-1 codes (e.g. `en`, `es`) bias detection toward that language;
-	// `settings.language_hints` can pin multiple languages at once instead. For
-	// `humain/realtime`, supported values are `ar`, `en`, `codeswitch` (Arabic/English
-	// code-switching), and `auto` (resolves server-side to code-switching). Unlike
-	// other models, `humain/realtime` does not fall back to `auto` when `language` is
-	// omitted — omitting it applies `en` instead. For `reson8/turns`, supported values
-	// are `auto` (or unset) for automatic language detection, and the language codes
-	// `nl`, `en`, `fr`, `fy`, `de`, `it`, `pl`, `pt`, `es`, and `sv` to fix the
-	// transcription language. For `cohere/ar-stt`, supported values are `ar` and `en`;
-	// unlike other models, this model does not auto-detect and defaults to `ar` when
-	// `language` is omitted. For `speechmatics/linden-1`, there is no auto-detect; set
-	// a code from Speechmatics' Realtime language list (67 language codes, including
-	// `es-bilingual-en` for Spanish and English bilingual, and the spelling and script
-	// variants `en-US`, `en-GB`, `en-AU`, `cmn-Hans`, and `cmn-Hant`; `en` alone uses
-	// the default spelling); unset defaults to `en`, while an explicit `auto`,
-	// `auto_beta`, or `multi` is rejected with a 400.
+	// `de`, `hi`, `ru`, `pt`, `ja`, `it`, and `nl`. For `soniox/stt-rt-v4`,
+	// `soniox/stt-rt-v5`, and `soniox/stt-rt-v6`, `auto` omits the language hint and
+	// lets Soniox auto-detect; ISO 639-1 codes (e.g. `en`, `es`) bias detection toward
+	// that language; `settings.language_hints` can pin multiple languages at once
+	// instead. For `humain/realtime`, supported values are `ar`, `en`, `codeswitch`
+	// (Arabic/English code-switching), and `auto` (resolves server-side to
+	// code-switching). Unlike other models, `humain/realtime` does not fall back to
+	// `auto` when `language` is omitted — omitting it applies `en` instead. For
+	// `reson8/turns`, supported values are `auto` (or unset) for automatic language
+	// detection, and the language codes `nl`, `en`, `fr`, `fy`, `de`, `it`, `pl`,
+	// `pt`, `es`, and `sv` to fix the transcription language. For `cohere/ar-stt`,
+	// supported values are `ar` and `en`; unlike other models, this model does not
+	// auto-detect and defaults to `ar` when `language` is omitted. For
+	// `speechmatics/linden-1`, there is no auto-detect; set a code from Speechmatics'
+	// Realtime language list (67 language codes, including `es-bilingual-en` for
+	// Spanish and English bilingual, and the spelling and script variants `en-US`,
+	// `en-GB`, `en-AU`, `cmn-Hans`, and `cmn-Hant`; `en` alone uses the default
+	// spelling); unset defaults to `en`, while an explicit `auto`, `auto_beta`, or
+	// `multi` is rejected with a 400.
 	Language string `json:"language"`
 	// The speech to text model to be used by the voice assistant. All Deepgram models
 	// are run on-premise.
@@ -9023,9 +9077,9 @@ type TranscriptionSettings struct {
 	//     aliases `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`
 	//     are still accepted and run the same model.
 	//   - `xai/grok-stt` is a multilingual Grok STT model.
-	//   - `soniox/stt-rt-v4` and `soniox/stt-rt-v5` are multilingual streaming models
-	//     with automatic language detection, configurable endpointing, term biasing
-	//     (`context`), and `language_hints`.
+	//   - `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, and `soniox/stt-rt-v6` are
+	//     multilingual streaming models with automatic language detection, configurable
+	//     endpointing, term biasing (`context`), and `language_hints`.
 	//   - `nvidia/parakeet-v3` is a multilingual transcription model with automatic
 	//     language detection.
 	//   - `omi-health/omi-med-stt-v1` is an English-only medical transcription model
@@ -9036,14 +9090,12 @@ type TranscriptionSettings struct {
 	//     with automatic language detection.
 	//   - `cohere/ar-stt` is a non-streaming Arabic and English transcription model.
 	//   - `telnyx/basira` is a non-streaming Arabic transcription model.
-	//
-	// Any of "deepgram/flux", "deepgram/nova-3", "deepgram/nova-2",
-	// "speechmatics/standard", "speechmatics/linden-1", "azure/fast",
-	// "assemblyai/universal-3-6-pro", "assemblyai/universal-3-5-pro",
-	// "assemblyai/universal-streaming", "xai/grok-stt", "soniox/stt-rt-v4",
-	// "soniox/stt-rt-v5", "nvidia/parakeet-v3", "omi-health/omi-med-stt-v1",
-	// "humain/realtime", "reson8/turns", "cohere/ar-stt", "telnyx/basira",
-	// "distil-whisper/distil-large-v2", "openai/whisper-large-v3-turbo".
+	//   - Any other `model` is the name of a community STT engine published by another
+	//     organization or registered by you (its default model is used), or
+	//     `<engine>/<model>` for one of that engine's own models, called with your own
+	//     key (`api_key_ref`, required). See
+	//     [Community STT engines](/docs/voice/stt/community-engines) and the
+	//     [Community STT Engines API](/api-reference/community-stt-engines/register-a-community-stt-engine).
 	Model TranscriptionSettingsModel `json:"model"`
 	// Region on third party cloud providers (currently Azure) if using one of their
 	// models. Some regions require `api_key_ref`.
@@ -9096,9 +9148,9 @@ func (r TranscriptionSettings) ToParam() TranscriptionSettingsParam {
 //     aliases `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`
 //     are still accepted and run the same model.
 //   - `xai/grok-stt` is a multilingual Grok STT model.
-//   - `soniox/stt-rt-v4` and `soniox/stt-rt-v5` are multilingual streaming models
-//     with automatic language detection, configurable endpointing, term biasing
-//     (`context`), and `language_hints`.
+//   - `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, and `soniox/stt-rt-v6` are
+//     multilingual streaming models with automatic language detection, configurable
+//     endpointing, term biasing (`context`), and `language_hints`.
 //   - `nvidia/parakeet-v3` is a multilingual transcription model with automatic
 //     language detection.
 //   - `omi-health/omi-med-stt-v1` is an English-only medical transcription model
@@ -9109,6 +9161,12 @@ func (r TranscriptionSettings) ToParam() TranscriptionSettingsParam {
 //     with automatic language detection.
 //   - `cohere/ar-stt` is a non-streaming Arabic and English transcription model.
 //   - `telnyx/basira` is a non-streaming Arabic transcription model.
+//   - Any other `model` is the name of a community STT engine published by another
+//     organization or registered by you (its default model is used), or
+//     `<engine>/<model>` for one of that engine's own models, called with your own
+//     key (`api_key_ref`, required). See
+//     [Community STT engines](/docs/voice/stt/community-engines) and the
+//     [Community STT Engines API](/api-reference/community-stt-engines/register-a-community-stt-engine).
 type TranscriptionSettingsModel string
 
 const (
@@ -9124,6 +9182,7 @@ const (
 	TranscriptionSettingsModelXaiGrokStt                   TranscriptionSettingsModel = "xai/grok-stt"
 	TranscriptionSettingsModelSonioxSttRtV4                TranscriptionSettingsModel = "soniox/stt-rt-v4"
 	TranscriptionSettingsModelSonioxSttRtV5                TranscriptionSettingsModel = "soniox/stt-rt-v5"
+	TranscriptionSettingsModelSonioxSttRtV6                TranscriptionSettingsModel = "soniox/stt-rt-v6"
 	TranscriptionSettingsModelNvidiaParakeetV3             TranscriptionSettingsModel = "nvidia/parakeet-v3"
 	TranscriptionSettingsModelOmiHealthOmiMedSttV1         TranscriptionSettingsModel = "omi-health/omi-med-stt-v1"
 	TranscriptionSettingsModelHumainRealtime               TranscriptionSettingsModel = "humain/realtime"
@@ -9135,31 +9194,34 @@ const (
 )
 
 type TranscriptionSettingsParam struct {
-	// Integration secret identifier for the transcription provider API key. Currently
-	// used for Azure transcription regions that require a customer-provided API key.
+	// Integration secret identifier for the key the transcription provider is called
+	// with. Required with a community STT engine, whose key belongs to that engine
+	// (switching engines needs the new engine's key). Also used for Azure
+	// transcription regions that require a customer-provided API key.
 	APIKeyRef param.Opt[string] `json:"api_key_ref,omitzero"`
 	// The language of the audio to be transcribed. If not set, or if set to `auto`,
 	// supported models will automatically detect the language. For `deepgram/flux`,
 	// supported values are: `auto` (Telnyx language detection controls the language
 	// hint), `multi` (no language hint), and language-specific hints `en`, `es`, `fr`,
-	// `de`, `hi`, `ru`, `pt`, `ja`, `it`, and `nl`. For `soniox/stt-rt-v4` and
-	// `soniox/stt-rt-v5`, `auto` omits the language hint and lets Soniox auto-detect;
-	// ISO 639-1 codes (e.g. `en`, `es`) bias detection toward that language;
-	// `settings.language_hints` can pin multiple languages at once instead. For
-	// `humain/realtime`, supported values are `ar`, `en`, `codeswitch` (Arabic/English
-	// code-switching), and `auto` (resolves server-side to code-switching). Unlike
-	// other models, `humain/realtime` does not fall back to `auto` when `language` is
-	// omitted — omitting it applies `en` instead. For `reson8/turns`, supported values
-	// are `auto` (or unset) for automatic language detection, and the language codes
-	// `nl`, `en`, `fr`, `fy`, `de`, `it`, `pl`, `pt`, `es`, and `sv` to fix the
-	// transcription language. For `cohere/ar-stt`, supported values are `ar` and `en`;
-	// unlike other models, this model does not auto-detect and defaults to `ar` when
-	// `language` is omitted. For `speechmatics/linden-1`, there is no auto-detect; set
-	// a code from Speechmatics' Realtime language list (67 language codes, including
-	// `es-bilingual-en` for Spanish and English bilingual, and the spelling and script
-	// variants `en-US`, `en-GB`, `en-AU`, `cmn-Hans`, and `cmn-Hant`; `en` alone uses
-	// the default spelling); unset defaults to `en`, while an explicit `auto`,
-	// `auto_beta`, or `multi` is rejected with a 400.
+	// `de`, `hi`, `ru`, `pt`, `ja`, `it`, and `nl`. For `soniox/stt-rt-v4`,
+	// `soniox/stt-rt-v5`, and `soniox/stt-rt-v6`, `auto` omits the language hint and
+	// lets Soniox auto-detect; ISO 639-1 codes (e.g. `en`, `es`) bias detection toward
+	// that language; `settings.language_hints` can pin multiple languages at once
+	// instead. For `humain/realtime`, supported values are `ar`, `en`, `codeswitch`
+	// (Arabic/English code-switching), and `auto` (resolves server-side to
+	// code-switching). Unlike other models, `humain/realtime` does not fall back to
+	// `auto` when `language` is omitted — omitting it applies `en` instead. For
+	// `reson8/turns`, supported values are `auto` (or unset) for automatic language
+	// detection, and the language codes `nl`, `en`, `fr`, `fy`, `de`, `it`, `pl`,
+	// `pt`, `es`, and `sv` to fix the transcription language. For `cohere/ar-stt`,
+	// supported values are `ar` and `en`; unlike other models, this model does not
+	// auto-detect and defaults to `ar` when `language` is omitted. For
+	// `speechmatics/linden-1`, there is no auto-detect; set a code from Speechmatics'
+	// Realtime language list (67 language codes, including `es-bilingual-en` for
+	// Spanish and English bilingual, and the spelling and script variants `en-US`,
+	// `en-GB`, `en-AU`, `cmn-Hans`, and `cmn-Hant`; `en` alone uses the default
+	// spelling); unset defaults to `en`, while an explicit `auto`, `auto_beta`, or
+	// `multi` is rejected with a 400.
 	Language param.Opt[string] `json:"language,omitzero"`
 	// Region on third party cloud providers (currently Azure) if using one of their
 	// models. Some regions require `api_key_ref`.
@@ -9194,9 +9256,9 @@ type TranscriptionSettingsParam struct {
 	//     aliases `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`
 	//     are still accepted and run the same model.
 	//   - `xai/grok-stt` is a multilingual Grok STT model.
-	//   - `soniox/stt-rt-v4` and `soniox/stt-rt-v5` are multilingual streaming models
-	//     with automatic language detection, configurable endpointing, term biasing
-	//     (`context`), and `language_hints`.
+	//   - `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, and `soniox/stt-rt-v6` are
+	//     multilingual streaming models with automatic language detection, configurable
+	//     endpointing, term biasing (`context`), and `language_hints`.
 	//   - `nvidia/parakeet-v3` is a multilingual transcription model with automatic
 	//     language detection.
 	//   - `omi-health/omi-med-stt-v1` is an English-only medical transcription model
@@ -9207,14 +9269,12 @@ type TranscriptionSettingsParam struct {
 	//     with automatic language detection.
 	//   - `cohere/ar-stt` is a non-streaming Arabic and English transcription model.
 	//   - `telnyx/basira` is a non-streaming Arabic transcription model.
-	//
-	// Any of "deepgram/flux", "deepgram/nova-3", "deepgram/nova-2",
-	// "speechmatics/standard", "speechmatics/linden-1", "azure/fast",
-	// "assemblyai/universal-3-6-pro", "assemblyai/universal-3-5-pro",
-	// "assemblyai/universal-streaming", "xai/grok-stt", "soniox/stt-rt-v4",
-	// "soniox/stt-rt-v5", "nvidia/parakeet-v3", "omi-health/omi-med-stt-v1",
-	// "humain/realtime", "reson8/turns", "cohere/ar-stt", "telnyx/basira",
-	// "distil-whisper/distil-large-v2", "openai/whisper-large-v3-turbo".
+	//   - Any other `model` is the name of a community STT engine published by another
+	//     organization or registered by you (its default model is used), or
+	//     `<engine>/<model>` for one of that engine's own models, called with your own
+	//     key (`api_key_ref`, required). See
+	//     [Community STT engines](/docs/voice/stt/community-engines) and the
+	//     [Community STT Engines API](/api-reference/community-stt-engines/register-a-community-stt-engine).
 	Model    TranscriptionSettingsModel       `json:"model,omitzero"`
 	Settings TranscriptionSettingsConfigParam `json:"settings,omitzero"`
 	paramObj
@@ -9229,10 +9289,10 @@ func (r *TranscriptionSettingsParam) UnmarshalJSON(data []byte) error {
 }
 
 type TranscriptionSettingsConfig struct {
-	// Available only for soniox/stt-rt-v4 and soniox/stt-rt-v5. A comma-separated list
-	// of terms to boost for recognition during transcription, for staff names,
-	// building names, or other domain-specific vocabulary. This field may be templated
-	// with
+	// Available only for soniox/stt-rt-v4, soniox/stt-rt-v5, and soniox/stt-rt-v6. A
+	// comma-separated list of terms to boost for recognition during transcription, for
+	// staff names, building names, or other domain-specific vocabulary. This field may
+	// be templated with
 	// [dynamic variables](https://developers.telnyx.com/docs/inference/ai-assistants/dynamic-variables)
 	// using mustache syntax (e.g. `Telnyx,{{customer_name}},VoIP`). Variables are
 	// resolved at call time before the value is sent to Soniox.
@@ -9241,8 +9301,8 @@ type TranscriptionSettingsConfig struct {
 	// detection. Must be lower than or equal to eot_threshold. Setting this equal to
 	// eot_threshold effectively disables eager end of turn.
 	EagerEotThreshold float64 `json:"eager_eot_threshold"`
-	// Available only for soniox/stt-rt-v4 and soniox/stt-rt-v5. When true, Soniox
-	// emits end-of-utterance events at the cadence configured by
+	// Available only for soniox/stt-rt-v4, soniox/stt-rt-v5, and soniox/stt-rt-v6.
+	// When true, Soniox emits end-of-utterance events at the cadence configured by
 	// `max_endpoint_delay_ms`.
 	EnableEndpointDetection bool `json:"enable_endpoint_detection"`
 	// Deprecated and ignored. Accepted for backwards compatibility. AssemblyAI turn
@@ -9257,8 +9317,9 @@ type TranscriptionSettingsConfig struct {
 	// Available only for deepgram/flux. Maximum milliseconds of silence before forcing
 	// an end of turn, regardless of confidence.
 	EotTimeoutMs int64 `json:"eot_timeout_ms"`
-	// Available only for soniox/stt-rt-v4 and soniox/stt-rt-v5. When true, Soniox
-	// streams interim (non-final) results in addition to finalized transcripts.
+	// Available only for soniox/stt-rt-v4, soniox/stt-rt-v5, and soniox/stt-rt-v6.
+	// When true, Soniox streams interim (non-final) results in addition to finalized
+	// transcripts.
 	InterimResults bool `json:"interim_results"`
 	// A comma-separated list of key terms to boost for recognition during
 	// transcription, used by Deepgram, Reson8, Speechmatics Linden 1 and AssemblyAI
@@ -9271,13 +9332,13 @@ type TranscriptionSettingsConfig struct {
 	// using mustache syntax (e.g. `Telnyx,{{customer_name}},VoIP`). Variables are
 	// resolved at call time before the value is sent to the speech-to-text engine.
 	Keyterm string `json:"keyterm"`
-	// Available only for soniox/stt-rt-v4 and soniox/stt-rt-v5. A list of ISO 639-1
-	// language codes (e.g. `["nl", "fr"]`) to pin recognition to multiple languages at
-	// once, overriding the single hint derived from `language`.
+	// Available only for soniox/stt-rt-v4, soniox/stt-rt-v5, and soniox/stt-rt-v6. A
+	// list of ISO 639-1 language codes (e.g. `["nl", "fr"]`) to pin recognition to
+	// multiple languages at once, overriding the single hint derived from `language`.
 	LanguageHints []string `json:"language_hints"`
-	// Available only for soniox/stt-rt-v4 and soniox/stt-rt-v5. Maximum silence (in
-	// milliseconds) before Soniox emits an end-of-utterance event. Only honored when
-	// `enable_endpoint_detection` is true.
+	// Available only for soniox/stt-rt-v4, soniox/stt-rt-v5, and soniox/stt-rt-v6.
+	// Maximum silence (in milliseconds) before Soniox emits an end-of-utterance event.
+	// Only honored when `enable_endpoint_detection` is true.
 	MaxEndpointDelayMs int64 `json:"max_endpoint_delay_ms"`
 	// Available only for assemblyai/universal-3-6-pro (and its legacy aliases
 	// assemblyai/universal-3-5-pro and assemblyai/universal-streaming). Maximum
@@ -9343,10 +9404,10 @@ func (r TranscriptionSettingsConfig) ToParam() TranscriptionSettingsConfigParam 
 }
 
 type TranscriptionSettingsConfigParam struct {
-	// Available only for soniox/stt-rt-v4 and soniox/stt-rt-v5. A comma-separated list
-	// of terms to boost for recognition during transcription, for staff names,
-	// building names, or other domain-specific vocabulary. This field may be templated
-	// with
+	// Available only for soniox/stt-rt-v4, soniox/stt-rt-v5, and soniox/stt-rt-v6. A
+	// comma-separated list of terms to boost for recognition during transcription, for
+	// staff names, building names, or other domain-specific vocabulary. This field may
+	// be templated with
 	// [dynamic variables](https://developers.telnyx.com/docs/inference/ai-assistants/dynamic-variables)
 	// using mustache syntax (e.g. `Telnyx,{{customer_name}},VoIP`). Variables are
 	// resolved at call time before the value is sent to Soniox.
@@ -9355,8 +9416,8 @@ type TranscriptionSettingsConfigParam struct {
 	// detection. Must be lower than or equal to eot_threshold. Setting this equal to
 	// eot_threshold effectively disables eager end of turn.
 	EagerEotThreshold param.Opt[float64] `json:"eager_eot_threshold,omitzero"`
-	// Available only for soniox/stt-rt-v4 and soniox/stt-rt-v5. When true, Soniox
-	// emits end-of-utterance events at the cadence configured by
+	// Available only for soniox/stt-rt-v4, soniox/stt-rt-v5, and soniox/stt-rt-v6.
+	// When true, Soniox emits end-of-utterance events at the cadence configured by
 	// `max_endpoint_delay_ms`.
 	EnableEndpointDetection param.Opt[bool] `json:"enable_endpoint_detection,omitzero"`
 	// Deprecated and ignored. Accepted for backwards compatibility. AssemblyAI turn
@@ -9371,8 +9432,9 @@ type TranscriptionSettingsConfigParam struct {
 	// Available only for deepgram/flux. Maximum milliseconds of silence before forcing
 	// an end of turn, regardless of confidence.
 	EotTimeoutMs param.Opt[int64] `json:"eot_timeout_ms,omitzero"`
-	// Available only for soniox/stt-rt-v4 and soniox/stt-rt-v5. When true, Soniox
-	// streams interim (non-final) results in addition to finalized transcripts.
+	// Available only for soniox/stt-rt-v4, soniox/stt-rt-v5, and soniox/stt-rt-v6.
+	// When true, Soniox streams interim (non-final) results in addition to finalized
+	// transcripts.
 	InterimResults param.Opt[bool] `json:"interim_results,omitzero"`
 	// A comma-separated list of key terms to boost for recognition during
 	// transcription, used by Deepgram, Reson8, Speechmatics Linden 1 and AssemblyAI
@@ -9385,9 +9447,9 @@ type TranscriptionSettingsConfigParam struct {
 	// using mustache syntax (e.g. `Telnyx,{{customer_name}},VoIP`). Variables are
 	// resolved at call time before the value is sent to the speech-to-text engine.
 	Keyterm param.Opt[string] `json:"keyterm,omitzero"`
-	// Available only for soniox/stt-rt-v4 and soniox/stt-rt-v5. Maximum silence (in
-	// milliseconds) before Soniox emits an end-of-utterance event. Only honored when
-	// `enable_endpoint_detection` is true.
+	// Available only for soniox/stt-rt-v4, soniox/stt-rt-v5, and soniox/stt-rt-v6.
+	// Maximum silence (in milliseconds) before Soniox emits an end-of-utterance event.
+	// Only honored when `enable_endpoint_detection` is true.
 	MaxEndpointDelayMs param.Opt[int64] `json:"max_endpoint_delay_ms,omitzero"`
 	// Available only for assemblyai/universal-3-6-pro (and its legacy aliases
 	// assemblyai/universal-3-5-pro and assemblyai/universal-streaming). Maximum
@@ -9413,9 +9475,9 @@ type TranscriptionSettingsConfigParam struct {
 	// languages, filler words remain in the transcript.
 	RemoveDisfluencies param.Opt[bool] `json:"remove_disfluencies,omitzero"`
 	SmartFormat        param.Opt[bool] `json:"smart_format,omitzero"`
-	// Available only for soniox/stt-rt-v4 and soniox/stt-rt-v5. A list of ISO 639-1
-	// language codes (e.g. `["nl", "fr"]`) to pin recognition to multiple languages at
-	// once, overriding the single hint derived from `language`.
+	// Available only for soniox/stt-rt-v4, soniox/stt-rt-v5, and soniox/stt-rt-v6. A
+	// list of ISO 639-1 language codes (e.g. `["nl", "fr"]`) to pin recognition to
+	// multiple languages at once, overriding the single hint derived from `language`.
 	LanguageHints []string `json:"language_hints,omitzero"`
 	paramObj
 }
@@ -9957,7 +10019,7 @@ func init() {
 // accepts messages injected back into the conversation. Telnyx opens the
 // connection as a client, once per conversation. Delivery is best effort
 // throughout: while the connection is down events are dropped rather than queued,
-// and no socket failure is ever allowed to affect the call. Beta feature.
+// and no socket failure is ever allowed to affect the call.
 type WebsocketSettings struct {
 	// Integration secret identifier whose value Telnyx sends as an
 	// `Authorization: Bearer <value>` header on the upgrade request. Resolved on every
@@ -9999,7 +10061,7 @@ func (r WebsocketSettings) ToParam() WebsocketSettingsParam {
 // accepts messages injected back into the conversation. Telnyx opens the
 // connection as a client, once per conversation. Delivery is best effort
 // throughout: while the connection is down events are dropped rather than queued,
-// and no socket failure is ever allowed to affect the call. Beta feature.
+// and no socket failure is ever allowed to affect the call.
 type WebsocketSettingsParam struct {
 	// Integration secret identifier whose value Telnyx sends as an
 	// `Authorization: Bearer <value>` header on the upgrade request. Resolved on every
@@ -10274,10 +10336,10 @@ type AIAssistantNewParams struct {
 	// fetches combined. An agent whose card cannot be fetched costs the assistant that
 	// capability for the conversation; it does not fail the call.
 	A2aAgents []AssistantA2AAgentParam `json:"a2a_agents,omitzero"`
-	// **Beta:** Configuration for the Telnyx open-source avatar provider. Use a stock
-	// avatar or an organization-owned custom avatar returned by the Avatars API.
-	// Discover the available stock catalog with GET /v2/ai/avatars and
-	// filter[avatar_type]=stock; follow meta.total_pages to load every page.
+	// Configuration for the Telnyx open-source avatar provider. Use a stock avatar or
+	// an organization-owned custom avatar returned by the Avatars API. Discover the
+	// available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock;
+	// follow meta.total_pages to load every page.
 	AvatarSettings AvatarSettingsRequestParam `json:"avatar_settings,omitzero"`
 	// Conversation flow as supplied by API clients (create / update).
 	//
@@ -10291,7 +10353,7 @@ type AIAssistantNewParams struct {
 	// and waits. On the chat completion route the frontend keeps a single `delegate`
 	// tool that returns immediately, so the conversation carries on while the backend
 	// works. Either way the backend's answer is spoken as commentary or kept as silent
-	// context, depending on `speak_results`. Beta feature.
+	// context, depending on `speak_results`.
 	DelegationSettings DelegationSettingsParam `json:"delegation_settings,omitzero"`
 	// Map of dynamic variables and their default values
 	DynamicVariables map[string]any         `json:"dynamic_variables,omitzero"`
@@ -10321,7 +10383,7 @@ type AIAssistantNewParams struct {
 	// execute final tool calls such as sending a summary or updating a record via
 	// webhook or function tools. Integration and MCP server tools are not available
 	// post-conversation; call-control tools (e.g. hangup, transfer) are also
-	// unavailable. Beta feature.
+	// unavailable.
 	PostConversationSettings PostConversationSettingsReqParam `json:"post_conversation_settings,omitzero"`
 	PrivacySettings          PrivacySettingsParam             `json:"privacy_settings,omitzero"`
 	// Tags associated with the assistant. Tags can also be managed with the assistant
@@ -10341,7 +10403,7 @@ type AIAssistantNewParams struct {
 	// accepts messages injected back into the conversation. Telnyx opens the
 	// connection as a client, once per conversation. Delivery is best effort
 	// throughout: while the connection is down events are dropped rather than queued,
-	// and no socket failure is ever allowed to affect the call. Beta feature.
+	// and no socket failure is ever allowed to affect the call.
 	WebsocketSettings WebsocketSettingsParam `json:"websocket_settings,omitzero"`
 	// Configuration settings for the assistant's web widget.
 	WidgetSettings WidgetSettingsParam `json:"widget_settings,omitzero"`
@@ -10431,10 +10493,10 @@ type AIAssistantUpdateParams struct {
 	// capability for the conversation; it does not fail the call. Omit this field to
 	// leave the assistant's agents unchanged; send an empty array to remove them all.
 	A2aAgents []AssistantA2AAgentParam `json:"a2a_agents,omitzero"`
-	// **Beta:** Configuration for the Telnyx open-source avatar provider. Use a stock
-	// avatar or an organization-owned custom avatar returned by the Avatars API.
-	// Discover the available stock catalog with GET /v2/ai/avatars and
-	// filter[avatar_type]=stock; follow meta.total_pages to load every page.
+	// Configuration for the Telnyx open-source avatar provider. Use a stock avatar or
+	// an organization-owned custom avatar returned by the Avatars API. Discover the
+	// available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock;
+	// follow meta.total_pages to load every page.
 	AvatarSettings AvatarSettingsRequestParam `json:"avatar_settings,omitzero"`
 	// Conversation flow as supplied by API clients (create / update).
 	//
@@ -10448,7 +10510,7 @@ type AIAssistantUpdateParams struct {
 	// and waits. On the chat completion route the frontend keeps a single `delegate`
 	// tool that returns immediately, so the conversation carries on while the backend
 	// works. Either way the backend's answer is spoken as commentary or kept as silent
-	// context, depending on `speak_results`. Beta feature.
+	// context, depending on `speak_results`.
 	DelegationSettings DelegationSettingsParam `json:"delegation_settings,omitzero"`
 	// Map of dynamic variables and their default values
 	DynamicVariables map[string]any         `json:"dynamic_variables,omitzero"`
@@ -10478,7 +10540,7 @@ type AIAssistantUpdateParams struct {
 	// execute final tool calls such as sending a summary or updating a record via
 	// webhook or function tools. Integration and MCP server tools are not available
 	// post-conversation; call-control tools (e.g. hangup, transfer) are also
-	// unavailable. Beta feature.
+	// unavailable.
 	PostConversationSettings PostConversationSettingsReqParam `json:"post_conversation_settings,omitzero"`
 	PrivacySettings          PrivacySettingsParam             `json:"privacy_settings,omitzero"`
 	// Tags associated with the assistant. Tags can also be managed with the assistant
@@ -10509,7 +10571,7 @@ type AIAssistantUpdateParams struct {
 	// accepts messages injected back into the conversation. Telnyx opens the
 	// connection as a client, once per conversation. Delivery is best effort
 	// throughout: while the connection is down events are dropped rather than queued,
-	// and no socket failure is ever allowed to affect the call. Beta feature.
+	// and no socket failure is ever allowed to affect the call.
 	WebsocketSettings WebsocketSettingsParam `json:"websocket_settings,omitzero"`
 	// Configuration settings for the assistant's web widget.
 	WidgetSettings WidgetSettingsParam `json:"widget_settings,omitzero"`

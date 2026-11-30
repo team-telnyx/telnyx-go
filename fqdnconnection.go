@@ -215,6 +215,15 @@ type FqdnConnection struct {
 	Tags []string `json:"tags"`
 	// Indicates whether third-party control is enabled.
 	ThirdPartyControlEnabled bool `json:"third_party_control_enabled"`
+	// Selects the caller ID presented to the destination of a SIP REFER transfer:
+	// from-transferee uses the number of the party being transferred, from-transferor
+	// the number of the party initiating the transfer. Defaults to from-transferee and
+	// returns the saved value. Only from-transferee and from-transferor are accepted;
+	// null and other values are rejected. This API provisions the preference; dialplan
+	// behavior is implemented separately.
+	//
+	// Any of "from-transferee", "from-transferor".
+	TransferCallerID FqdnConnectionTransferCallerID `json:"transfer_caller_id"`
 	// One of UDP, TLS, or TCP. Applies only to connections with IP authentication or
 	// FQDN authentication.
 	//
@@ -276,6 +285,7 @@ type FqdnConnection struct {
 		SendNormalizedTimestamps         respjson.Field
 		Tags                             respjson.Field
 		ThirdPartyControlEnabled         respjson.Field
+		TransferCallerID                 respjson.Field
 		TransportProtocol                respjson.Field
 		TxtName                          respjson.Field
 		TxtTtl                           respjson.Field
@@ -296,6 +306,19 @@ func (r FqdnConnection) RawJSON() string { return r.JSON.raw }
 func (r *FqdnConnection) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// Selects the caller ID presented to the destination of a SIP REFER transfer:
+// from-transferee uses the number of the party being transferred, from-transferor
+// the number of the party initiating the transfer. Defaults to from-transferee and
+// returns the saved value. Only from-transferee and from-transferor are accepted;
+// null and other values are rejected. This API provisions the preference; dialplan
+// behavior is implemented separately.
+type FqdnConnectionTransferCallerID string
+
+const (
+	FqdnConnectionTransferCallerIDFromTransferee FqdnConnectionTransferCallerID = "from-transferee"
+	FqdnConnectionTransferCallerIDFromTransferor FqdnConnectionTransferCallerID = "from-transferor"
+)
 
 type InboundFqdn struct {
 	// This setting allows you to set the format with which the caller's number (ANI)
@@ -878,6 +901,15 @@ type FqdnConnectionNewParams struct {
 	RtcpSettings            ConnectionRtcpSettingsParam                   `json:"rtcp_settings,omitzero"`
 	// Tags associated with the connection.
 	Tags []string `json:"tags,omitzero"`
+	// Selects the caller ID presented to the destination of a SIP REFER transfer:
+	// from-transferee uses the number of the party being transferred, from-transferor
+	// the number of the party initiating the transfer. Optional; defaults to
+	// from-transferee when omitted on creation. Only from-transferee and
+	// from-transferor are accepted; null and other values are rejected. This API
+	// provisions the preference; dialplan behavior is implemented separately.
+	//
+	// Any of "from-transferee", "from-transferor".
+	TransferCallerID FqdnConnectionNewParamsTransferCallerID `json:"transfer_caller_id,omitzero"`
 	// One of UDP, TLS, or TCP. Applies only to connections with IP authentication or
 	// FQDN authentication.
 	//
@@ -897,6 +929,19 @@ func (r FqdnConnectionNewParams) MarshalJSON() (data []byte, err error) {
 func (r *FqdnConnectionNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// Selects the caller ID presented to the destination of a SIP REFER transfer:
+// from-transferee uses the number of the party being transferred, from-transferor
+// the number of the party initiating the transfer. Optional; defaults to
+// from-transferee when omitted on creation. Only from-transferee and
+// from-transferor are accepted; null and other values are rejected. This API
+// provisions the preference; dialplan behavior is implemented separately.
+type FqdnConnectionNewParamsTransferCallerID string
+
+const (
+	FqdnConnectionNewParamsTransferCallerIDFromTransferee FqdnConnectionNewParamsTransferCallerID = "from-transferee"
+	FqdnConnectionNewParamsTransferCallerIDFromTransferor FqdnConnectionNewParamsTransferCallerID = "from-transferor"
+)
 
 type FqdnConnectionUpdateParams struct {
 	// The uuid of the push credential for Android
@@ -981,6 +1026,15 @@ type FqdnConnectionUpdateParams struct {
 	RtcpSettings            ConnectionRtcpSettingsParam                   `json:"rtcp_settings,omitzero"`
 	// Tags associated with the connection.
 	Tags []string `json:"tags,omitzero"`
+	// Selects the caller ID presented to the destination of a SIP REFER transfer:
+	// from-transferee uses the number of the party being transferred, from-transferor
+	// the number of the party initiating the transfer. Optional; omitting this field
+	// preserves the saved value. Only from-transferee and from-transferor are
+	// accepted; null and other values are rejected. This API provisions the
+	// preference; dialplan behavior is implemented separately.
+	//
+	// Any of "from-transferee", "from-transferor".
+	TransferCallerID FqdnConnectionUpdateParamsTransferCallerID `json:"transfer_caller_id,omitzero"`
 	// One of UDP, TLS, or TCP. Applies only to connections with IP authentication or
 	// FQDN authentication.
 	//
@@ -1000,6 +1054,19 @@ func (r FqdnConnectionUpdateParams) MarshalJSON() (data []byte, err error) {
 func (r *FqdnConnectionUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// Selects the caller ID presented to the destination of a SIP REFER transfer:
+// from-transferee uses the number of the party being transferred, from-transferor
+// the number of the party initiating the transfer. Optional; omitting this field
+// preserves the saved value. Only from-transferee and from-transferor are
+// accepted; null and other values are rejected. This API provisions the
+// preference; dialplan behavior is implemented separately.
+type FqdnConnectionUpdateParamsTransferCallerID string
+
+const (
+	FqdnConnectionUpdateParamsTransferCallerIDFromTransferee FqdnConnectionUpdateParamsTransferCallerID = "from-transferee"
+	FqdnConnectionUpdateParamsTransferCallerIDFromTransferor FqdnConnectionUpdateParamsTransferCallerID = "from-transferor"
+)
 
 type FqdnConnectionListParams struct {
 	PageNumber param.Opt[int64] `query:"page[number],omitzero" json:"-"`

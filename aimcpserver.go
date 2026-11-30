@@ -4,6 +4,7 @@ package telnyx
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -121,23 +122,86 @@ type McpServer struct {
 	URL          string    `json:"url" api:"required"`
 	AllowedTools []string  `json:"allowed_tools" api:"nullable"`
 	APIKeyRef    string    `json:"api_key_ref" api:"nullable"`
+	// Store fields of this server's tool results as dynamic variables, like a webhook
+	// tool's `store_fields_as_variables`. Each entry names the MCP tool, the dynamic
+	// variable, and a dot-separated path into the tool's JSON result (read from its
+	// text content). A missing path or a non-JSON result leaves the variable unset;
+	// the tool result the assistant receives is unchanged. Variable names starting
+	// with `telnyx_` are reserved. Applies to voice conversations.
+	StoreFieldsAsVariables []McpStoreFieldMapping `json:"store_fields_as_variables" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ID           respjson.Field
-		CreatedAt    respjson.Field
-		Name         respjson.Field
-		Type         respjson.Field
-		URL          respjson.Field
-		AllowedTools respjson.Field
-		APIKeyRef    respjson.Field
-		ExtraFields  map[string]respjson.Field
-		raw          string
+		ID                     respjson.Field
+		CreatedAt              respjson.Field
+		Name                   respjson.Field
+		Type                   respjson.Field
+		URL                    respjson.Field
+		AllowedTools           respjson.Field
+		APIKeyRef              respjson.Field
+		StoreFieldsAsVariables respjson.Field
+		ExtraFields            map[string]respjson.Field
+		raw                    string
 	} `json:"-"`
 }
 
 // Returns the unmodified JSON received from the API
 func (r McpServer) RawJSON() string { return r.JSON.raw }
 func (r *McpServer) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type McpStoreFieldMapping struct {
+	// Dynamic variable to store the value in. Letters, digits, `.`, `_` and `-` only;
+	// must not start with `telnyx_`.
+	Name string `json:"name" api:"required"`
+	// Name of the MCP tool whose result the field is read from.
+	ToolName string `json:"tool_name" api:"required"`
+	// Dot-separated path into the tool's JSON result. A numeric segment indexes an
+	// array, e.g. `orders.0.id`.
+	ValuePath string `json:"value_path" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Name        respjson.Field
+		ToolName    respjson.Field
+		ValuePath   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r McpStoreFieldMapping) RawJSON() string { return r.JSON.raw }
+func (r *McpStoreFieldMapping) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this McpStoreFieldMapping to a McpStoreFieldMappingParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// McpStoreFieldMappingParam.Overrides()
+func (r McpStoreFieldMapping) ToParam() McpStoreFieldMappingParam {
+	return param.Override[McpStoreFieldMappingParam](json.RawMessage(r.RawJSON()))
+}
+
+// The properties Name, ToolName, ValuePath are required.
+type McpStoreFieldMappingParam struct {
+	// Dynamic variable to store the value in. Letters, digits, `.`, `_` and `-` only;
+	// must not start with `telnyx_`.
+	Name string `json:"name" api:"required"`
+	// Name of the MCP tool whose result the field is read from.
+	ToolName string `json:"tool_name" api:"required"`
+	// Dot-separated path into the tool's JSON result. A numeric segment indexes an
+	// array, e.g. `orders.0.id`.
+	ValuePath string `json:"value_path" api:"required"`
+	paramObj
+}
+
+func (r McpStoreFieldMappingParam) MarshalJSON() (data []byte, err error) {
+	type shadow McpStoreFieldMappingParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *McpStoreFieldMappingParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -148,6 +212,13 @@ type AIMcpServerNewParams struct {
 	APIKeyRef      param.Opt[string] `json:"api_key_ref,omitzero"`
 	IdempotencyKey param.Opt[string] `header:"Idempotency-Key,omitzero" json:"-"`
 	AllowedTools   []string          `json:"allowed_tools,omitzero"`
+	// Store fields of this server's tool results as dynamic variables, like a webhook
+	// tool's `store_fields_as_variables`. Each entry names the MCP tool, the dynamic
+	// variable, and a dot-separated path into the tool's JSON result (read from its
+	// text content). A missing path or a non-JSON result leaves the variable unset;
+	// the tool result the assistant receives is unchanged. Variable names starting
+	// with `telnyx_` are reserved. Applies to voice conversations.
+	StoreFieldsAsVariables []McpStoreFieldMappingParam `json:"store_fields_as_variables,omitzero"`
 	paramObj
 }
 
@@ -167,6 +238,13 @@ type AIMcpServerUpdateParams struct {
 	Type         param.Opt[string]    `json:"type,omitzero"`
 	URL          param.Opt[string]    `json:"url,omitzero"`
 	AllowedTools []string             `json:"allowed_tools,omitzero"`
+	// Store fields of this server's tool results as dynamic variables, like a webhook
+	// tool's `store_fields_as_variables`. Each entry names the MCP tool, the dynamic
+	// variable, and a dot-separated path into the tool's JSON result (read from its
+	// text content). A missing path or a non-JSON result leaves the variable unset;
+	// the tool result the assistant receives is unchanged. Variable names starting
+	// with `telnyx_` are reserved. Applies to voice conversations.
+	StoreFieldsAsVariables []McpStoreFieldMappingParam `json:"store_fields_as_variables,omitzero"`
 	paramObj
 }
 

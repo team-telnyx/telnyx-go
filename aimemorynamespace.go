@@ -41,8 +41,8 @@ func NewAIMemoryNamespaceService(opts ...option.RequestOption) (r AIMemoryNamesp
 	return
 }
 
-// Create a namespace. An organization can have at most five, `default` among them
-// — a sixth returns `403`.
+// Create a namespace. An organization can have at most three, `default` among them
+// — a fourth returns `403`.
 func (r *AIMemoryNamespaceService) New(ctx context.Context, body AIMemoryNamespaceNewParams, opts ...option.RequestOption) (res *AIMemoryNamespaceNewResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "ai/memory/namespaces"

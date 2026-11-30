@@ -41,6 +41,7 @@ type Ein string                    // Always "EIN"
 type Expression string             // Always "expression"
 type Fill string                   // Always "fill"
 type Function string               // Always "function"
+type Gap string                    // Always "gap"
 type GuardrailEvent string         // Always "guardrail_event"
 type GuardrailEvaluation string    // Always "guardrail.evaluation"
 type Handoff string                // Always "handoff"
@@ -51,6 +52,7 @@ type Ios string                    // Always "ios"
 type Jpeg string                   // Always "jpeg"
 type JsonObject string             // Always "json_object"
 type JsonSchema string             // Always "json_schema"
+type Line string                   // Always "line"
 type Litellm string                // Always "litellm"
 type Llm string                    // Always "llm"
 type MediaName string              // Always "media_name"
@@ -71,6 +73,7 @@ type Ref string                    // Always "ref"
 type Refer string                  // Always "refer"
 type RequestResponseDelayed string // Always "request_response_delayed"
 type RequestStart string           // Always "request_start"
+type Retention string              // Always "retention"
 type Retrieval string              // Always "retrieval"
 type Score string                  // Always "score"
 type Screenshot string             // Always "screenshot"
@@ -117,6 +120,7 @@ func (c Ein) Default() Ein                                       { return "EIN" 
 func (c Expression) Default() Expression                         { return "expression" }
 func (c Fill) Default() Fill                                     { return "fill" }
 func (c Function) Default() Function                             { return "function" }
+func (c Gap) Default() Gap                                       { return "gap" }
 func (c GuardrailEvent) Default() GuardrailEvent                 { return "guardrail_event" }
 func (c GuardrailEvaluation) Default() GuardrailEvaluation       { return "guardrail.evaluation" }
 func (c Handoff) Default() Handoff                               { return "handoff" }
@@ -127,6 +131,7 @@ func (c Ios) Default() Ios                                       { return "ios" 
 func (c Jpeg) Default() Jpeg                                     { return "jpeg" }
 func (c JsonObject) Default() JsonObject                         { return "json_object" }
 func (c JsonSchema) Default() JsonSchema                         { return "json_schema" }
+func (c Line) Default() Line                                     { return "line" }
 func (c Litellm) Default() Litellm                               { return "litellm" }
 func (c Llm) Default() Llm                                       { return "llm" }
 func (c MediaName) Default() MediaName                           { return "media_name" }
@@ -147,6 +152,7 @@ func (c Ref) Default() Ref                                       { return "ref" 
 func (c Refer) Default() Refer                                   { return "refer" }
 func (c RequestResponseDelayed) Default() RequestResponseDelayed { return "request_response_delayed" }
 func (c RequestStart) Default() RequestStart                     { return "request_start" }
+func (c Retention) Default() Retention                           { return "retention" }
 func (c Retrieval) Default() Retrieval                           { return "retrieval" }
 func (c Score) Default() Score                                   { return "score" }
 func (c Screenshot) Default() Screenshot                         { return "screenshot" }
@@ -193,6 +199,7 @@ func (c Ein) MarshalJSON() ([]byte, error)                    { return marshalSt
 func (c Expression) MarshalJSON() ([]byte, error)             { return marshalString(c) }
 func (c Fill) MarshalJSON() ([]byte, error)                   { return marshalString(c) }
 func (c Function) MarshalJSON() ([]byte, error)               { return marshalString(c) }
+func (c Gap) MarshalJSON() ([]byte, error)                    { return marshalString(c) }
 func (c GuardrailEvent) MarshalJSON() ([]byte, error)         { return marshalString(c) }
 func (c GuardrailEvaluation) MarshalJSON() ([]byte, error)    { return marshalString(c) }
 func (c Handoff) MarshalJSON() ([]byte, error)                { return marshalString(c) }
@@ -203,6 +210,7 @@ func (c Ios) MarshalJSON() ([]byte, error)                    { return marshalSt
 func (c Jpeg) MarshalJSON() ([]byte, error)                   { return marshalString(c) }
 func (c JsonObject) MarshalJSON() ([]byte, error)             { return marshalString(c) }
 func (c JsonSchema) MarshalJSON() ([]byte, error)             { return marshalString(c) }
+func (c Line) MarshalJSON() ([]byte, error)                   { return marshalString(c) }
 func (c Litellm) MarshalJSON() ([]byte, error)                { return marshalString(c) }
 func (c Llm) MarshalJSON() ([]byte, error)                    { return marshalString(c) }
 func (c MediaName) MarshalJSON() ([]byte, error)              { return marshalString(c) }
@@ -223,6 +231,7 @@ func (c Ref) MarshalJSON() ([]byte, error)                    { return marshalSt
 func (c Refer) MarshalJSON() ([]byte, error)                  { return marshalString(c) }
 func (c RequestResponseDelayed) MarshalJSON() ([]byte, error) { return marshalString(c) }
 func (c RequestStart) MarshalJSON() ([]byte, error)           { return marshalString(c) }
+func (c Retention) MarshalJSON() ([]byte, error)              { return marshalString(c) }
 func (c Retrieval) MarshalJSON() ([]byte, error)              { return marshalString(c) }
 func (c Score) MarshalJSON() ([]byte, error)                  { return marshalString(c) }
 func (c Screenshot) MarshalJSON() ([]byte, error)             { return marshalString(c) }
