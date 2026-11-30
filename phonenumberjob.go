@@ -699,8 +699,8 @@ type PhoneNumberJobUpdateBatchParams struct {
 	// filter[emergency_address_id], filter[customer_reference]
 	Filter PhoneNumberJobUpdateBatchParamsFilter `query:"filter,omitzero" json:"-"`
 	// A list of user-assigned tags to help organize phone numbers.
-	Tags  []string                 `json:"tags,omitzero"`
-	Voice UpdateVoiceSettingsParam `json:"voice,omitzero"`
+	Tags  []string                                          `json:"tags,omitzero"`
+	Voice NumbersUpdatePhoneNumberVoiceSettingsRequestParam `json:"voice,omitzero"`
 	paramObj
 }
 

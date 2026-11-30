@@ -152,32 +152,6 @@ const (
 	AutoRespConfigOpInfo  AutoRespConfigOp = "info"
 )
 
-// The properties CountryCode, Keywords, Op are required.
-type AutoRespConfigCreateParam struct {
-	CountryCode string   `json:"country_code" api:"required"`
-	Keywords    []string `json:"keywords,omitzero" api:"required"`
-	// Any of "start", "stop", "info".
-	Op       AutoRespConfigCreateOp `json:"op,omitzero" api:"required"`
-	RespText param.Opt[string]      `json:"resp_text,omitzero"`
-	paramObj
-}
-
-func (r AutoRespConfigCreateParam) MarshalJSON() (data []byte, err error) {
-	type shadow AutoRespConfigCreateParam
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *AutoRespConfigCreateParam) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type AutoRespConfigCreateOp string
-
-const (
-	AutoRespConfigCreateOpStart AutoRespConfigCreateOp = "start"
-	AutoRespConfigCreateOpStop  AutoRespConfigCreateOp = "stop"
-	AutoRespConfigCreateOpInfo  AutoRespConfigCreateOp = "info"
-)
-
 type AutoRespConfigResponse struct {
 	Data AutoRespConfig `json:"data" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -193,6 +167,51 @@ func (r AutoRespConfigResponse) RawJSON() string { return r.JSON.raw }
 func (r *AutoRespConfigResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// The properties CountryCode, Keywords, Op are required.
+type MessagingAutoRespConfigCreateSchemaParam struct {
+	// ISO 3166-1 alpha-2 code of the sender's country the rule applies to, or `*` for
+	// every country. A rule for the sender's country takes precedence over a `*` rule,
+	// keyword by keyword. A `*` rule must include its `op`'s default keyword, exactly
+	// as written: `STOP` for `stop`, `START` for `start`, `HELP` for `info`.
+	CountryCode string `json:"country_code" api:"required"`
+	// Keywords that trigger this rule, 1 to 20 characters each. Matching ignores case
+	// and surrounding spaces, and a keyword can appear in only one rule per messaging
+	// profile and `country_code`. Reserved keywords can only be used with one `op`:
+	// `STOP`, `STOPALL`, `STOP ALL`, `END`, `CANCEL`, `UNSUBSCRIBE`, `QUIT`, `REVOKE`,
+	// `OPT OUT`, `OPTOUT` and `OPT-OUT` with `stop`; `START` and `UNSTOP` with
+	// `start`; `HELP` with `info`. A rule created before these limits may keep an
+	// existing keyword that breaks them when updated with the same `op`.
+	Keywords []string `json:"keywords,omitzero" api:"required"`
+	// What a matching inbound message does: `stop` opts the sender out (creates a
+	// block rule), `start` opts them back in (removes it), and `info` only sends
+	// `resp_text`.
+	//
+	// Any of "start", "stop", "info".
+	Op MessagingAutoRespConfigCreateSchemaOp `json:"op,omitzero" api:"required"`
+	// Reply sent to the sender when the rule matches.
+	RespText param.Opt[string] `json:"resp_text,omitzero"`
+	paramObj
+}
+
+func (r MessagingAutoRespConfigCreateSchemaParam) MarshalJSON() (data []byte, err error) {
+	type shadow MessagingAutoRespConfigCreateSchemaParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *MessagingAutoRespConfigCreateSchemaParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// What a matching inbound message does: `stop` opts the sender out (creates a
+// block rule), `start` opts them back in (removes it), and `info` only sends
+// `resp_text`.
+type MessagingAutoRespConfigCreateSchemaOp string
+
+const (
+	MessagingAutoRespConfigCreateSchemaOpStart MessagingAutoRespConfigCreateSchemaOp = "start"
+	MessagingAutoRespConfigCreateSchemaOpStop  MessagingAutoRespConfigCreateSchemaOp = "stop"
+	MessagingAutoRespConfigCreateSchemaOpInfo  MessagingAutoRespConfigCreateSchemaOp = "info"
+)
 
 // List of Auto-Response Settings
 type MessagingProfileAutorespConfigListResponse struct {
@@ -214,12 +233,12 @@ func (r *MessagingProfileAutorespConfigListResponse) UnmarshalJSON(data []byte) 
 }
 
 type MessagingProfileAutorespConfigNewParams struct {
-	AutoRespConfigCreate AutoRespConfigCreateParam
+	MessagingAutoRespConfigCreateSchema MessagingAutoRespConfigCreateSchemaParam
 	paramObj
 }
 
 func (r MessagingProfileAutorespConfigNewParams) MarshalJSON() (data []byte, err error) {
-	return shimjson.Marshal(r.AutoRespConfigCreate)
+	return shimjson.Marshal(r.MessagingAutoRespConfigCreateSchema)
 }
 func (r *MessagingProfileAutorespConfigNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -231,13 +250,13 @@ type MessagingProfileAutorespConfigGetParams struct {
 }
 
 type MessagingProfileAutorespConfigUpdateParams struct {
-	ProfileID            string `path:"profile_id" api:"required" format:"uuid" json:"-"`
-	AutoRespConfigCreate AutoRespConfigCreateParam
+	ProfileID                           string `path:"profile_id" api:"required" format:"uuid" json:"-"`
+	MessagingAutoRespConfigCreateSchema MessagingAutoRespConfigCreateSchemaParam
 	paramObj
 }
 
 func (r MessagingProfileAutorespConfigUpdateParams) MarshalJSON() (data []byte, err error) {
-	return shimjson.Marshal(r.AutoRespConfigCreate)
+	return shimjson.Marshal(r.MessagingAutoRespConfigCreateSchema)
 }
 func (r *MessagingProfileAutorespConfigUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

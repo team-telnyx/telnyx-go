@@ -84,6 +84,9 @@ type WhatsappSignupListResponse struct {
 	CustomerID string `json:"customer_id"`
 	// Errors recorded during provisioning
 	Errors []string `json:"errors"`
+	// ID of the hosted signup URL that produced the session. Omitted for sessions not
+	// started from a hosted signup URL.
+	HostedSignupID string `json:"hosted_signup_id"`
 	// Any of "whatsapp_session_id".
 	RecordType WhatsappSignupListResponseRecordType `json:"record_type"`
 	// Signup session ID
@@ -107,18 +110,19 @@ type WhatsappSignupListResponse struct {
 	WabaID string `json:"waba_id"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		CreatedAt   respjson.Field
-		CustomerID  respjson.Field
-		Errors      respjson.Field
-		RecordType  respjson.Field
-		SessionID   respjson.Field
-		State       respjson.Field
-		Status      respjson.Field
-		UpdatedAt   respjson.Field
-		UserID      respjson.Field
-		WabaID      respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		CreatedAt      respjson.Field
+		CustomerID     respjson.Field
+		Errors         respjson.Field
+		HostedSignupID respjson.Field
+		RecordType     respjson.Field
+		SessionID      respjson.Field
+		State          respjson.Field
+		Status         respjson.Field
+		UpdatedAt      respjson.Field
+		UserID         respjson.Field
+		WabaID         respjson.Field
+		ExtraFields    map[string]respjson.Field
+		raw            string
 	} `json:"-"`
 }
 
@@ -181,6 +185,9 @@ type WhatsappSignupGetStatusResponseData struct {
 	CustomerID string `json:"customer_id"`
 	// Errors recorded during provisioning
 	Errors []string `json:"errors"`
+	// ID of the hosted signup URL that produced the session. Omitted for sessions not
+	// started from a hosted signup URL.
+	HostedSignupID string `json:"hosted_signup_id"`
 	// Any of "whatsapp_session_id".
 	RecordType string `json:"record_type"`
 	// Signup session ID
@@ -204,18 +211,19 @@ type WhatsappSignupGetStatusResponseData struct {
 	WabaID string `json:"waba_id"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		CreatedAt   respjson.Field
-		CustomerID  respjson.Field
-		Errors      respjson.Field
-		RecordType  respjson.Field
-		SessionID   respjson.Field
-		State       respjson.Field
-		Status      respjson.Field
-		UpdatedAt   respjson.Field
-		UserID      respjson.Field
-		WabaID      respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		CreatedAt      respjson.Field
+		CustomerID     respjson.Field
+		Errors         respjson.Field
+		HostedSignupID respjson.Field
+		RecordType     respjson.Field
+		SessionID      respjson.Field
+		State          respjson.Field
+		Status         respjson.Field
+		UpdatedAt      respjson.Field
+		UserID         respjson.Field
+		WabaID         respjson.Field
+		ExtraFields    map[string]respjson.Field
+		raw            string
 	} `json:"-"`
 }
 
@@ -232,6 +240,8 @@ type WhatsappSignupListParams struct {
 	FilterCreatedAtLte param.Opt[time.Time] `query:"filter[created_at][lte],omitzero" format:"date-time" json:"-"`
 	// Filter by the tech provider customer reference
 	FilterCustomerID param.Opt[string] `query:"filter[customer_id],omitzero" json:"-"`
+	// Filter by the hosted signup ID that produced the session
+	FilterHostedSignupID param.Opt[string] `query:"filter[hosted_signup_id],omitzero" json:"-"`
 	// Filter by Meta WABA ID
 	FilterWabaID param.Opt[string] `query:"filter[waba_id],omitzero" json:"-"`
 	PageNumber   param.Opt[int64]  `query:"page[number],omitzero" json:"-"`

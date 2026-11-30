@@ -28,12 +28,13 @@ func TestWhatsappSignupListWithOptionalParams(t *testing.T) {
 		option.WithAPIKey("My API Key"),
 	)
 	_, err := client.Whatsapp.Signup.List(context.TODO(), telnyx.WhatsappSignupListParams{
-		FilterCreatedAtGte: telnyx.Time(time.Now()),
-		FilterCreatedAtLte: telnyx.Time(time.Now()),
-		FilterCustomerID:   telnyx.String("filter[customer_id]"),
-		FilterWabaID:       telnyx.String("filter[waba_id]"),
-		PageNumber:         telnyx.Int(0),
-		PageSize:           telnyx.Int(0),
+		FilterCreatedAtGte:   telnyx.Time(time.Now()),
+		FilterCreatedAtLte:   telnyx.Time(time.Now()),
+		FilterCustomerID:     telnyx.String("filter[customer_id]"),
+		FilterHostedSignupID: telnyx.String("filter[hosted_signup_id]"),
+		FilterWabaID:         telnyx.String("filter[waba_id]"),
+		PageNumber:           telnyx.Int(0),
+		PageSize:             telnyx.Int(0),
 	})
 	if err != nil {
 		var apierr *telnyx.Error

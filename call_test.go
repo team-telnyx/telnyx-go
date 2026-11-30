@@ -111,8 +111,9 @@ func TestCallDialWithOptionalParams(t *testing.T) {
 				},
 			}},
 			Transcription: telnyx.TranscriptionConfigParam{
-				Language: telnyx.String("language"),
-				Model:    telnyx.TranscriptionConfigModelDistilWhisperDistilLargeV2,
+				APIKeyRef: telnyx.String("api_key_ref"),
+				Language:  telnyx.String("language"),
+				Model:     telnyx.TranscriptionConfigModelDistilWhisperDistilLargeV2,
 			},
 			VoiceSettings: telnyx.VoiceSettingsParam{
 				Voice:     "voice",
@@ -161,6 +162,7 @@ func TestCallDialWithOptionalParams(t *testing.T) {
 				"customer_id": "bar",
 			},
 			DtmfDetection:         telnyx.Bool(true),
+			Events:                []string{"speaker-events", "tokens-played"},
 			Greeting:              telnyx.String("Hi! Ask me anything!"),
 			Interruptible:         telnyx.ConversationRelayInterruptibleSpeech,
 			InterruptibleGreeting: telnyx.ConversationRelayInterruptibleDtmf,
@@ -228,6 +230,7 @@ func TestCallDialWithOptionalParams(t *testing.T) {
 		},
 		Diversion:            telnyx.String("+18005550101"),
 		EnableDialogflow:     telnyx.Bool(false),
+		EnableReconnect:      telnyx.Bool(true),
 		FromDisplayName:      telnyx.String("Company Name"),
 		LinkTo:               telnyx.String("ilditnZK_eVysupV21KzmzN_sM29ygfauQojpm4BgFtfX5hXAcjotg=="),
 		MediaEncryption:      telnyx.CallDialParamsMediaEncryptionSrtp,
@@ -241,6 +244,7 @@ func TestCallDialWithOptionalParams(t *testing.T) {
 		RecordCustomFileName: telnyx.String("my_recording_file_name"),
 		RecordFormat:         telnyx.CallDialParamsRecordFormatWav,
 		RecordMaxLength:      telnyx.Int(1000),
+		RecordRedaction:      []string{"pci", "pii"},
 		RecordTimeoutSecs:    telnyx.Int(100),
 		RecordTrack:          telnyx.CallDialParamsRecordTrackOutbound,
 		RecordTrim:           telnyx.CallDialParamsRecordTrimTrimSilence,
@@ -281,7 +285,7 @@ func TestCallDialWithOptionalParams(t *testing.T) {
 			CommandID:           telnyx.String("891510ac-f3e4-11e8-af5b-de00688a4901"),
 			TranscriptionEngine: telnyx.TranscriptionStartRequestTranscriptionEngineGoogle,
 			TranscriptionEngineConfig: telnyx.TranscriptionStartRequestTranscriptionEngineConfigUnionParam{
-				OfGoogle: &telnyx.TranscriptionEngineGoogleConfigParam{
+				OfTranscriptionEngineGoogleConfig: &telnyx.TranscriptionEngineGoogleConfigParam{
 					EnableSpeakerDiarization: telnyx.Bool(true),
 					Hints:                    []string{"string"},
 					InterimResults:           telnyx.Bool(true),

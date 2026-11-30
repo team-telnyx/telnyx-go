@@ -28,11 +28,16 @@ func TestAIMcpServerNewWithOptionalParams(t *testing.T) {
 		option.WithAPIKey("My API Key"),
 	)
 	_, err := client.AI.McpServers.New(context.TODO(), telnyx.AIMcpServerNewParams{
-		Name:           "Name",
-		Type:           "Type",
-		URL:            "Url",
-		AllowedTools:   []string{"string"},
-		APIKeyRef:      telnyx.String("api_key_ref"),
+		Name:         "Name",
+		Type:         "Type",
+		URL:          "Url",
+		AllowedTools: []string{"string"},
+		APIKeyRef:    telnyx.String("api_key_ref"),
+		StoreFieldsAsVariables: []telnyx.McpStoreFieldMappingParam{{
+			Name:      "customer_email",
+			ToolName:  "lookup_customer",
+			ValuePath: "customer.email",
+		}},
 		IdempotencyKey: telnyx.String("8e03978e-40d5-43e8-bc93-6894a57f9326"),
 	})
 	if err != nil {
@@ -89,8 +94,13 @@ func TestAIMcpServerUpdateWithOptionalParams(t *testing.T) {
 			APIKeyRef:    telnyx.String("api_key_ref"),
 			CreatedAt:    telnyx.Time(time.Now()),
 			Name:         telnyx.String("Name"),
-			Type:         telnyx.String("Type"),
-			URL:          telnyx.String("Url"),
+			StoreFieldsAsVariables: []telnyx.McpStoreFieldMappingParam{{
+				Name:      "customer_email",
+				ToolName:  "lookup_customer",
+				ValuePath: "customer.email",
+			}},
+			Type: telnyx.String("Type"),
+			URL:  telnyx.String("Url"),
 		},
 	)
 	if err != nil {

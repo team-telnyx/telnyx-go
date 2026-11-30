@@ -39,8 +39,7 @@ func NewUserProfileService(opts ...option.RequestOption) (r UserProfileService) 
 // Retrieve the authenticated user's profile, including data locality and migration
 // status.
 //
-// **Beta:** this API should be considered a beta integration target because it may
-// change if user account settings require changes
+// This API may change if user account settings require changes
 func (r *UserProfileService) List(ctx context.Context, opts ...option.RequestOption) (res *UserProfileListResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "user_profile"
@@ -51,8 +50,7 @@ func (r *UserProfileService) List(ctx context.Context, opts ...option.RequestOpt
 // Update the authenticated user's profile using top-level JSON fields. Returns the
 // updated profile.
 //
-// **Beta:** this API should be considered a beta integration target because it may
-// change if user account settings require changes
+// This API may change if user account settings require changes
 func (r *UserProfileService) PatchAll(ctx context.Context, body UserProfilePatchAllParams, opts ...option.RequestOption) (res *UserProfilePatchAllResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "user_profile"

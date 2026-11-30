@@ -124,12 +124,16 @@ type PhoneNumberCampaign struct {
 	// Any of "FAILED_ASSIGNMENT", "PENDING_ASSIGNMENT", "ASSIGNED",
 	// "PENDING_UNASSIGNMENT", "FAILED_UNASSIGNMENT".
 	AssignmentStatus PhoneNumberCampaignAssignmentStatus `json:"assignmentStatus"`
+	// The AT&T assignment status of the number. One of `PENDING`, `ADDED`, `FAILED`,
+	// or `DELETED`.
+	AttNumberMappingStatus string `json:"attNumberMappingStatus"`
 	// Brand ID. Empty if the number is associated to a shared campaign.
 	BrandID string `json:"brandId"`
 	// Extra info about a failure to assign/unassign a number. Relevant only if the
 	// assignmentStatus is either FAILED_ASSIGNMENT or FAILED_UNASSIGNMENT
 	FailureReasons string `json:"failureReasons"`
-	// The assignment status of the number towards other carriers.
+	// The assignment status of the number with carriers other than T-Mobile and AT&T,
+	// such as Verizon. The only value is `ADDED`.
 	NonTmobileNumberMappingStatus string `json:"nonTmobileNumberMappingStatus"`
 	// TCR's alphanumeric ID for the brand.
 	TcrBrandID string `json:"tcrBrandId"`
@@ -137,7 +141,8 @@ type PhoneNumberCampaign struct {
 	TcrCampaignID string `json:"tcrCampaignId"`
 	// Campaign ID. Empty if the number is associated to a shared campaign.
 	TelnyxCampaignID string `json:"telnyxCampaignId"`
-	// The T-Mobile assignment status of the number.
+	// The T-Mobile assignment status of the number. One of `PENDING`, `ADDED`,
+	// `FAILED`, or `DELETED`.
 	TmobileNumberMappingStatus string `json:"tmobileNumberMappingStatus"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -146,6 +151,7 @@ type PhoneNumberCampaign struct {
 		PhoneNumber                   respjson.Field
 		UpdatedAt                     respjson.Field
 		AssignmentStatus              respjson.Field
+		AttNumberMappingStatus        respjson.Field
 		BrandID                       respjson.Field
 		FailureReasons                respjson.Field
 		NonTmobileNumberMappingStatus respjson.Field

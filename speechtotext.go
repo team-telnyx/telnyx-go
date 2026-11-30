@@ -51,6 +51,14 @@ func NewSpeechToTextService(opts ...option.RequestOption) (r SpeechToTextService
 // Use this endpoint to discover which (provider, model) combinations are available
 // for the surface you need, and which language codes each accepts. `auto` in a
 // `languages` array indicates the provider performs language detection.
+//
+// The list also includes the
+// [community STT engines](/docs/voice/stt/community-engines) your organization can
+// use: your own engines, including drafts, and every engine another organization
+// has published. They are marked `community: true`, with one entry per model:
+// `provider` is the engine's name and `model` is `<engine>/<model>`. Community
+// engines are offered on `streaming`, `in_call` and `ai_assistant`, not
+// `file_based`.
 func (r *SpeechToTextService) ListProviders(ctx context.Context, query SpeechToTextListProvidersParams, opts ...option.RequestOption) (res *SpeechToTextListProvidersResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithBaseURL("https://api.telnyx.com/v2/")}, opts...)
@@ -119,12 +127,17 @@ func (r *SpeechToTextListProvidersResponse) UnmarshalJSON(data []byte) error {
 // A (provider, model) tuple along with the service surfaces it supports. Each
 // entry in `service_types` describes one surface and the languages accepted on it.
 type SpeechToTextListProvidersResponseData struct {
+	// Whether this entry is a community STT engine (`true`), registered by a Telnyx
+	// customer, rather than a built-in provider (`false`). Your organization's own
+	// engines are listed in every status they can be used in, drafts included.
+	Community bool `json:"community" api:"required"`
 	// Whether this model runs on Telnyx-hosted infrastructure (`true`) or is provided
-	// by a third-party vendor (`false`).
+	// by a third-party vendor or a community engine (`false`).
 	Hosted bool `json:"hosted" api:"required"`
-	// Provider-scoped model name.
+	// Provider-scoped model name, `<provider>/<model>`. For a community engine,
+	// `<engine>/<model>`.
 	Model string `json:"model" api:"required"`
-	// STT provider name.
+	// STT provider name: a built-in provider, or a community engine's registered name.
 	Provider string `json:"provider" api:"required"`
 	// Service surfaces this (provider, model) supports. When the request filters by
 	// `service_type`, only the matching nested entry is returned for each matching
@@ -132,6 +145,7 @@ type SpeechToTextListProvidersResponseData struct {
 	ServiceTypes []SpeechToTextListProvidersResponseDataServiceType `json:"service_types" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		Community    respjson.Field
 		Hosted       respjson.Field
 		Model        respjson.Field
 		Provider     respjson.Field
@@ -153,7 +167,9 @@ func (r *SpeechToTextListProvidersResponseData) UnmarshalJSON(data []byte) error
 // file transcription.
 type SpeechToTextListProvidersResponseDataServiceType struct {
 	// Languages accepted on this service surface, in the provider's native code
-	// format. `auto` indicates the provider performs language detection.
+	// format. `auto` indicates the provider performs language detection. For a
+	// community engine's model that lists no languages, the array is empty: the engine
+	// accepts any language code.
 	Languages []string `json:"languages" api:"required"`
 	// Service surface a model is available on. `ai_assistant` is the STT surface
 	// configured via Call Control voice-assistant transcription; it covers both
@@ -195,14 +211,13 @@ func (r *SpeechToTextListProvidersResponseMeta) UnmarshalJSON(data []byte) error
 }
 
 type SpeechToTextListProvidersParams struct {
-	// Filter to entries for a specific STT provider. The enum mirrors the providers
-	// advertised across the speech-to-text spec (including `google` and `telnyx`,
-	// which are accepted as WebSocket transcription engines). A provider that has no
-	// models currently registered for any service type will return an empty `data`
-	// array rather than an error.
-	//
-	// Any of "deepgram", "speechmatics", "assemblyai", "xai", "soniox", "parakeet",
-	// "humain", "reson8", "cohere", "azure", "openai", "google", "telnyx".
+	// Filter to entries for a specific STT provider: a built-in provider, or the name
+	// of a community STT engine your organization can use. The built-in values mirror
+	// the providers advertised across the speech-to-text spec (including `google` and
+	// `telnyx`, which are accepted as WebSocket transcription engines). A provider
+	// that has no models currently registered for any service type, or a name that
+	// matches no engine you can use, returns an empty `data` array rather than an
+	// error.
 	Provider SpeechToTextListProvidersParamsProvider `query:"provider,omitzero" json:"-"`
 	// Filter to entries that support the given service type. For backward
 	// compatibility with the values that briefly shipped before the product-aligned
@@ -225,11 +240,13 @@ func (r SpeechToTextListProvidersParams) URLQuery() (v url.Values, err error) {
 	})
 }
 
-// Filter to entries for a specific STT provider. The enum mirrors the providers
-// advertised across the speech-to-text spec (including `google` and `telnyx`,
-// which are accepted as WebSocket transcription engines). A provider that has no
-// models currently registered for any service type will return an empty `data`
-// array rather than an error.
+// Filter to entries for a specific STT provider: a built-in provider, or the name
+// of a community STT engine your organization can use. The built-in values mirror
+// the providers advertised across the speech-to-text spec (including `google` and
+// `telnyx`, which are accepted as WebSocket transcription engines). A provider
+// that has no models currently registered for any service type, or a name that
+// matches no engine you can use, returns an empty `data` array rather than an
+// error.
 type SpeechToTextListProvidersParamsProvider string
 
 const (
@@ -296,8 +313,9 @@ type SpeechToTextGetTranscriptionParams struct {
 	// "latest_short", "command_and_search", "phone_call", "video", "default",
 	// "medical_conversation", "medical_dictation", "openai/whisper-tiny",
 	// "openai/whisper-large-v3-turbo", "xai/grok-stt", "speechmatics/standard",
-	// "speechmatics/linden-1", "soniox/stt-rt-v4", "nvidia/parakeet-v3",
-	// "omi-health/omi-med-stt-v1", "humain/realtime", "reson8/turns", "cohere/ar-stt".
+	// "speechmatics/linden-1", "soniox/stt-rt-v4", "soniox/stt-rt-v6",
+	// "nvidia/parakeet-v3", "omi-health/omi-med-stt-v1", "humain/realtime",
+	// "reson8/turns", "cohere/ar-stt".
 	Model SpeechToTextGetTranscriptionParamsModel `query:"model,omitzero" json:"-"`
 	paramObj
 }
@@ -359,6 +377,7 @@ const (
 	SpeechToTextGetTranscriptionParamsModelSpeechmaticsStandard      SpeechToTextGetTranscriptionParamsModel = "speechmatics/standard"
 	SpeechToTextGetTranscriptionParamsModelSpeechmaticsLinden1       SpeechToTextGetTranscriptionParamsModel = "speechmatics/linden-1"
 	SpeechToTextGetTranscriptionParamsModelSonioxSttRtV4             SpeechToTextGetTranscriptionParamsModel = "soniox/stt-rt-v4"
+	SpeechToTextGetTranscriptionParamsModelSonioxSttRtV6             SpeechToTextGetTranscriptionParamsModel = "soniox/stt-rt-v6"
 	SpeechToTextGetTranscriptionParamsModelNvidiaParakeetV3          SpeechToTextGetTranscriptionParamsModel = "nvidia/parakeet-v3"
 	SpeechToTextGetTranscriptionParamsModelOmiHealthOmiMedSttV1      SpeechToTextGetTranscriptionParamsModel = "omi-health/omi-med-stt-v1"
 	SpeechToTextGetTranscriptionParamsModelHumainRealtime            SpeechToTextGetTranscriptionParamsModel = "humain/realtime"

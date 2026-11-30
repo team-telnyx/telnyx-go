@@ -88,7 +88,8 @@ func (r *WhatsappHostedSignupService) ListAutoPaging(ctx context.Context, query 
 }
 
 type WhatsappHostedSignup struct {
-	// Hosted signup ID
+	// Hosted signup ID. Not a signup session ID. Telnyx returns it as
+	// `hosted_signup_id` on the signup session the URL produces.
 	ID string `json:"id"`
 	// Meta App ID the hosted signup onboards customers into
 	AppID     string    `json:"app_id"`

@@ -71,7 +71,7 @@ func (r *PhoneNumberVoiceService) Update(ctx context.Context, id string, body Ph
 // Returns account phone numbers together with their voice settings. Results
 // support pagination, sorting, and filters for number, connection name, customer
 // reference, and voice usage payment method.
-func (r *PhoneNumberVoiceService) List(ctx context.Context, query PhoneNumberVoiceListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[PhoneNumberWithVoiceSettings], err error) {
+func (r *PhoneNumberVoiceService) List(ctx context.Context, query PhoneNumberVoiceListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[NumbersPhoneNumberWithVoiceSettings], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
@@ -91,7 +91,7 @@ func (r *PhoneNumberVoiceService) List(ctx context.Context, query PhoneNumberVoi
 // Returns account phone numbers together with their voice settings. Results
 // support pagination, sorting, and filters for number, connection name, customer
 // reference, and voice usage payment method.
-func (r *PhoneNumberVoiceService) ListAutoPaging(ctx context.Context, query PhoneNumberVoiceListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[PhoneNumberWithVoiceSettings] {
+func (r *PhoneNumberVoiceService) ListAutoPaging(ctx context.Context, query PhoneNumberVoiceListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[NumbersPhoneNumberWithVoiceSettings] {
 	return pagination.NewDefaultFlatPaginationAutoPager(r.List(ctx, query, opts...))
 }
 
@@ -359,8 +359,9 @@ func (r *MediaFeaturesParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-type UpdateVoiceSettingsParam struct {
-	// Controls whether the caller ID name is enabled for this phone number.
+type NumbersUpdatePhoneNumberVoiceSettingsRequestParam struct {
+	// Enables inbound caller name lookup for calls to this phone number. Turning
+	// lookup off retains the saved lookup tier.
 	CallerIDNameEnabled param.Opt[bool] `json:"caller_id_name_enabled,omitzero"`
 	// Controls whether a tech prefix is enabled for this phone number.
 	TechPrefixEnabled param.Opt[bool] `json:"tech_prefix_enabled,omitzero"`
@@ -372,6 +373,12 @@ type UpdateVoiceSettingsParam struct {
 	CallForwarding CallForwardingParam `json:"call_forwarding,omitzero"`
 	// The call recording settings for a phone number.
 	CallRecording CallRecordingParam `json:"call_recording,omitzero"`
+	// The inbound caller name lookup tier. The initial tier is `standard`. This
+	// setting applies when `caller_id_name_enabled` is true. Omit this field to keep
+	// the saved tier.
+	//
+	// Any of "standard", "enhanced".
+	CallerIDNameLookupTier NumbersUpdatePhoneNumberVoiceSettingsRequestCallerIDNameLookupTier `json:"caller_id_name_lookup_tier,omitzero"`
 	// The CNAM listing settings for a phone number.
 	CnamListing CnamListingParam `json:"cnam_listing,omitzero"`
 	// The inbound_call_screening setting is a phone number configuration option
@@ -380,46 +387,56 @@ type UpdateVoiceSettingsParam struct {
 	// feature has an additional per-number monthly cost associated with it.
 	//
 	// Any of "disabled", "reject_calls", "flag_calls".
-	InboundCallScreening UpdateVoiceSettingsInboundCallScreening `json:"inbound_call_screening,omitzero"`
+	InboundCallScreening NumbersUpdatePhoneNumberVoiceSettingsRequestInboundCallScreening `json:"inbound_call_screening,omitzero"`
 	// The media features settings for a phone number.
 	MediaFeatures MediaFeaturesParam `json:"media_features,omitzero"`
 	// Controls whether a number is billed per minute or uses your concurrent channels.
 	//
 	// Any of "pay-per-minute", "channel".
-	UsagePaymentMethod UpdateVoiceSettingsUsagePaymentMethod `json:"usage_payment_method,omitzero"`
+	UsagePaymentMethod NumbersUpdatePhoneNumberVoiceSettingsRequestUsagePaymentMethod `json:"usage_payment_method,omitzero"`
 	paramObj
 }
 
-func (r UpdateVoiceSettingsParam) MarshalJSON() (data []byte, err error) {
-	type shadow UpdateVoiceSettingsParam
+func (r NumbersUpdatePhoneNumberVoiceSettingsRequestParam) MarshalJSON() (data []byte, err error) {
+	type shadow NumbersUpdatePhoneNumberVoiceSettingsRequestParam
 	return param.MarshalObject(r, (*shadow)(&r))
 }
-func (r *UpdateVoiceSettingsParam) UnmarshalJSON(data []byte) error {
+func (r *NumbersUpdatePhoneNumberVoiceSettingsRequestParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// The inbound caller name lookup tier. The initial tier is `standard`. This
+// setting applies when `caller_id_name_enabled` is true. Omit this field to keep
+// the saved tier.
+type NumbersUpdatePhoneNumberVoiceSettingsRequestCallerIDNameLookupTier string
+
+const (
+	NumbersUpdatePhoneNumberVoiceSettingsRequestCallerIDNameLookupTierStandard NumbersUpdatePhoneNumberVoiceSettingsRequestCallerIDNameLookupTier = "standard"
+	NumbersUpdatePhoneNumberVoiceSettingsRequestCallerIDNameLookupTierEnhanced NumbersUpdatePhoneNumberVoiceSettingsRequestCallerIDNameLookupTier = "enhanced"
+)
 
 // The inbound_call_screening setting is a phone number configuration option
 // variable that allows users to configure their settings to block or flag
 // fraudulent calls. It can be set to disabled, reject_calls, or flag_calls. This
 // feature has an additional per-number monthly cost associated with it.
-type UpdateVoiceSettingsInboundCallScreening string
+type NumbersUpdatePhoneNumberVoiceSettingsRequestInboundCallScreening string
 
 const (
-	UpdateVoiceSettingsInboundCallScreeningDisabled    UpdateVoiceSettingsInboundCallScreening = "disabled"
-	UpdateVoiceSettingsInboundCallScreeningRejectCalls UpdateVoiceSettingsInboundCallScreening = "reject_calls"
-	UpdateVoiceSettingsInboundCallScreeningFlagCalls   UpdateVoiceSettingsInboundCallScreening = "flag_calls"
+	NumbersUpdatePhoneNumberVoiceSettingsRequestInboundCallScreeningDisabled    NumbersUpdatePhoneNumberVoiceSettingsRequestInboundCallScreening = "disabled"
+	NumbersUpdatePhoneNumberVoiceSettingsRequestInboundCallScreeningRejectCalls NumbersUpdatePhoneNumberVoiceSettingsRequestInboundCallScreening = "reject_calls"
+	NumbersUpdatePhoneNumberVoiceSettingsRequestInboundCallScreeningFlagCalls   NumbersUpdatePhoneNumberVoiceSettingsRequestInboundCallScreening = "flag_calls"
 )
 
 // Controls whether a number is billed per minute or uses your concurrent channels.
-type UpdateVoiceSettingsUsagePaymentMethod string
+type NumbersUpdatePhoneNumberVoiceSettingsRequestUsagePaymentMethod string
 
 const (
-	UpdateVoiceSettingsUsagePaymentMethodPayPerMinute UpdateVoiceSettingsUsagePaymentMethod = "pay-per-minute"
-	UpdateVoiceSettingsUsagePaymentMethodChannel      UpdateVoiceSettingsUsagePaymentMethod = "channel"
+	NumbersUpdatePhoneNumberVoiceSettingsRequestUsagePaymentMethodPayPerMinute NumbersUpdatePhoneNumberVoiceSettingsRequestUsagePaymentMethod = "pay-per-minute"
+	NumbersUpdatePhoneNumberVoiceSettingsRequestUsagePaymentMethodChannel      NumbersUpdatePhoneNumberVoiceSettingsRequestUsagePaymentMethod = "channel"
 )
 
 type PhoneNumberVoiceGetResponse struct {
-	Data PhoneNumberWithVoiceSettings `json:"data"`
+	Data NumbersPhoneNumberWithVoiceSettings `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -435,7 +452,7 @@ func (r *PhoneNumberVoiceGetResponse) UnmarshalJSON(data []byte) error {
 }
 
 type PhoneNumberVoiceUpdateResponse struct {
-	Data PhoneNumberWithVoiceSettings `json:"data"`
+	Data NumbersPhoneNumberWithVoiceSettings `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -451,12 +468,12 @@ func (r *PhoneNumberVoiceUpdateResponse) UnmarshalJSON(data []byte) error {
 }
 
 type PhoneNumberVoiceUpdateParams struct {
-	UpdateVoiceSettings UpdateVoiceSettingsParam
+	NumbersUpdatePhoneNumberVoiceSettingsRequest NumbersUpdatePhoneNumberVoiceSettingsRequestParam
 	paramObj
 }
 
 func (r PhoneNumberVoiceUpdateParams) MarshalJSON() (data []byte, err error) {
-	return shimjson.Marshal(r.UpdateVoiceSettings)
+	return shimjson.Marshal(r.NumbersUpdatePhoneNumberVoiceSettingsRequest)
 }
 func (r *PhoneNumberVoiceUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

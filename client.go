@@ -447,6 +447,14 @@ type Client struct {
 	// Connect calendars and manage automatic meeting joins.
 	CalendarConnections CalendarConnectionService
 	MeetingBot          MeetingBotService
+	// DNS servers resolve private names and forward queries through a Network.
+	DNSServers DNSServerService
+	Iam        IamService
+	// Register and manage speech-to-text (STT) engines you publish, and find the
+	// public engines other organizations published, so an AI Assistant, TeXML, Call
+	// Control or a WebSocket session can transcribe with one, using your own key for
+	// it, instead of a Telnyx-integrated vendor.
+	SttIntegrations SttIntegrationService
 }
 
 // DefaultClientOptions read from the environment (TELNYX_API_KEY,
@@ -693,6 +701,9 @@ func NewClient(opts ...option.RequestOption) (r Client) {
 	r.AgentGateways = NewAgentGatewayService(opts...)
 	r.CalendarConnections = NewCalendarConnectionService(opts...)
 	r.MeetingBot = NewMeetingBotService(opts...)
+	r.DNSServers = NewDNSServerService(opts...)
+	r.Iam = NewIamService(opts...)
+	r.SttIntegrations = NewSttIntegrationService(opts...)
 
 	return
 }

@@ -67,8 +67,10 @@ func (r *NumberLookupGetResponse) UnmarshalJSON(data []byte) error {
 }
 
 type NumberLookupGetResponseData struct {
-	// Identity information for the phone number's owner, including name and postal
-	// address. Populated when `type=caller-identity` is requested.
+	// Identity information for the phone number's owner — name and postal address plus
+	// additional identity, line, and demographic detail. Populated when
+	// `type=caller-identity` is requested. Person-only fields (name parts,
+	// demographics) are null for a business.
 	CallerIdentity NumberLookupGetResponseDataCallerIdentity `json:"caller_identity"`
 	CallerName     NumberLookupGetResponseDataCallerName     `json:"caller_name"`
 	Carrier        NumberLookupGetResponseDataCarrier        `json:"carrier"`
@@ -117,30 +119,98 @@ func (r *NumberLookupGetResponseData) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Identity information for the phone number's owner, including name and postal
-// address. Populated when `type=caller-identity` is requested.
+// Identity information for the phone number's owner — name and postal address plus
+// additional identity, line, and demographic detail. Populated when
+// `type=caller-identity` is requested. Person-only fields (name parts,
+// demographics) are null for a business.
 type NumberLookupGetResponseDataCallerIdentity struct {
 	// Postal address associated with the phone number's owner.
 	Address NumberLookupGetResponseDataCallerIdentityAddress `json:"address"`
+	// Other names associated with the owner, de-duplicated. Null when not available.
+	AlternateNames []string `json:"alternate_names" api:"nullable"`
+	// The identity data source's view of the carrier. May differ from the LRN-derived
+	// carrier data. Null when not available.
+	Carrier string `json:"carrier" api:"nullable"`
 	// How strongly the phone number is linked to the returned name, on a scale of 50
 	// to 90 (higher means more supporting signals). Reflects signal strength, not
 	// probability: 70 indicates stronger, more consistent evidence than 60, not a 70%
 	// chance of being correct. As a guide, 70+ is high confidence, 60 moderate, and 50
 	// limited. Below 50 no name is returned, so scores under 50 are never present.
 	ConfidenceScore float64 `json:"confidence_score" api:"nullable"`
+	// The number's country calling (dial) code. Null when not available.
+	CountryCallingCode string `json:"country_calling_code" api:"nullable"`
+	// Demographic detail for a person owner. Present on a successful lookup; its
+	// fields are null for a business.
+	Demographics NumberLookupGetResponseDataCallerIdentityDemographics `json:"demographics" api:"nullable"`
+	// Approximate date the owner was first associated with this phone number, if
+	// available. Null when not available.
+	EntityLinkedSince string `json:"entity_linked_since" api:"nullable"`
+	// Whether the number's owner is a `person` or a `business`. Null when not
+	// available.
+	//
+	// Any of "person", "business".
+	EntityType string `json:"entity_type" api:"nullable"`
 	// A lookup-specific error code if the identity could not be resolved; otherwise
 	// null.
 	ErrorCode string `json:"error_code" api:"nullable"`
+	// Owner's first name. Returned for a person; null for a business.
+	FirstName string `json:"first_name" api:"nullable"`
+	// Industries associated with a business owner. Empty array when none; null on a
+	// failed lookup.
+	Industry []string `json:"industry" api:"nullable"`
+	// Whether the line is commercial (a business indicator). Null when not available.
+	IsCommercial bool `json:"is_commercial" api:"nullable"`
+	// Whether the line is prepaid. Null when not available.
+	IsPrepaid bool `json:"is_prepaid" api:"nullable"`
+	// The identity data source's view of whether the number is valid. May differ from
+	// the top-level `valid_number`, which comes from LRN data. Null when not
+	// available.
+	IsValid bool `json:"is_valid" api:"nullable"`
+	// Owner's last name. Returned for a person; null for a business.
+	LastName string `json:"last_name" api:"nullable"`
+	// The identity data source's view of the line type, at finer granularity than
+	// `portability.line_type`. May disagree with `portability.*`, which comes from LRN
+	// data. Null when not available.
+	//
+	// Any of "landline", "mobile", "fixed_voip", "non_fixed_voip", "premium",
+	// "toll_free", "voicemail", "other".
+	LineType string `json:"line_type" api:"nullable"`
+	// Owner's middle name. Returned for a person; null for a business.
+	MiddleName string `json:"middle_name" api:"nullable"`
 	// The name associated with the phone number.
 	Name string `json:"name" api:"nullable"`
+	// The looked-up phone number, echoed back for request/response verification.
+	PhoneNumber string `json:"phone_number" api:"nullable"`
+	// Warnings about the request, as Telnyx-owned codes. Null or empty when there are
+	// none.
+	//
+	// Any of "invalid_input", "missing_input", "international_not_authorized",
+	// "not_available".
+	Warnings []string `json:"warnings" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Address         respjson.Field
-		ConfidenceScore respjson.Field
-		ErrorCode       respjson.Field
-		Name            respjson.Field
-		ExtraFields     map[string]respjson.Field
-		raw             string
+		Address            respjson.Field
+		AlternateNames     respjson.Field
+		Carrier            respjson.Field
+		ConfidenceScore    respjson.Field
+		CountryCallingCode respjson.Field
+		Demographics       respjson.Field
+		EntityLinkedSince  respjson.Field
+		EntityType         respjson.Field
+		ErrorCode          respjson.Field
+		FirstName          respjson.Field
+		Industry           respjson.Field
+		IsCommercial       respjson.Field
+		IsPrepaid          respjson.Field
+		IsValid            respjson.Field
+		LastName           respjson.Field
+		LineType           respjson.Field
+		MiddleName         respjson.Field
+		Name               respjson.Field
+		PhoneNumber        respjson.Field
+		Warnings           respjson.Field
+		ExtraFields        map[string]respjson.Field
+		raw                string
 	} `json:"-"`
 }
 
@@ -156,6 +226,17 @@ type NumberLookupGetResponseDataCallerIdentityAddress struct {
 	City string `json:"city" api:"nullable"`
 	// Two-letter ISO 3166-1 country code.
 	CountryCode string `json:"country_code" api:"nullable"`
+	// Delivery-point classification of the address, for example `SingleUnit`,
+	// `MultiUnit`, `POBox`, or `PartialAddress`. Null when not available.
+	DeliveryPoint string `json:"delivery_point" api:"nullable"`
+	// Approximate date the owner was first associated with this address, if available.
+	// Null when not available.
+	EntityLinkedSince string `json:"entity_linked_since" api:"nullable"`
+	// Whether the address is currently active for the owner. Null when not available.
+	IsActive bool `json:"is_active" api:"nullable"`
+	// Classification of the address, for example `Address` or `ZipPlus4`. Null when
+	// not available.
+	LocationType string `json:"location_type" api:"nullable"`
 	// Postal or ZIP code.
 	PostalCode string `json:"postal_code" api:"nullable"`
 	// Two-letter state or province code.
@@ -168,21 +249,48 @@ type NumberLookupGetResponseDataCallerIdentityAddress struct {
 	Zip4 string `json:"zip4" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		City        respjson.Field
-		CountryCode respjson.Field
-		PostalCode  respjson.Field
-		StateCode   respjson.Field
-		StreetLine1 respjson.Field
-		StreetLine2 respjson.Field
-		Zip4        respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		City              respjson.Field
+		CountryCode       respjson.Field
+		DeliveryPoint     respjson.Field
+		EntityLinkedSince respjson.Field
+		IsActive          respjson.Field
+		LocationType      respjson.Field
+		PostalCode        respjson.Field
+		StateCode         respjson.Field
+		StreetLine1       respjson.Field
+		StreetLine2       respjson.Field
+		Zip4              respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
 	} `json:"-"`
 }
 
 // Returns the unmodified JSON received from the API
 func (r NumberLookupGetResponseDataCallerIdentityAddress) RawJSON() string { return r.JSON.raw }
 func (r *NumberLookupGetResponseDataCallerIdentityAddress) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Demographic detail for a person owner. Present on a successful lookup; its
+// fields are null for a business.
+type NumberLookupGetResponseDataCallerIdentityDemographics struct {
+	// Owner's approximate age range. Null for a business or when not available.
+	AgeRange string `json:"age_range" api:"nullable"`
+	// Owner's gender as provided by the identity data source. Null for a business or
+	// when not available.
+	Gender string `json:"gender" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AgeRange    respjson.Field
+		Gender      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r NumberLookupGetResponseDataCallerIdentityDemographics) RawJSON() string { return r.JSON.raw }
+func (r *NumberLookupGetResponseDataCallerIdentityDemographics) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

@@ -146,6 +146,29 @@ func (r *MeetingSessionService) DeleteRecordingMedia(ctx context.Context, id str
 	return res, err
 }
 
+// Irreversibly deletes the transcript of a meeting session: every transcript
+// segment, and the transcript.segment entries in the session's event history. The
+// session must have reached a terminal status and its transcript must be finalized
+// (transcript.completed emitted); otherwise the request returns 409 invalid_state.
+// A session that ended before the bot joined returns 200 with nothing to delete.
+// The call is idempotent: repeating it returns 200 with the original
+// transcript_deleted_at and segments_deleted 0. Afterwards the session carries
+// transcript_deleted_at, a transcript.deleted event is emitted, GET
+// /meeting_sessions/{id}/transcript returns an empty list, and POST
+// /meeting_sessions/{id}/artifacts returns 409 transcript_deleted. Artifacts
+// generated before the deletion, webhook payloads already delivered, and
+// recordings are not deleted. A missing or foreign session returns 404.
+func (r *MeetingSessionService) DeleteTranscript(ctx context.Context, id string, opts ...option.RequestOption) (res *MeetingSessionDeleteTranscriptResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	if id == "" {
+		err = errors.New("missing required id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("meeting_sessions/%s/transcript", url.PathEscape(id))
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodDelete, path, nil, &res, opts...)
+	return res, err
+}
+
 // Returns stored events ordered by ascending `seq`. To continue, pass the last
 // returned item's `seq` as `after`. An empty page means no later stored events
 // existed at read time; this operation returns no separate next-page cursor.
@@ -161,6 +184,22 @@ func (r *MeetingSessionService) GetEvents(ctx context.Context, id string, query 
 	return res, err
 }
 
+// Returns the meeting title and timing for a session, a participant list with one
+// entry per participant ID, and the ordered join and leave events. Available while
+// the meeting is live and after it has ended. The bot itself is not listed, and
+// the transcript is not included. `participants[].id` matches `participant_id` on
+// transcript segments.
+func (r *MeetingSessionService) GetMeeting(ctx context.Context, id string, opts ...option.RequestOption) (res *MeetingSessionGetMeetingResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	if id == "" {
+		err = errors.New("missing required id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("meeting_sessions/%s/meeting", url.PathEscape(id))
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
+	return res, err
+}
+
 // Retrieve recording export status. Customer Storage exports include
 // recording_export with the bucket, region, key and pending/exported/failed
 // status, or null when no reference is available. The data array is empty for
@@ -169,7 +208,10 @@ func (r *MeetingSessionService) GetEvents(ctx context.Context, id string, query 
 // held by the Meeting service continue returning temporary download links in data
 // through this same endpoint and session ID. Those recordings do not require
 // Storage setup or migration. Refresh this endpoint when a link expires. Select
-// the download method from the returned fields, not the platform alone.
+// the download method from the returned fields, not the platform alone. Sessions
+// created with recording_retention also return a retention object with the
+// automatic deletion state. recording_export keeps reporting exported after the
+// recording has been deleted; read retention.status.
 func (r *MeetingSessionService) GetRecordings(ctx context.Context, id string, opts ...option.RequestOption) (res *MeetingSessionGetRecordingsResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -185,7 +227,9 @@ func (r *MeetingSessionService) GetRecordings(ctx context.Context, id string, op
 // maximum 1000. Continue with after=meta.next_after. On an empty page,
 // meta.next_after preserves a positive supplied after cursor, or is null when no
 // positive cursor was supplied. wait_seconds holds an empty read for up to 25
-// seconds; a timeout still returns 200.
+// seconds; a timeout still returns 200. After the transcript has been deleted,
+// this operation returns 200 with an empty list. Each segment carries
+// `participant_id`, the ID of the participant who spoke.
 func (r *MeetingSessionService) GetTranscript(ctx context.Context, id string, query MeetingSessionGetTranscriptParams, opts ...option.RequestOption) (res *MeetingSessionGetTranscriptResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -288,6 +332,19 @@ type MeetingSession struct {
 	// Optional observation time on session list items. Retrieve the individual session
 	// when current state is required.
 	RemoteStateObservedAt time.Time `json:"remote_state_observed_at" format:"date-time"`
+	// Meeting title, or null when none is known. A title read from the meeting is
+	// stored shortly after the bot joins, so it can be null on earlier reads.
+	Title string `json:"title" api:"nullable"`
+	// Where `title` came from. `calendar` is the title of the calendar event the
+	// session was scheduled from. `meeting` is the title the meeting showed the bot
+	// after it joined, which can be a generic platform title. Null when `title` is
+	// null.
+	//
+	// Any of "calendar", "meeting".
+	TitleSource MeetingSessionTitleSource `json:"title_source" api:"nullable"`
+	// When the transcript was deleted with DELETE /meeting_sessions/{id}/transcript.
+	// Present only after the transcript has been deleted.
+	TranscriptDeletedAt time.Time `json:"transcript_deleted_at" format:"date-time"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID                      respjson.Field
@@ -316,6 +373,9 @@ type MeetingSession struct {
 		WebhookURL              respjson.Field
 		RecordingExport         respjson.Field
 		RemoteStateObservedAt   respjson.Field
+		Title                   respjson.Field
+		TitleSource             respjson.Field
+		TranscriptDeletedAt     respjson.Field
 		ExtraFields             map[string]respjson.Field
 		raw                     string
 	} `json:"-"`
@@ -397,26 +457,37 @@ type MeetingSessionConfig struct {
 	// default behavior. Set at creation; cannot be changed later. Zoom ignores this
 	// policy.
 	LeavePolicy MeetingSessionLeavePolicy `json:"leave_policy"`
-	// Recording intent set at creation for Google Meet and Teams. Distinct from the
-	// top-level recording field, which reports current activity.
+	// Recording intent set at creation. Distinct from the top-level recording field,
+	// which reports current activity.
 	Recording bool `json:"recording"`
+	// Automatic recording deletion policy set at creation. A days value is returned as
+	// hours.
+	RecordingRetention MeetingSessionConfigRecordingRetentionUnion `json:"recording_retention"`
+	// Non-default placement of participant video while a screen is shared. Omitted for
+	// the default overlap behavior.
+	//
+	// Any of "beside", "hide".
+	RecordingScreenshareParticipants string `json:"recording_screenshare_participants"`
 	// Non-default recording layout. Omitted for the default speaker_view layout.
 	//
-	// Any of "gallery_view", "speaker_view_no_sidebar".
+	// Any of "gallery_view", "gallery_view_v2", "audio_only",
+	// "speaker_view_no_sidebar".
 	RecordingView string `json:"recording_view"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		BargeIn           respjson.Field
-		ChatOnEnter       respjson.Field
-		DeepfakeDetection respjson.Field
-		SpeakOnEnter      respjson.Field
-		SummarizeOnEnd    respjson.Field
-		Voice             respjson.Field
-		LeavePolicy       respjson.Field
-		Recording         respjson.Field
-		RecordingView     respjson.Field
-		ExtraFields       map[string]respjson.Field
-		raw               string
+		BargeIn                          respjson.Field
+		ChatOnEnter                      respjson.Field
+		DeepfakeDetection                respjson.Field
+		SpeakOnEnter                     respjson.Field
+		SummarizeOnEnd                   respjson.Field
+		Voice                            respjson.Field
+		LeavePolicy                      respjson.Field
+		Recording                        respjson.Field
+		RecordingRetention               respjson.Field
+		RecordingScreenshareParticipants respjson.Field
+		RecordingView                    respjson.Field
+		ExtraFields                      map[string]respjson.Field
+		raw                              string
 	} `json:"-"`
 }
 
@@ -442,6 +513,74 @@ type MeetingSessionConfigDeepfakeDetection struct {
 // Returns the unmodified JSON received from the API
 func (r MeetingSessionConfigDeepfakeDetection) RawJSON() string { return r.JSON.raw }
 func (r *MeetingSessionConfigDeepfakeDetection) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// MeetingSessionConfigRecordingRetentionUnion contains all possible properties and
+// values from [MeetingSessionConfigRecordingRetentionHours],
+// [MeetingSessionConfigRecordingRetentionDeleteAt].
+//
+// Use the methods beginning with 'As' to cast the union to one of its variants.
+type MeetingSessionConfigRecordingRetentionUnion struct {
+	// This field is from variant [MeetingSessionConfigRecordingRetentionHours].
+	Hours int64 `json:"hours"`
+	// This field is from variant [MeetingSessionConfigRecordingRetentionDeleteAt].
+	DeleteAt time.Time `json:"delete_at"`
+	JSON     struct {
+		Hours    respjson.Field
+		DeleteAt respjson.Field
+		raw      string
+	} `json:"-"`
+}
+
+func (u MeetingSessionConfigRecordingRetentionUnion) AsMeetingSessionConfigRecordingRetentionHours() (v MeetingSessionConfigRecordingRetentionHours) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u MeetingSessionConfigRecordingRetentionUnion) AsMeetingSessionConfigRecordingRetentionDeleteAt() (v MeetingSessionConfigRecordingRetentionDeleteAt) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+// Returns the unmodified JSON received from the API
+func (u MeetingSessionConfigRecordingRetentionUnion) RawJSON() string { return u.JSON.raw }
+
+func (r *MeetingSessionConfigRecordingRetentionUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type MeetingSessionConfigRecordingRetentionHours struct {
+	// Hours after the meeting session ends at which the recording is deleted.
+	Hours int64 `json:"hours" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Hours       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r MeetingSessionConfigRecordingRetentionHours) RawJSON() string { return r.JSON.raw }
+func (r *MeetingSessionConfigRecordingRetentionHours) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type MeetingSessionConfigRecordingRetentionDeleteAt struct {
+	// Instant at which the recording is deleted.
+	DeleteAt time.Time `json:"delete_at" api:"required" format:"date-time"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		DeleteAt    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r MeetingSessionConfigRecordingRetentionDeleteAt) RawJSON() string { return r.JSON.raw }
+func (r *MeetingSessionConfigRecordingRetentionDeleteAt) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -473,6 +612,17 @@ const (
 	MeetingSessionStatusEnded               MeetingSessionStatus = "ended"
 	MeetingSessionStatusFailed              MeetingSessionStatus = "failed"
 	MeetingSessionStatusAdmissionDenied     MeetingSessionStatus = "admission_denied"
+)
+
+// Where `title` came from. `calendar` is the title of the calendar event the
+// session was scheduled from. `meeting` is the title the meeting showed the bot
+// after it joined, which can be a generic platform title. Null when `title` is
+// null.
+type MeetingSessionTitleSource string
+
+const (
+	MeetingSessionTitleSourceCalendar MeetingSessionTitleSource = "calendar"
+	MeetingSessionTitleSourceMeeting  MeetingSessionTitleSource = "meeting"
 )
 
 // Automatic departure settings for Google Meet and Teams. Omitted fields use the
@@ -733,6 +883,49 @@ func (r *MeetingSessionDeleteRecordingMediaResponseData) UnmarshalJSON(data []by
 	return apijson.UnmarshalRoot(data, r)
 }
 
+type MeetingSessionDeleteTranscriptResponse struct {
+	Data MeetingSessionDeleteTranscriptResponseData `json:"data" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Data        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r MeetingSessionDeleteTranscriptResponse) RawJSON() string { return r.JSON.raw }
+func (r *MeetingSessionDeleteTranscriptResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type MeetingSessionDeleteTranscriptResponseData struct {
+	// Always true: the session has no stored transcript after this call.
+	Deleted bool `json:"deleted" api:"required"`
+	// The account-scoped Meeting Session identifier.
+	MeetingSessionID string `json:"meeting_session_id" api:"required"`
+	// Transcript segments removed by this call. 0 when the transcript was already
+	// deleted or the bot never joined.
+	SegmentsDeleted int64 `json:"segments_deleted" api:"required"`
+	// When the transcript was deleted. A repeated call returns the original time.
+	TranscriptDeletedAt time.Time `json:"transcript_deleted_at" api:"required" format:"date-time"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Deleted             respjson.Field
+		MeetingSessionID    respjson.Field
+		SegmentsDeleted     respjson.Field
+		TranscriptDeletedAt respjson.Field
+		ExtraFields         map[string]respjson.Field
+		raw                 string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r MeetingSessionDeleteTranscriptResponseData) RawJSON() string { return r.JSON.raw }
+func (r *MeetingSessionDeleteTranscriptResponseData) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type MeetingSessionGetEventsResponse struct {
 	Data []MeetingSessionGetEventsResponseData `json:"data" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -771,6 +964,203 @@ func (r *MeetingSessionGetEventsResponseData) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+type MeetingSessionGetMeetingResponse struct {
+	// Meeting title and timing for a session, with the participants seen in the
+	// meeting and their join and leave events. The transcript is not included.
+	Data MeetingSessionGetMeetingResponseData `json:"data" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Data        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r MeetingSessionGetMeetingResponse) RawJSON() string { return r.JSON.raw }
+func (r *MeetingSessionGetMeetingResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Meeting title and timing for a session, with the participants seen in the
+// meeting and their join and leave events. The transcript is not included.
+type MeetingSessionGetMeetingResponseData struct {
+	Counts MeetingSessionGetMeetingResponseDataCounts `json:"counts" api:"required"`
+	// Timestamp when the session ended, or null if ongoing.
+	EndedAt time.Time `json:"ended_at" api:"required" format:"date-time"`
+	// Timestamp when the session first became `active`, or null if it never became
+	// active. This remains positive admission evidence after terminal transitions.
+	JoinedAt time.Time `json:"joined_at" api:"required" format:"date-time"`
+	// The meeting URL the bot joins.
+	MeetingURL string `json:"meeting_url" api:"required" format:"uri"`
+	// Join and leave events in the order they happened. Speech and chat events are not
+	// included; read them from the events operation.
+	ParticipantEvents []MeetingSessionGetMeetingResponseDataParticipantEvent `json:"participant_events" api:"required"`
+	// One entry per participant ID.
+	Participants []MeetingSessionGetMeetingResponseDataParticipant `json:"participants" api:"required"`
+	// Detected meeting platform.
+	//
+	// Any of "zoom", "google_meet", "teams", "webex", "unknown".
+	Platform string `json:"platform" api:"required"`
+	// The meeting session this data belongs to.
+	SessionID string `json:"session_id" api:"required"`
+	// Session lifecycle status, as on the retrieve operation.
+	//
+	// Any of "scheduled", "joining", "waiting_for_admission", "active", "leaving",
+	// "ended", "failed", "admission_denied".
+	Status string `json:"status" api:"required"`
+	// Meeting title, or null when none is known. A title read from the meeting is
+	// stored shortly after the bot joins, so it can be null on earlier reads.
+	Title string `json:"title" api:"required"`
+	// Where `title` came from. `calendar` is the title of the calendar event the
+	// session was scheduled from. `meeting` is the title the meeting showed the bot
+	// after it joined, which can be a generic platform title. Null when `title` is
+	// null.
+	//
+	// Any of "calendar", "meeting".
+	TitleSource string `json:"title_source" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Counts            respjson.Field
+		EndedAt           respjson.Field
+		JoinedAt          respjson.Field
+		MeetingURL        respjson.Field
+		ParticipantEvents respjson.Field
+		Participants      respjson.Field
+		Platform          respjson.Field
+		SessionID         respjson.Field
+		Status            respjson.Field
+		Title             respjson.Field
+		TitleSource       respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r MeetingSessionGetMeetingResponseData) RawJSON() string { return r.JSON.raw }
+func (r *MeetingSessionGetMeetingResponseData) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type MeetingSessionGetMeetingResponseDataCounts struct {
+	// Chat messages posted by participants.
+	ChatMessages int64 `json:"chat_messages" api:"required"`
+	// Number of entries in `participants`.
+	Participants int64 `json:"participants" api:"required"`
+	// Highest number of participants present at the same time.
+	Peak int64 `json:"peak" api:"required"`
+	// Participants currently in the meeting. 0 once the session has ended.
+	Present int64 `json:"present" api:"required"`
+	// True when the session has more than 50,000 participant and chat events and the
+	// response is built from the first 50,000.
+	Truncated bool `json:"truncated" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ChatMessages respjson.Field
+		Participants respjson.Field
+		Peak         respjson.Field
+		Present      respjson.Field
+		Truncated    respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r MeetingSessionGetMeetingResponseDataCounts) RawJSON() string { return r.JSON.raw }
+func (r *MeetingSessionGetMeetingResponseDataCounts) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A participant joining or leaving the meeting.
+type MeetingSessionGetMeetingResponseDataParticipantEvent struct {
+	// Host status at the time of the event.
+	IsHost bool `json:"is_host" api:"required"`
+	// Display name at the time of the event.
+	Name string `json:"name" api:"required"`
+	// When the event happened.
+	OccurredAt time.Time `json:"occurred_at" api:"required" format:"date-time"`
+	// Matches `participants[].id`.
+	ParticipantID string `json:"participant_id" api:"required"`
+	// Seconds from meeting start, or null when unavailable.
+	RelativeTs float64 `json:"relative_ts" api:"required"`
+	// Whether the participant joined or left.
+	//
+	// Any of "join", "leave".
+	Type string `json:"type" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		IsHost        respjson.Field
+		Name          respjson.Field
+		OccurredAt    respjson.Field
+		ParticipantID respjson.Field
+		RelativeTs    respjson.Field
+		Type          respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r MeetingSessionGetMeetingResponseDataParticipantEvent) RawJSON() string { return r.JSON.raw }
+func (r *MeetingSessionGetMeetingResponseDataParticipantEvent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// One participant connection seen in the meeting. The bot itself is not listed.
+type MeetingSessionGetMeetingResponseDataParticipant struct {
+	// The meeting platform's ID for this participant connection. Stable while the
+	// participant stays connected; a participant who leaves and rejoins can receive a
+	// new ID and then appears as a second entry. The same value is used as
+	// `participant_id` on participant events and transcript segments.
+	ID string `json:"id" api:"required"`
+	// Email of the calendar invitee whose display name matches this participant.
+	// Filled only for a session scheduled from a connected calendar, when the name
+	// matches exactly one invitee or the organizer, and only for the user who owns
+	// that calendar connection. Otherwise null. The match is by display name and is
+	// not verified by the meeting platform.
+	Email string `json:"email" api:"required"`
+	// When the participant was first seen joining. Null when the join was not observed
+	// and the participant was only seen speaking or chatting.
+	FirstJoinedAt time.Time `json:"first_joined_at" api:"required" format:"date-time"`
+	// Whether the participant was a host, using the most recent value seen.
+	IsHost bool `json:"is_host" api:"required"`
+	// When the participant was last seen leaving. Null when no leave was observed,
+	// which is always the case for `present_at_end`.
+	LastLeftAt time.Time `json:"last_left_at" api:"required" format:"date-time"`
+	// Display name shown in the meeting, using the most recent value seen. Not a
+	// verified identity.
+	Name string `json:"name" api:"required"`
+	// `present`: the session is live and the participant is in the meeting. `left`: a
+	// leave was observed. `present_at_end`: the session ended while the participant
+	// was still in the meeting, so no leave was observed.
+	//
+	// Any of "present", "left", "present_at_end".
+	Status string `json:"status" api:"required"`
+	// Approximate total speaking time, from speech start and stop detection.
+	TalkTimeSeconds int64 `json:"talk_time_seconds" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID              respjson.Field
+		Email           respjson.Field
+		FirstJoinedAt   respjson.Field
+		IsHost          respjson.Field
+		LastLeftAt      respjson.Field
+		Name            respjson.Field
+		Status          respjson.Field
+		TalkTimeSeconds respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r MeetingSessionGetMeetingResponseDataParticipant) RawJSON() string { return r.JSON.raw }
+func (r *MeetingSessionGetMeetingResponseDataParticipant) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type MeetingSessionGetRecordingsResponse struct {
 	// Temporary download URLs for recordings held by the Meeting service, including
 	// Zoom and existing Google Meet and Teams recordings. Empty for customer Storage
@@ -781,10 +1171,14 @@ type MeetingSessionGetRecordingsResponse struct {
 	// means upload was verified; failed is terminal. Download with ordinary Storage
 	// authorization. No presigned URL is returned.
 	RecordingExport MeetingSessionRecordingExport `json:"recording_export" api:"nullable"`
+	// Automatic deletion state. Present only for sessions created with
+	// recording_retention.
+	Retention MeetingSessionGetRecordingsResponseRetention `json:"retention"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data            respjson.Field
 		RecordingExport respjson.Field
+		Retention       respjson.Field
 		ExtraFields     map[string]respjson.Field
 		raw             string
 	} `json:"-"`
@@ -813,6 +1207,40 @@ type MeetingSessionGetRecordingsResponseData struct {
 // Returns the unmodified JSON received from the API
 func (r MeetingSessionGetRecordingsResponseData) RawJSON() string { return r.JSON.raw }
 func (r *MeetingSessionGetRecordingsResponseData) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Automatic deletion state. Present only for sessions created with
+// recording_retention.
+type MeetingSessionGetRecordingsResponseRetention struct {
+	// When the recording becomes due for deletion. Null for an hours policy until the
+	// session has ended.
+	DeleteAfter time.Time `json:"delete_after" api:"required" format:"date-time"`
+	// When the recording was deleted, or null.
+	DeletedAt time.Time `json:"deleted_at" api:"required" format:"date-time"`
+	// scheduled: deletion is pending. deleted: the recording was deleted, or was
+	// already gone. skipped: the session produced no recording. failed: deletion was
+	// abandoned after retries; see failure_reason.
+	//
+	// Any of "scheduled", "deleted", "skipped", "failed".
+	Status string `json:"status" api:"required"`
+	// Why deletion was abandoned. Present when status is failed. Uses the same values
+	// as the recording.deletion_failed event.
+	FailureReason string `json:"failure_reason"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		DeleteAfter   respjson.Field
+		DeletedAt     respjson.Field
+		Status        respjson.Field
+		FailureReason respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r MeetingSessionGetRecordingsResponseRetention) RawJSON() string { return r.JSON.raw }
+func (r *MeetingSessionGetRecordingsResponseRetention) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -846,16 +1274,21 @@ type MeetingSessionGetTranscriptResponseData struct {
 	// finalize in a different order from the conversation.
 	SpeakerLabel string `json:"speaker_label" api:"required"`
 	Text         string `json:"text" api:"required"`
+	// ID of the participant who spoke. Matches `participants[].id` on the meeting
+	// details operation. Null when the speaker is unknown, for the bot's own speech,
+	// and for segments stored before this field was introduced.
+	ParticipantID string `json:"participant_id" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Confidence   respjson.Field
-		OccurredAt   respjson.Field
-		RelativeTs   respjson.Field
-		Seq          respjson.Field
-		SpeakerLabel respjson.Field
-		Text         respjson.Field
-		ExtraFields  map[string]respjson.Field
-		raw          string
+		Confidence    respjson.Field
+		OccurredAt    respjson.Field
+		RelativeTs    respjson.Field
+		Seq           respjson.Field
+		SpeakerLabel  respjson.Field
+		Text          respjson.Field
+		ParticipantID respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
 	} `json:"-"`
 }
 
@@ -890,7 +1323,8 @@ type MeetingSessionNewParams struct {
 	// current bot audio; it does not bypass admission or initiate speech. Assistant
 	// sessions reject `barge_in: true`.
 	BargeIn param.Opt[bool] `json:"barge_in,omitzero"`
-	// Display name for the bot in the meeting. Defaults to "Meeting Bot".
+	// Display name for the bot in the meeting. Defaults to "Meeting Bot". Must contain
+	// at least one non-whitespace character.
 	BotName param.Opt[string] `json:"bot_name,omitzero"`
 	// A message the bot posts to the meeting's chat as soon as it becomes active —
 	// typically a recording disclosure. Delivered at most once. Independent of
@@ -909,11 +1343,11 @@ type MeetingSessionNewParams struct {
 	// dates at most three years ahead. Omit for an immediate join. Assistant sessions
 	// created through this endpoint must join immediately.
 	JoinAt param.Opt[time.Time] `json:"join_at,omitzero" format:"date-time"`
-	// Google Meet and Teams only. Defaults to true when recording_export is supplied
-	// and false otherwise. True requires recording_export.bucket; false cannot be
-	// combined with recording_export. Fixed at creation, with no pause/resume action.
-	// Zoom rejects recording, recording_view, and recording_export with 422
-	// unsupported_capability; omit these fields for Zoom.
+	// Google Meet and Teams: defaults to true when recording_export is supplied and
+	// false otherwise. True requires recording_export.bucket; false cannot be combined
+	// with recording_export. Zoom: defaults to true, and the recording is held by the
+	// Meeting service; false disables the saved recording, and recording_export is
+	// ignored. Fixed at creation, with no pause/resume action.
 	Recording param.Opt[bool] `json:"recording,omitzero"`
 	// Text the bot speaks after joining. Available for sessions without a digital
 	// avatar. With an AI Assistant, the greeting waits until the assistant is
@@ -952,10 +1386,34 @@ type MeetingSessionNewParams struct {
 	// authenticated organization and user; do not supply credentials, region,
 	// organization ID or object key.
 	RecordingExport MeetingSessionRecordingDestinationParam `json:"recording_export,omitzero"`
-	// Recording layout for Google Meet and Teams. Defaults to speaker_view. Accepted
+	// Deletes the recording automatically. Supply exactly one of hours, days, or
+	// delete_at. Requires recording to be enabled: on Google Meet and Teams that means
+	// recording_export.bucket, and recording: false with a retention policy is
+	// rejected with 400. On Zoom the recording held by the Meeting service is deleted;
+	// that recording is removed after 167 hours at the latest, so a longer policy does
+	// not keep it longer. Fixed at creation. Only the recording is deleted; the
+	// session, transcript, events, and artifacts are kept. Returns 503 not_configured
+	// when automatic deletion is unavailable.
+	RecordingRetention MeetingSessionNewParamsRecordingRetentionUnion `json:"recording_retention,omitzero"`
+	// Where participant video goes in the recording while a screen is shared, on
+	// Google Meet, Teams, and Zoom. overlap (default) keeps the default layout, in
+	// which participant video can cover part of the shared screen. beside places
+	// participant video in a column next to the shared screen. hide records the shared
+	// screen alone. When nobody is sharing, the frame follows recording_view. Accepted
 	// at creation only; does not enable recording by itself.
 	//
-	// Any of "speaker_view", "gallery_view", "speaker_view_no_sidebar".
+	// Any of "overlap", "beside", "hide".
+	RecordingScreenshareParticipants MeetingSessionNewParamsRecordingScreenshareParticipants `json:"recording_screenshare_participants,omitzero"`
+	// Recording layout while nobody is sharing a screen. Defaults to speaker_view.
+	// gallery_view_v2 is a Zoom grid that also draws a named tile for participants
+	// whose camera is off; Google Meet and Teams treat it as gallery_view and return
+	// it as gallery_view. audio_only records a Zoom meeting without video; Google Meet
+	// and Teams reject it with 422 unsupported_capability. speaker_view_no_sidebar
+	// applies to Google Meet and Teams and is ignored for Zoom. Accepted at creation
+	// only; does not enable recording by itself.
+	//
+	// Any of "speaker_view", "gallery_view", "gallery_view_v2", "audio_only",
+	// "speaker_view_no_sidebar".
 	RecordingView MeetingSessionNewParamsRecordingView `json:"recording_view,omitzero"`
 	paramObj
 }
@@ -975,7 +1433,7 @@ func (r *MeetingSessionNewParams) UnmarshalJSON(data []byte) error {
 type MeetingSessionNewParamsAssistant struct {
 	// Identifier of the assistant to attach.
 	ID string `json:"id" api:"required"`
-	// Beta. Show the avatar configured on the assistant (its `avatar_settings`; see
+	// Show the avatar configured on the assistant (its `avatar_settings`; see
 	// [AI Assistant avatars](/docs/inference/ai-assistants/avatars)) as the bot's
 	// camera, lip-synced to the assistant's own speech. The request carries no avatar
 	// ID or key: the assistant is read at creation and the request is rejected with
@@ -1128,18 +1586,125 @@ func (r *MeetingSessionNewParamsCameraImageMeetingSessionCameraImageURLSource) U
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Recording layout for Google Meet and Teams. Defaults to speaker_view. Accepted
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type MeetingSessionNewParamsRecordingRetentionUnion struct {
+	OfMeetingSessionNewsRecordingRetentionHours    *MeetingSessionNewParamsRecordingRetentionHours    `json:",omitzero,inline"`
+	OfMeetingSessionNewsRecordingRetentionDays     *MeetingSessionNewParamsRecordingRetentionDays     `json:",omitzero,inline"`
+	OfMeetingSessionNewsRecordingRetentionDeleteAt *MeetingSessionNewParamsRecordingRetentionDeleteAt `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u MeetingSessionNewParamsRecordingRetentionUnion) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfMeetingSessionNewsRecordingRetentionHours, u.OfMeetingSessionNewsRecordingRetentionDays, u.OfMeetingSessionNewsRecordingRetentionDeleteAt)
+}
+func (u *MeetingSessionNewParamsRecordingRetentionUnion) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+func (u *MeetingSessionNewParamsRecordingRetentionUnion) asAny() any {
+	if !param.IsOmitted(u.OfMeetingSessionNewsRecordingRetentionHours) {
+		return u.OfMeetingSessionNewsRecordingRetentionHours
+	} else if !param.IsOmitted(u.OfMeetingSessionNewsRecordingRetentionDays) {
+		return u.OfMeetingSessionNewsRecordingRetentionDays
+	} else if !param.IsOmitted(u.OfMeetingSessionNewsRecordingRetentionDeleteAt) {
+		return u.OfMeetingSessionNewsRecordingRetentionDeleteAt
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[MeetingSessionNewParamsRecordingRetentionUnion](
+		"",
+		apijson.Variant[MeetingSessionNewParamsRecordingRetentionHours](gjson.JSON),
+		apijson.Variant[MeetingSessionNewParamsRecordingRetentionDays](gjson.JSON),
+		apijson.Variant[MeetingSessionNewParamsRecordingRetentionDeleteAt](gjson.JSON),
+	)
+}
+
+// The property Hours is required.
+type MeetingSessionNewParamsRecordingRetentionHours struct {
+	// Delete the recording this many hours after the meeting session ends.
+	Hours int64 `json:"hours" api:"required"`
+	paramObj
+}
+
+func (r MeetingSessionNewParamsRecordingRetentionHours) MarshalJSON() (data []byte, err error) {
+	type shadow MeetingSessionNewParamsRecordingRetentionHours
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *MeetingSessionNewParamsRecordingRetentionHours) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The property Days is required.
+type MeetingSessionNewParamsRecordingRetentionDays struct {
+	// Delete the recording this many days after the meeting session ends. Stored and
+	// returned as hours.
+	Days int64 `json:"days" api:"required"`
+	paramObj
+}
+
+func (r MeetingSessionNewParamsRecordingRetentionDays) MarshalJSON() (data []byte, err error) {
+	type shadow MeetingSessionNewParamsRecordingRetentionDays
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *MeetingSessionNewParamsRecordingRetentionDays) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The property DeleteAt is required.
+type MeetingSessionNewParamsRecordingRetentionDeleteAt struct {
+	// Delete the recording at this instant (RFC 3339 with an offset). Must be at least
+	// one hour after the meeting starts (join_at, or the time of the request) and at
+	// most 365 days after it.
+	DeleteAt time.Time `json:"delete_at" api:"required" format:"date-time"`
+	paramObj
+}
+
+func (r MeetingSessionNewParamsRecordingRetentionDeleteAt) MarshalJSON() (data []byte, err error) {
+	type shadow MeetingSessionNewParamsRecordingRetentionDeleteAt
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *MeetingSessionNewParamsRecordingRetentionDeleteAt) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Where participant video goes in the recording while a screen is shared, on
+// Google Meet, Teams, and Zoom. overlap (default) keeps the default layout, in
+// which participant video can cover part of the shared screen. beside places
+// participant video in a column next to the shared screen. hide records the shared
+// screen alone. When nobody is sharing, the frame follows recording_view. Accepted
 // at creation only; does not enable recording by itself.
+type MeetingSessionNewParamsRecordingScreenshareParticipants string
+
+const (
+	MeetingSessionNewParamsRecordingScreenshareParticipantsOverlap MeetingSessionNewParamsRecordingScreenshareParticipants = "overlap"
+	MeetingSessionNewParamsRecordingScreenshareParticipantsBeside  MeetingSessionNewParamsRecordingScreenshareParticipants = "beside"
+	MeetingSessionNewParamsRecordingScreenshareParticipantsHide    MeetingSessionNewParamsRecordingScreenshareParticipants = "hide"
+)
+
+// Recording layout while nobody is sharing a screen. Defaults to speaker_view.
+// gallery_view_v2 is a Zoom grid that also draws a named tile for participants
+// whose camera is off; Google Meet and Teams treat it as gallery_view and return
+// it as gallery_view. audio_only records a Zoom meeting without video; Google Meet
+// and Teams reject it with 422 unsupported_capability. speaker_view_no_sidebar
+// applies to Google Meet and Teams and is ignored for Zoom. Accepted at creation
+// only; does not enable recording by itself.
 type MeetingSessionNewParamsRecordingView string
 
 const (
 	MeetingSessionNewParamsRecordingViewSpeakerView          MeetingSessionNewParamsRecordingView = "speaker_view"
 	MeetingSessionNewParamsRecordingViewGalleryView          MeetingSessionNewParamsRecordingView = "gallery_view"
+	MeetingSessionNewParamsRecordingViewGalleryViewV2        MeetingSessionNewParamsRecordingView = "gallery_view_v2"
+	MeetingSessionNewParamsRecordingViewAudioOnly            MeetingSessionNewParamsRecordingView = "audio_only"
 	MeetingSessionNewParamsRecordingViewSpeakerViewNoSidebar MeetingSessionNewParamsRecordingView = "speaker_view_no_sidebar"
 )
 
 type MeetingSessionUpdateParams struct {
-	// Updated display name for the bot.
+	// Updated display name for the bot. Must contain at least one non-whitespace
+	// character.
 	BotName param.Opt[string] `json:"bot_name,omitzero"`
 	// ISO-8601 timestamp for the bot to join. May be updated to reschedule.
 	JoinAt param.Opt[time.Time] `json:"join_at,omitzero" format:"date-time"`

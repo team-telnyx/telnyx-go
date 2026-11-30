@@ -75,13 +75,22 @@ func (r *PhoneNumberActionService) VerifyOwnership(ctx context.Context, body Pho
 	return res, err
 }
 
-type PhoneNumberWithVoiceSettings struct {
+type NumbersPhoneNumberWithVoiceSettings struct {
 	// Identifies the type of resource.
 	ID string `json:"id"`
 	// The call forwarding settings for a phone number.
 	CallForwarding CallForwarding `json:"call_forwarding"`
 	// The call recording settings for a phone number.
 	CallRecording CallRecording `json:"call_recording"`
+	// Enables inbound caller name lookup for calls to this phone number. Turning
+	// lookup off retains the saved lookup tier.
+	CallerIDNameEnabled bool `json:"caller_id_name_enabled"`
+	// The inbound caller name lookup tier. The initial tier is `standard`. This
+	// setting applies when `caller_id_name_enabled` is true. The field may be omitted
+	// when tier selection is unavailable.
+	//
+	// Any of "standard", "enhanced".
+	CallerIDNameLookupTier NumbersPhoneNumberWithVoiceSettingsCallerIDNameLookupTier `json:"caller_id_name_lookup_tier"`
 	// The CNAM listing settings for a phone number.
 	CnamListing CnamListing `json:"cnam_listing"`
 	// Identifies the connection associated with this phone number.
@@ -89,14 +98,14 @@ type PhoneNumberWithVoiceSettings struct {
 	// A customer reference string for customer look ups.
 	CustomerReference string `json:"customer_reference"`
 	// The emergency services settings for a phone number.
-	Emergency PhoneNumberWithVoiceSettingsEmergency `json:"emergency"`
+	Emergency NumbersPhoneNumberWithVoiceSettingsEmergency `json:"emergency"`
 	// The inbound_call_screening setting is a phone number configuration option
 	// variable that allows users to configure their settings to block or flag
 	// fraudulent calls. It can be set to disabled, reject_calls, or flag_calls. This
 	// feature has an additional per-number monthly cost associated with it.
 	//
 	// Any of "disabled", "reject_calls", "flag_calls".
-	InboundCallScreening PhoneNumberWithVoiceSettingsInboundCallScreening `json:"inbound_call_screening"`
+	InboundCallScreening NumbersPhoneNumberWithVoiceSettingsInboundCallScreening `json:"inbound_call_screening"`
 	// The media features settings for a phone number.
 	MediaFeatures MediaFeatures `json:"media_features"`
 	// The phone number in +E164 format.
@@ -112,36 +121,48 @@ type PhoneNumberWithVoiceSettings struct {
 	// Controls whether a number is billed per minute or uses your concurrent channels.
 	//
 	// Any of "pay-per-minute", "channel".
-	UsagePaymentMethod PhoneNumberWithVoiceSettingsUsagePaymentMethod `json:"usage_payment_method"`
+	UsagePaymentMethod NumbersPhoneNumberWithVoiceSettingsUsagePaymentMethod `json:"usage_payment_method"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ID                   respjson.Field
-		CallForwarding       respjson.Field
-		CallRecording        respjson.Field
-		CnamListing          respjson.Field
-		ConnectionID         respjson.Field
-		CustomerReference    respjson.Field
-		Emergency            respjson.Field
-		InboundCallScreening respjson.Field
-		MediaFeatures        respjson.Field
-		PhoneNumber          respjson.Field
-		RecordType           respjson.Field
-		TechPrefixEnabled    respjson.Field
-		TranslatedNumber     respjson.Field
-		UsagePaymentMethod   respjson.Field
-		ExtraFields          map[string]respjson.Field
-		raw                  string
+		ID                     respjson.Field
+		CallForwarding         respjson.Field
+		CallRecording          respjson.Field
+		CallerIDNameEnabled    respjson.Field
+		CallerIDNameLookupTier respjson.Field
+		CnamListing            respjson.Field
+		ConnectionID           respjson.Field
+		CustomerReference      respjson.Field
+		Emergency              respjson.Field
+		InboundCallScreening   respjson.Field
+		MediaFeatures          respjson.Field
+		PhoneNumber            respjson.Field
+		RecordType             respjson.Field
+		TechPrefixEnabled      respjson.Field
+		TranslatedNumber       respjson.Field
+		UsagePaymentMethod     respjson.Field
+		ExtraFields            map[string]respjson.Field
+		raw                    string
 	} `json:"-"`
 }
 
 // Returns the unmodified JSON received from the API
-func (r PhoneNumberWithVoiceSettings) RawJSON() string { return r.JSON.raw }
-func (r *PhoneNumberWithVoiceSettings) UnmarshalJSON(data []byte) error {
+func (r NumbersPhoneNumberWithVoiceSettings) RawJSON() string { return r.JSON.raw }
+func (r *NumbersPhoneNumberWithVoiceSettings) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// The inbound caller name lookup tier. The initial tier is `standard`. This
+// setting applies when `caller_id_name_enabled` is true. The field may be omitted
+// when tier selection is unavailable.
+type NumbersPhoneNumberWithVoiceSettingsCallerIDNameLookupTier string
+
+const (
+	NumbersPhoneNumberWithVoiceSettingsCallerIDNameLookupTierStandard NumbersPhoneNumberWithVoiceSettingsCallerIDNameLookupTier = "standard"
+	NumbersPhoneNumberWithVoiceSettingsCallerIDNameLookupTierEnhanced NumbersPhoneNumberWithVoiceSettingsCallerIDNameLookupTier = "enhanced"
+)
+
 // The emergency services settings for a phone number.
-type PhoneNumberWithVoiceSettingsEmergency struct {
+type NumbersPhoneNumberWithVoiceSettingsEmergency struct {
 	// Identifies the address to be used with emergency services.
 	EmergencyAddressID string `json:"emergency_address_id"`
 	// Allows you to enable or disable emergency services on the phone number. In order
@@ -163,8 +184,8 @@ type PhoneNumberWithVoiceSettingsEmergency struct {
 }
 
 // Returns the unmodified JSON received from the API
-func (r PhoneNumberWithVoiceSettingsEmergency) RawJSON() string { return r.JSON.raw }
-func (r *PhoneNumberWithVoiceSettingsEmergency) UnmarshalJSON(data []byte) error {
+func (r NumbersPhoneNumberWithVoiceSettingsEmergency) RawJSON() string { return r.JSON.raw }
+func (r *NumbersPhoneNumberWithVoiceSettingsEmergency) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -172,24 +193,24 @@ func (r *PhoneNumberWithVoiceSettingsEmergency) UnmarshalJSON(data []byte) error
 // variable that allows users to configure their settings to block or flag
 // fraudulent calls. It can be set to disabled, reject_calls, or flag_calls. This
 // feature has an additional per-number monthly cost associated with it.
-type PhoneNumberWithVoiceSettingsInboundCallScreening string
+type NumbersPhoneNumberWithVoiceSettingsInboundCallScreening string
 
 const (
-	PhoneNumberWithVoiceSettingsInboundCallScreeningDisabled    PhoneNumberWithVoiceSettingsInboundCallScreening = "disabled"
-	PhoneNumberWithVoiceSettingsInboundCallScreeningRejectCalls PhoneNumberWithVoiceSettingsInboundCallScreening = "reject_calls"
-	PhoneNumberWithVoiceSettingsInboundCallScreeningFlagCalls   PhoneNumberWithVoiceSettingsInboundCallScreening = "flag_calls"
+	NumbersPhoneNumberWithVoiceSettingsInboundCallScreeningDisabled    NumbersPhoneNumberWithVoiceSettingsInboundCallScreening = "disabled"
+	NumbersPhoneNumberWithVoiceSettingsInboundCallScreeningRejectCalls NumbersPhoneNumberWithVoiceSettingsInboundCallScreening = "reject_calls"
+	NumbersPhoneNumberWithVoiceSettingsInboundCallScreeningFlagCalls   NumbersPhoneNumberWithVoiceSettingsInboundCallScreening = "flag_calls"
 )
 
 // Controls whether a number is billed per minute or uses your concurrent channels.
-type PhoneNumberWithVoiceSettingsUsagePaymentMethod string
+type NumbersPhoneNumberWithVoiceSettingsUsagePaymentMethod string
 
 const (
-	PhoneNumberWithVoiceSettingsUsagePaymentMethodPayPerMinute PhoneNumberWithVoiceSettingsUsagePaymentMethod = "pay-per-minute"
-	PhoneNumberWithVoiceSettingsUsagePaymentMethodChannel      PhoneNumberWithVoiceSettingsUsagePaymentMethod = "channel"
+	NumbersPhoneNumberWithVoiceSettingsUsagePaymentMethodPayPerMinute NumbersPhoneNumberWithVoiceSettingsUsagePaymentMethod = "pay-per-minute"
+	NumbersPhoneNumberWithVoiceSettingsUsagePaymentMethodChannel      NumbersPhoneNumberWithVoiceSettingsUsagePaymentMethod = "channel"
 )
 
 type PhoneNumberActionChangeBundleStatusResponse struct {
-	Data PhoneNumberWithVoiceSettings `json:"data"`
+	Data NumbersPhoneNumberWithVoiceSettings `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -205,7 +226,7 @@ func (r *PhoneNumberActionChangeBundleStatusResponse) UnmarshalJSON(data []byte)
 }
 
 type PhoneNumberActionEnableEmergencyResponse struct {
-	Data PhoneNumberWithVoiceSettings `json:"data"`
+	Data NumbersPhoneNumberWithVoiceSettings `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field

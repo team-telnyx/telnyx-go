@@ -16,8 +16,8 @@ import (
 	"github.com/team-telnyx/telnyx-go/v4/shared/constant"
 )
 
-// Beta API for evaluating shared context with typed questions and structured
-// answers using Flash or Pro.
+// API for evaluating shared context with typed questions and structured answers
+// using Flash or Pro.
 //
 // AITypesafeV1Service contains methods and other services that help with
 // interacting with the telnyx API.
@@ -38,7 +38,7 @@ func NewAITypesafeV1Service(opts ...option.RequestOption) (r AITypesafeV1Service
 	return
 }
 
-// **Beta API.** Choose telnyx/decision-flash for the lowest cost and latency, or
+// Choose telnyx/decision-flash for the lowest cost and latency, or
 // telnyx/decision-pro for decisions that require long context, including inputs
 // beyond Jev’s 32k per-decision limit. Omitted model defaults to
 // telnyx/decision-flash.

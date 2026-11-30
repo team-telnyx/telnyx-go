@@ -14,8 +14,8 @@ import (
 // the [NewAITypesafeService] method instead.
 type AITypesafeService struct {
 	Options []option.RequestOption
-	// Beta API for evaluating shared context with typed questions and structured
-	// answers using Flash or Pro.
+	// API for evaluating shared context with typed questions and structured answers
+	// using Flash or Pro.
 	V1 AITypesafeV1Service
 }
 
