@@ -3851,8 +3851,11 @@ func (r *MessageWhatsappResponseDataFrom) UnmarshalJSON(data []byte) error {
 type MessageScheduleParams struct {
 	// Receiving address (+E.164 formatted phone number or short code).
 	To string `json:"to" api:"required"`
-	// Automatically detect if an SMS message is unusually long and exceeds a
-	// recommended limit of message parts.
+	// When `true`, rejects the request with error `40328` if `text` is longer than 765
+	// characters and can be encoded as GSM-7, or longer than 670 characters otherwise.
+	// This is a character limit on `text` as submitted, before smart encoding is
+	// applied, not a count of the parts the message is sent in. Not applied to MMS or
+	// to messages sent from an alphanumeric sender ID.
 	AutoDetect param.Opt[bool] `json:"auto_detect,omitzero"`
 	// Sending address (+E.164 formatted phone number, alphanumeric sender ID, or short
 	// code).
@@ -3915,8 +3918,11 @@ type MessageSendParams struct {
 	// ISO 8601 formatted date indicating when to send the message - accurate up till a
 	// minute.
 	SendAt param.Opt[time.Time] `json:"send_at,omitzero" format:"date-time"`
-	// Automatically detect if an SMS message is unusually long and exceeds a
-	// recommended limit of message parts.
+	// When `true`, rejects the request with error `40328` if `text` is longer than 765
+	// characters and can be encoded as GSM-7, or longer than 670 characters otherwise.
+	// This is a character limit on `text` as submitted, before `encoding` or smart
+	// encoding is applied, not a count of the parts the message is sent in. Not
+	// applied to MMS or to messages sent from an alphanumeric sender ID.
 	AutoDetect param.Opt[bool] `json:"auto_detect,omitzero"`
 	// Sending address (+E.164 formatted phone number, alphanumeric sender ID, or short
 	// code).
@@ -4029,8 +4035,11 @@ type MessageSendLongCodeParams struct {
 	From string `json:"from" api:"required"`
 	// Receiving address (+E.164 formatted phone number or short code).
 	To string `json:"to" api:"required"`
-	// Automatically detect if an SMS message is unusually long and exceeds a
-	// recommended limit of message parts.
+	// When `true`, rejects the request with error `40328` if `text` is longer than 765
+	// characters and can be encoded as GSM-7, or longer than 670 characters otherwise.
+	// This is a character limit on `text` as submitted, before `encoding` or smart
+	// encoding is applied, not a count of the parts the message is sent in. Not
+	// applied to MMS.
 	AutoDetect param.Opt[bool] `json:"auto_detect,omitzero"`
 	// Subject of multimedia message
 	Subject param.Opt[string] `json:"subject,omitzero"`
@@ -4101,8 +4110,11 @@ type MessageSendNumberPoolParams struct {
 	MessagingProfileID string `json:"messaging_profile_id" api:"required"`
 	// Receiving address (+E.164 formatted phone number or short code).
 	To string `json:"to" api:"required"`
-	// Automatically detect if an SMS message is unusually long and exceeds a
-	// recommended limit of message parts.
+	// When `true`, rejects the request with error `40328` if `text` is longer than 765
+	// characters and can be encoded as GSM-7, or longer than 670 characters otherwise.
+	// This is a character limit on `text` as submitted, before `encoding` or smart
+	// encoding is applied, not a count of the parts the message is sent in. Not
+	// applied to MMS.
 	AutoDetect param.Opt[bool] `json:"auto_detect,omitzero"`
 	// Subject of multimedia message
 	Subject param.Opt[string] `json:"subject,omitzero"`
@@ -4173,8 +4185,11 @@ type MessageSendShortCodeParams struct {
 	From string `json:"from" api:"required"`
 	// Receiving address (+E.164 formatted phone number or short code).
 	To string `json:"to" api:"required"`
-	// Automatically detect if an SMS message is unusually long and exceeds a
-	// recommended limit of message parts.
+	// When `true`, rejects the request with error `40328` if `text` is longer than 765
+	// characters and can be encoded as GSM-7, or longer than 670 characters otherwise.
+	// This is a character limit on `text` as submitted, before `encoding` or smart
+	// encoding is applied, not a count of the parts the message is sent in. Not
+	// applied to MMS.
 	AutoDetect param.Opt[bool] `json:"auto_detect,omitzero"`
 	// Subject of multimedia message
 	Subject param.Opt[string] `json:"subject,omitzero"`

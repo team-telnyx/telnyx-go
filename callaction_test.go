@@ -127,8 +127,9 @@ func TestCallActionAnswerWithOptionalParams(t *testing.T) {
 					},
 				}},
 				Transcription: telnyx.TranscriptionConfigParam{
-					Language: telnyx.String("language"),
-					Model:    telnyx.TranscriptionConfigModelDistilWhisperDistilLargeV2,
+					APIKeyRef: telnyx.String("api_key_ref"),
+					Language:  telnyx.String("language"),
+					Model:     telnyx.TranscriptionConfigModelDistilWhisperDistilLargeV2,
 				},
 				VoiceSettings: telnyx.VoiceSettingsParam{
 					Voice:     "voice",
@@ -219,6 +220,7 @@ func TestCallActionAnswerWithOptionalParams(t *testing.T) {
 				RtpTimeout: telnyx.Int(30),
 				Timeout:    telnyx.Int(15),
 			},
+			EnableReconnect:      telnyx.Bool(true),
 			PreferredCodecs:      telnyx.CallActionAnswerParamsPreferredCodecsG722PcmuPcmaG729OpusVp8H264,
 			Record:               telnyx.CallActionAnswerParamsRecordRecordFromAnswer,
 			RecordChannels:       telnyx.CallActionAnswerParamsRecordChannelsSingle,
@@ -252,7 +254,7 @@ func TestCallActionAnswerWithOptionalParams(t *testing.T) {
 				CommandID:           telnyx.String("891510ac-f3e4-11e8-af5b-de00688a4901"),
 				TranscriptionEngine: telnyx.TranscriptionStartRequestTranscriptionEngineGoogle,
 				TranscriptionEngineConfig: telnyx.TranscriptionStartRequestTranscriptionEngineConfigUnionParam{
-					OfGoogle: &telnyx.TranscriptionEngineGoogleConfigParam{
+					OfTranscriptionEngineGoogleConfig: &telnyx.TranscriptionEngineGoogleConfigParam{
 						EnableSpeakerDiarization: telnyx.Bool(true),
 						Hints:                    []string{"string"},
 						InterimResults:           telnyx.Bool(true),
@@ -471,8 +473,9 @@ func TestCallActionGatherUsingAIWithOptionalParams(t *testing.T) {
 			SendMessageHistoryUpdates: telnyx.Bool(true),
 			SendPartialResults:        telnyx.Bool(true),
 			Transcription: telnyx.TranscriptionConfigParam{
-				Language: telnyx.String("language"),
-				Model:    telnyx.TranscriptionConfigModelDistilWhisperDistilLargeV2,
+				APIKeyRef: telnyx.String("api_key_ref"),
+				Language:  telnyx.String("language"),
+				Model:     telnyx.TranscriptionConfigModelDistilWhisperDistilLargeV2,
 			},
 			UserResponseTimeoutMs: telnyx.Int(5000),
 			Voice:                 telnyx.String("Telnyx.KokoroTTS.af"),
@@ -740,7 +743,7 @@ func TestCallActionPayWithOptionalParams(t *testing.T) {
 			ClientState:             telnyx.String("aGF2ZSBhIG5pY2UgZGF5ID1d"),
 			CommandID:               telnyx.String("891510ac-f3e4-11e8-af5b-de00688a4901"),
 			ConnectorName:           telnyx.String("Default"),
-			Currency:                telnyx.CallActionPayParamsCurrencyUsdUppercase,
+			Currency:                telnyx.String("USD"),
 			Description:             telnyx.String("Order 12345"),
 			InterDigitTimeoutMillis: telnyx.Int(5000),
 			Language:                telnyx.String("en-US"),
@@ -792,6 +795,9 @@ func TestCallActionPayWithOptionalParams(t *testing.T) {
 			TransactionType: telnyx.CallActionPayParamsTransactionTypeCharge,
 			ValidCardTypes:  []string{"visa", "mastercard"},
 			Voice:           telnyx.String("female"),
+			VoiceSettings: telnyx.CallActionPayParamsVoiceSettings{
+				APIKeyRef: telnyx.String("my_elevenlabs_api_key"),
+			},
 		},
 	)
 	if err != nil {
@@ -1092,8 +1098,9 @@ func TestCallActionStartAIAssistantWithOptionalParams(t *testing.T) {
 					},
 				}},
 				Transcription: telnyx.TranscriptionConfigParam{
-					Language: telnyx.String("language"),
-					Model:    telnyx.TranscriptionConfigModelDistilWhisperDistilLargeV2,
+					APIKeyRef: telnyx.String("api_key_ref"),
+					Language:  telnyx.String("language"),
+					Model:     telnyx.TranscriptionConfigModelDistilWhisperDistilLargeV2,
 				},
 				VoiceSettings: telnyx.VoiceSettingsParam{
 					Voice:     "voice",
@@ -1137,8 +1144,9 @@ func TestCallActionStartAIAssistantWithOptionalParams(t *testing.T) {
 			}},
 			SendMessageHistoryUpdates: telnyx.Bool(true),
 			Transcription: telnyx.TranscriptionConfigParam{
-				Language: telnyx.String("language"),
-				Model:    telnyx.TranscriptionConfigModelDistilWhisperDistilLargeV2,
+				APIKeyRef: telnyx.String("api_key_ref"),
+				Language:  telnyx.String("language"),
+				Model:     telnyx.TranscriptionConfigModelDistilWhisperDistilLargeV2,
 			},
 		},
 	)
@@ -1498,6 +1506,7 @@ func TestCallActionStartStreamingWithOptionalParams(t *testing.T) {
 				PartialAutomatedAgentReply: telnyx.Bool(false),
 			},
 			EnableDialogflow:                telnyx.Bool(false),
+			EnableReconnect:                 telnyx.Bool(true),
 			StreamAuthToken:                 telnyx.String("your-auth-token"),
 			StreamBidirectionalCodec:        telnyx.StreamBidirectionalCodecG722,
 			StreamBidirectionalMode:         telnyx.StreamBidirectionalModeRtp,
@@ -1539,7 +1548,7 @@ func TestCallActionStartTranscriptionWithOptionalParams(t *testing.T) {
 				CommandID:           telnyx.String("891510ac-f3e4-11e8-af5b-de00688a4901"),
 				TranscriptionEngine: telnyx.TranscriptionStartRequestTranscriptionEngineGoogle,
 				TranscriptionEngineConfig: telnyx.TranscriptionStartRequestTranscriptionEngineConfigUnionParam{
-					OfGoogle: &telnyx.TranscriptionEngineGoogleConfigParam{
+					OfTranscriptionEngineGoogleConfig: &telnyx.TranscriptionEngineGoogleConfigParam{
 						EnableSpeakerDiarization: telnyx.Bool(true),
 						Hints:                    []string{"string"},
 						InterimResults:           telnyx.Bool(true),

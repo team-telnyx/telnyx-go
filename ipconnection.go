@@ -431,6 +431,15 @@ type IPConnection struct {
 	RtcpSettings ConnectionRtcpSettings `json:"rtcp_settings"`
 	// Tags associated with the connection.
 	Tags []string `json:"tags"`
+	// Selects the caller ID presented to the destination of a SIP REFER transfer:
+	// from-transferee uses the number of the party being transferred, from-transferor
+	// the number of the party initiating the transfer. Defaults to from-transferee and
+	// returns the saved value. Only from-transferee and from-transferor are accepted;
+	// null and other values are rejected. This API provisions the preference; dialplan
+	// behavior is implemented separately.
+	//
+	// Any of "from-transferee", "from-transferor".
+	TransferCallerID IPConnectionTransferCallerID `json:"transfer_caller_id"`
 	// One of UDP, TLS, or TCP. Applies only to connections with IP authentication or
 	// FQDN authentication.
 	//
@@ -475,6 +484,7 @@ type IPConnection struct {
 		RecordType                       respjson.Field
 		RtcpSettings                     respjson.Field
 		Tags                             respjson.Field
+		TransferCallerID                 respjson.Field
 		TransportProtocol                respjson.Field
 		UpdatedAt                        respjson.Field
 		WebhookAPIVersion                respjson.Field
@@ -491,6 +501,19 @@ func (r IPConnection) RawJSON() string { return r.JSON.raw }
 func (r *IPConnection) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// Selects the caller ID presented to the destination of a SIP REFER transfer:
+// from-transferee uses the number of the party being transferred, from-transferor
+// the number of the party initiating the transfer. Defaults to from-transferee and
+// returns the saved value. Only from-transferee and from-transferor are accepted;
+// null and other values are rejected. This API provisions the preference; dialplan
+// behavior is implemented separately.
+type IPConnectionTransferCallerID string
+
+const (
+	IPConnectionTransferCallerIDFromTransferee IPConnectionTransferCallerID = "from-transferee"
+	IPConnectionTransferCallerIDFromTransferor IPConnectionTransferCallerID = "from-transferor"
+)
 
 // One of UDP, TLS, or TCP. Applies only to connections with IP authentication or
 // FQDN authentication.
@@ -813,6 +836,15 @@ type IPConnectionNewParams struct {
 	RtcpSettings            ConnectionRtcpSettingsParam                   `json:"rtcp_settings,omitzero"`
 	// Tags associated with the connection.
 	Tags []string `json:"tags,omitzero"`
+	// Selects the caller ID presented to the destination of a SIP REFER transfer:
+	// from-transferee uses the number of the party being transferred, from-transferor
+	// the number of the party initiating the transfer. Optional; defaults to
+	// from-transferee when omitted on creation. Only from-transferee and
+	// from-transferor are accepted; null and other values are rejected. This API
+	// provisions the preference; dialplan behavior is implemented separately.
+	//
+	// Any of "from-transferee", "from-transferor".
+	TransferCallerID IPConnectionNewParamsTransferCallerID `json:"transfer_caller_id,omitzero"`
 	// One of UDP, TLS, or TCP. Applies only to connections with IP authentication or
 	// FQDN authentication.
 	//
@@ -919,6 +951,19 @@ func init() {
 	)
 }
 
+// Selects the caller ID presented to the destination of a SIP REFER transfer:
+// from-transferee uses the number of the party being transferred, from-transferor
+// the number of the party initiating the transfer. Optional; defaults to
+// from-transferee when omitted on creation. Only from-transferee and
+// from-transferor are accepted; null and other values are rejected. This API
+// provisions the preference; dialplan behavior is implemented separately.
+type IPConnectionNewParamsTransferCallerID string
+
+const (
+	IPConnectionNewParamsTransferCallerIDFromTransferee IPConnectionNewParamsTransferCallerID = "from-transferee"
+	IPConnectionNewParamsTransferCallerIDFromTransferor IPConnectionNewParamsTransferCallerID = "from-transferor"
+)
+
 // One of UDP, TLS, or TCP. Applies only to connections with IP authentication or
 // FQDN authentication.
 type IPConnectionNewParamsTransportProtocol string
@@ -1019,6 +1064,15 @@ type IPConnectionUpdateParams struct {
 	RtcpSettings            ConnectionRtcpSettingsParam                   `json:"rtcp_settings,omitzero"`
 	// Tags associated with the connection.
 	Tags []string `json:"tags,omitzero"`
+	// Selects the caller ID presented to the destination of a SIP REFER transfer:
+	// from-transferee uses the number of the party being transferred, from-transferor
+	// the number of the party initiating the transfer. Optional; omitting this field
+	// preserves the saved value. Only from-transferee and from-transferor are
+	// accepted; null and other values are rejected. This API provisions the
+	// preference; dialplan behavior is implemented separately.
+	//
+	// Any of "from-transferee", "from-transferor".
+	TransferCallerID IPConnectionUpdateParamsTransferCallerID `json:"transfer_caller_id,omitzero"`
 	// One of UDP, TLS, or TCP. Applies only to connections with IP authentication or
 	// FQDN authentication.
 	//
@@ -1038,6 +1092,19 @@ func (r IPConnectionUpdateParams) MarshalJSON() (data []byte, err error) {
 func (r *IPConnectionUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// Selects the caller ID presented to the destination of a SIP REFER transfer:
+// from-transferee uses the number of the party being transferred, from-transferor
+// the number of the party initiating the transfer. Optional; omitting this field
+// preserves the saved value. Only from-transferee and from-transferor are
+// accepted; null and other values are rejected. This API provisions the
+// preference; dialplan behavior is implemented separately.
+type IPConnectionUpdateParamsTransferCallerID string
+
+const (
+	IPConnectionUpdateParamsTransferCallerIDFromTransferee IPConnectionUpdateParamsTransferCallerID = "from-transferee"
+	IPConnectionUpdateParamsTransferCallerIDFromTransferor IPConnectionUpdateParamsTransferCallerID = "from-transferor"
+)
 
 // One of UDP, TLS, or TCP. Applies only to connections with IP authentication or
 // FQDN authentication.

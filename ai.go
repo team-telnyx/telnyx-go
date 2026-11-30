@@ -51,8 +51,9 @@ type AIService struct {
 	Typesafe  AITypesafeService
 	Memory    AIMemoryService
 	// Create and manage real-time AI avatars
-	Avatars AIAvatarService
-	Tests   AITestService
+	Avatars   AIAvatarService
+	Tests     AITestService
+	Sandboxes AISandboxService
 }
 
 // NewAIService generates a new service that applies the given options to each
@@ -79,6 +80,7 @@ func NewAIService(opts ...option.RequestOption) (r AIService) {
 	r.Memory = NewAIMemoryService(opts...)
 	r.Avatars = NewAIAvatarService(opts...)
 	r.Tests = NewAITestService(opts...)
+	r.Sandboxes = NewAISandboxService(opts...)
 	return
 }
 
@@ -201,6 +203,35 @@ func (r *AIService) GetConversationHistoriesAutoPaging(ctx context.Context, quer
 	return pagination.NewDefaultFlatPaginationAutoPager(r.GetConversationHistories(ctx, query, opts...))
 }
 
+// Tells you whether Sandboxes is enabled for your organization. During the
+// invite-only preview, only enabled organizations can use the other Sandboxes
+// endpoints; for any other organization they answer
+// `403 sandboxes_not_whitelisted`. This endpoint answers `200` either way.
+//
+// `whitelisted: true` doesn't override the other checks: account verification,
+// quotas, and `sandboxes_disabled` or `sandbox_creation_paused` still apply.
+func (r *AIService) GetSandboxAccess(ctx context.Context, opts ...option.RequestOption) (res *AIGetSandboxAccessResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	path := "ai/sandbox-access"
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
+	return res, err
+}
+
+// Lists the GPU types you can rent: each with its GPU count per node, the CPU,
+// memory and disk a sandbox of that type gets per GPU, and prices.
+//
+// A sandbox's `gpu.count` must be one of the type's `allowed_counts`. Currently
+// each type lists exactly one, its node's GPU count, so a sandbox rents the whole
+// node; read the count from this list rather than hard-coding it. A sandbox's CPU,
+// memory and disk are the type's per-GPU defaults × its GPU count. Requesting a
+// type or count that isn't listed fails with `resources_not_allowed`.
+func (r *AIService) GetSandboxGPUTypes(ctx context.Context, query AIGetSandboxGPUTypesParams, opts ...option.RequestOption) (res *AIGetSandboxGPUTypesResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	path := "ai/sandbox-gpu-types"
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, &res, opts...)
+	return res, err
+}
+
 // Generate a summary of a file's contents.
 //
 // Supports the following text formats:
@@ -220,6 +251,27 @@ func (r *AIService) Summarize(ctx context.Context, params AISummarizeParams, opt
 	path := "ai/summarize"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &res, opts...)
 	return res, err
+}
+
+// A whole-number resource per GPU.
+type IntRange struct {
+	// Per GPU: what a sandbox of this type gets, multiplied by its GPU count.
+	Default int64 `json:"default" api:"required"`
+	// Equal to `default`.
+	Max int64 `json:"max" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Default     respjson.Field
+		Max         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r IntRange) RawJSON() string { return r.JSON.raw }
+func (r *IntRange) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
 }
 
 // Metadata for a model available on Telnyx Inference. Returned by
@@ -259,8 +311,8 @@ type ModelMetadata struct {
 	// Base model the fine-tuned model was trained from. Only set for fine-tuned
 	// models.
 	BaseModel string `json:"base_model" api:"nullable"`
-	// Whether the model is in beta. New Telnyx-hosted models launch with `beta: true`;
-	// the label is removed once the model is established.
+	// Whether the model is in preview. New Telnyx-hosted models launch in preview; the
+	// label is removed once the model is established.
 	Beta bool `json:"beta"`
 	// Short, human-readable summary of what the model is best suited for.
 	Description string `json:"description" api:"nullable"`
@@ -368,6 +420,33 @@ func (r *ModelsResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Pagination metadata for page-number lists (`page[number]` / `page[size]`).
+type SandboxesMeta struct {
+	// The page returned (1-based).
+	PageNumber int64 `json:"page_number" api:"required"`
+	// Items per page.
+	PageSize int64 `json:"page_size" api:"required"`
+	// Number of pages.
+	TotalPages int64 `json:"total_pages" api:"required"`
+	// Number of items across all pages.
+	TotalResults int64 `json:"total_results" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		PageNumber   respjson.Field
+		PageSize     respjson.Field
+		TotalPages   respjson.Field
+		TotalResults respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SandboxesMeta) RawJSON() string { return r.JSON.raw }
+func (r *SandboxesMeta) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // A single search result representing one chunk of a conversation history record.
 // Records are split into chunks of up to 480 tokens with 64-token overlap at
 // ingestion time.
@@ -435,6 +514,152 @@ const (
 	AIGetConversationHistoriesResponseRegionAus AIGetConversationHistoriesResponseRegion = "AUS"
 	AIGetConversationHistoriesResponseRegionUae AIGetConversationHistoriesResponseRegion = "UAE"
 )
+
+type AIGetSandboxAccessResponse struct {
+	// Whether Sandboxes is enabled for your organization.
+	Data AIGetSandboxAccessResponseData `json:"data" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Data        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AIGetSandboxAccessResponse) RawJSON() string { return r.JSON.raw }
+func (r *AIGetSandboxAccessResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Whether Sandboxes is enabled for your organization.
+type AIGetSandboxAccessResponseData struct {
+	// `true` when Sandboxes is enabled for your organization. Account verification,
+	// quotas and disabling (`sandboxes_disabled`, `sandbox_creation_paused`) still
+	// apply.
+	Whitelisted bool `json:"whitelisted" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Whitelisted respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AIGetSandboxAccessResponseData) RawJSON() string { return r.JSON.raw }
+func (r *AIGetSandboxAccessResponseData) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type AIGetSandboxGPUTypesResponse struct {
+	Data []AIGetSandboxGPUTypesResponseData `json:"data" api:"required"`
+	// Pagination metadata for page-number lists (`page[number]` / `page[size]`).
+	Meta SandboxesMeta `json:"meta" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Data        respjson.Field
+		Meta        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AIGetSandboxGPUTypesResponse) RawJSON() string { return r.JSON.raw }
+func (r *AIGetSandboxGPUTypesResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A GPU type you can rent; only types you can rent now are listed. Currently a
+// sandbox of this type gets a whole node.
+type AIGetSandboxGPUTypesResponseData struct {
+	// The GPU counts that can be requested as `gpu.count`. Currently each type lists
+	// exactly one, its node's GPU count, so a sandbox rents the whole node. Read
+	// `gpu.count` from this list rather than hard-coding it.
+	AllowedCounts []int64 `json:"allowed_counts" api:"required"`
+	// CPU cores per GPU: a sandbox of this type gets `default` × its GPU count.
+	CPU AIGetSandboxGPUTypesResponseDataCPU `json:"cpu" api:"required"`
+	// Size in GiB of `/data`, the sandbox's own disk, per GPU: a sandbox of this type
+	// gets `default` × its GPU count.
+	DiskGib IntRange `json:"disk_gib" api:"required"`
+	// Memory in MiB per GPU: a sandbox of this type gets `default` × its GPU count.
+	MemoryMib IntRange `json:"memory_mib" api:"required"`
+	// Prices, billed per second while running; `null` until published.
+	Prices []AIGetSandboxGPUTypesResponseDataPrice `json:"prices" api:"required"`
+	// Limit in GiB of the root filesystem: the image plus everything written outside
+	// `/data`. It's for the whole sandbox, whatever its GPU count. Going past it ends
+	// the sandbox with `disk_limit_exceeded`.
+	RootDiskGib int64 `json:"root_disk_gib" api:"required"`
+	// GPU type, e.g. `B300`. Pass it as `gpu.type`.
+	Type string `json:"type" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AllowedCounts respjson.Field
+		CPU           respjson.Field
+		DiskGib       respjson.Field
+		MemoryMib     respjson.Field
+		Prices        respjson.Field
+		RootDiskGib   respjson.Field
+		Type          respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AIGetSandboxGPUTypesResponseData) RawJSON() string { return r.JSON.raw }
+func (r *AIGetSandboxGPUTypesResponseData) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// CPU cores per GPU: a sandbox of this type gets `default` × its GPU count.
+type AIGetSandboxGPUTypesResponseDataCPU struct {
+	// Per GPU: what a sandbox of this type gets, multiplied by its GPU count.
+	Default float64 `json:"default" api:"required"`
+	// Equal to `default`.
+	Max float64 `json:"max" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Default     respjson.Field
+		Max         respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AIGetSandboxGPUTypesResponseDataCPU) RawJSON() string { return r.JSON.raw }
+func (r *AIGetSandboxGPUTypesResponseDataCPU) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// One billed unit.
+type AIGetSandboxGPUTypesResponseDataPrice struct {
+	// Price per unit, as a decimal string.
+	Amount string `json:"amount" api:"required"`
+	// ISO 4217 currency code, e.g. `USD`.
+	Currency string `json:"currency" api:"required"`
+	// Billing SKU, e.g. `sandbox.node.b300`.
+	SKU string `json:"sku" api:"required"`
+	// Billing unit, e.g. `node-second`.
+	Unit string `json:"unit" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Amount      respjson.Field
+		Currency    respjson.Field
+		SKU         respjson.Field
+		Unit        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AIGetSandboxGPUTypesResponseDataPrice) RawJSON() string { return r.JSON.raw }
+func (r *AIGetSandboxGPUTypesResponseDataPrice) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 type AISummarizeResponse struct {
 	Data AISummarizeResponseData `json:"data" api:"required"`
@@ -529,6 +754,23 @@ const (
 	AIGetConversationHistoriesParamsRegionAus AIGetConversationHistoriesParamsRegion = "AUS"
 	AIGetConversationHistoriesParamsRegionUae AIGetConversationHistoriesParamsRegion = "UAE"
 )
+
+type AIGetSandboxGPUTypesParams struct {
+	// Page number (1-based).
+	PageNumber param.Opt[int64] `query:"page[number],omitzero" json:"-"`
+	// Number of items per page (max 100).
+	PageSize param.Opt[int64] `query:"page[size],omitzero" json:"-"`
+	paramObj
+}
+
+// URLQuery serializes [AIGetSandboxGPUTypesParams]'s query parameters as
+// `url.Values`.
+func (r AIGetSandboxGPUTypesParams) URLQuery() (v url.Values, err error) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatComma,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
+}
 
 type AISummarizeParams struct {
 	// The name of the bucket that contains the file to be summarized.

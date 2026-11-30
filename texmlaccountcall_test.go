@@ -141,6 +141,7 @@ func TestTexmlAccountCallCallsWithOptionalParams(t *testing.T) {
 				RecordingStatusCallbackMethod:            "GET",
 				RecordingTimeout:                         telnyx.Int(5),
 				RecordingTrack:                           "inbound",
+				SendDigits:                               telnyx.String("wwww1234#"),
 				SendRecordingURL:                         telnyx.Bool(false),
 				SipAuthPassword:                          telnyx.String("1234"),
 				SipAuthUsername:                          telnyx.String("user"),

@@ -477,8 +477,8 @@ type ConversationRelayEmbeddedConfigParam struct {
 	//     `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`,
 	//     `Max`, `TTS2`.
 	//   - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`,
-	//     `s1`. `VoiceId` is a Fish Voice-Library reference ID.
+	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
+	//     `VoiceId` is a Fish Voice-Library reference ID.
 	//   - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
 	//     Supported model: `tts-rt-v2`. Browse the catalog via the
 	//     [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -518,10 +518,10 @@ type ConversationRelayEmbeddedConfigParam struct {
 	// Engine to use for speech recognition. Legacy values `A` - `Google`, `B` -
 	// `Telnyx` are supported for backward compatibility. For Conversation Relay, use
 	// this field with `transcription_engine_config`; the `transcription` object is not
-	// supported.
-	//
-	// Any of "Google", "Telnyx", "Deepgram", "Azure", "xAI", "AssemblyAI",
-	// "Speechmatics", "Soniox", "A", "B".
+	// supported. Any other name is the unique name of a community-registered STT
+	// engine: its key goes in `transcription_engine_config.api_key_ref` and its model,
+	// if any, in `transcription_engine_config.transcription_model` — see
+	// [Community STT engines](/docs/voice/stt/community-engines).
 	TranscriptionEngine ConversationRelayEmbeddedConfigTranscriptionEngine `json:"transcription_engine,omitzero"`
 	// Engine-specific transcription settings for Conversation Relay. This accepts the
 	// same provider-specific options used by the Call Transcription Start command,
@@ -547,7 +547,10 @@ func (r *ConversationRelayEmbeddedConfigParam) UnmarshalJSON(data []byte) error 
 // Engine to use for speech recognition. Legacy values `A` - `Google`, `B` -
 // `Telnyx` are supported for backward compatibility. For Conversation Relay, use
 // this field with `transcription_engine_config`; the `transcription` object is not
-// supported.
+// supported. Any other name is the unique name of a community-registered STT
+// engine: its key goes in `transcription_engine_config.api_key_ref` and its model,
+// if any, in `transcription_engine_config.transcription_model` — see
+// [Community STT engines](/docs/voice/stt/community-engines).
 type ConversationRelayEmbeddedConfigTranscriptionEngine string
 
 const (
@@ -822,8 +825,6 @@ func (r *ConversationRelayInterruptionSettingsParam) UnmarshalJSON(data []byte) 
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Language-specific TTS and transcription settings for Conversation Relay.
-//
 // The property Language is required.
 type ConversationRelayLanguageParam struct {
 	// BCP 47 language tag for this language configuration.
@@ -843,10 +844,11 @@ type ConversationRelayLanguageParam struct {
 	// Engine to use for speech recognition. Legacy values `A` - `Google`, `B` -
 	// `Telnyx` are supported for backward compatibility. When provided in a
 	// Conversation Relay language entry, Telnyx derives `transcription_provider` and
-	// `speech_model` for that language.
-	//
-	// Any of "Google", "Telnyx", "Deepgram", "Azure", "xAI", "AssemblyAI",
-	// "Speechmatics", "Soniox", "A", "B".
+	// `speech_model` for that language. Any other name is the unique name of a
+	// community-registered STT engine: its key goes in
+	// `transcription_engine_config.api_key_ref` and its model, if any, in
+	// `transcription_engine_config.transcription_model` — see
+	// [Community STT engines](/docs/voice/stt/community-engines).
 	TranscriptionEngine ConversationRelayLanguageTranscriptionEngine `json:"transcription_engine,omitzero"`
 	// Engine-specific transcription settings for Conversation Relay. This accepts the
 	// same provider-specific options used by the Call Transcription Start command,
@@ -872,7 +874,11 @@ func (r *ConversationRelayLanguageParam) UnmarshalJSON(data []byte) error {
 // Engine to use for speech recognition. Legacy values `A` - `Google`, `B` -
 // `Telnyx` are supported for backward compatibility. When provided in a
 // Conversation Relay language entry, Telnyx derives `transcription_provider` and
-// `speech_model` for that language.
+// `speech_model` for that language. Any other name is the unique name of a
+// community-registered STT engine: its key goes in
+// `transcription_engine_config.api_key_ref` and its model, if any, in
+// `transcription_engine_config.transcription_model` — see
+// [Community STT engines](/docs/voice/stt/community-engines).
 type ConversationRelayLanguageTranscriptionEngine string
 
 const (
@@ -1452,6 +1458,15 @@ type CallDialParams struct {
 	Diversion param.Opt[string] `json:"diversion,omitzero"`
 	// Enables Dialogflow for the current call. The default value is false.
 	EnableDialogflow param.Opt[bool] `json:"enable_dialogflow,omitzero"`
+	// Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops
+	// unexpectedly. A reconnect uses the same `stream_url`, including its query
+	// string, and the same authentication token. Telnyx currently makes up to 4
+	// connection attempts per disconnect, over several seconds. If the connection
+	// can't be restored, Telnyx sends a `streaming.failed` webhook and the call
+	// continues. When `false`, a disconnect ends the stream; if streaming had already
+	// started, Telnyx sends `streaming.stopped` instead of `streaming.failed`. See
+	// [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+	EnableReconnect param.Opt[bool] `json:"enable_reconnect,omitzero"`
 	// The `from_display_name` string to be used as the caller id name (SIP From
 	// Display Name) presented to the destination (`to` number). The string should have
 	// a maximum of 128 characters, containing only letters, numbers, spaces, and

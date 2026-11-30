@@ -135,7 +135,7 @@ func TestPhoneNumberJobUpdateBatchWithOptionalParams(t *testing.T) {
 		ExternalPin:         telnyx.String("123456"),
 		HDVoiceEnabled:      telnyx.Bool(true),
 		Tags:                []string{"tag"},
-		Voice: telnyx.UpdateVoiceSettingsParam{
+		Voice: telnyx.NumbersUpdatePhoneNumberVoiceSettingsRequestParam{
 			CallForwarding: telnyx.CallForwardingParam{
 				CallForwardingEnabled: telnyx.Bool(true),
 				ForwardingType:        telnyx.CallForwardingForwardingTypeAlways,
@@ -146,12 +146,13 @@ func TestPhoneNumberJobUpdateBatchWithOptionalParams(t *testing.T) {
 				InboundCallRecordingEnabled:  telnyx.Bool(true),
 				InboundCallRecordingFormat:   telnyx.CallRecordingInboundCallRecordingFormatWav,
 			},
-			CallerIDNameEnabled: telnyx.Bool(true),
+			CallerIDNameEnabled:    telnyx.Bool(true),
+			CallerIDNameLookupTier: telnyx.NumbersUpdatePhoneNumberVoiceSettingsRequestCallerIDNameLookupTierEnhanced,
 			CnamListing: telnyx.CnamListingParam{
 				CnamListingDetails: telnyx.String("example"),
 				CnamListingEnabled: telnyx.Bool(true),
 			},
-			InboundCallScreening: telnyx.UpdateVoiceSettingsInboundCallScreeningDisabled,
+			InboundCallScreening: telnyx.NumbersUpdatePhoneNumberVoiceSettingsRequestInboundCallScreeningDisabled,
 			MediaFeatures: telnyx.MediaFeaturesParam{
 				AcceptAnyRtpPacketsEnabled: telnyx.Bool(true),
 				RtpAutoAdjustEnabled:       telnyx.Bool(true),
@@ -159,7 +160,7 @@ func TestPhoneNumberJobUpdateBatchWithOptionalParams(t *testing.T) {
 			},
 			TechPrefixEnabled:  telnyx.Bool(true),
 			TranslatedNumber:   telnyx.String("+13035559999"),
-			UsagePaymentMethod: telnyx.UpdateVoiceSettingsUsagePaymentMethodPayPerMinute,
+			UsagePaymentMethod: telnyx.NumbersUpdatePhoneNumberVoiceSettingsRequestUsagePaymentMethodPayPerMinute,
 		},
 	})
 	if err != nil {

@@ -79,7 +79,7 @@ func TestCalendarConnectionUpdateWithOptionalParams(t *testing.T) {
 		"id",
 		telnyx.CalendarConnectionUpdateParams{
 			AutoJoinPolicy: telnyx.CalendarConnectionUpdateParamsAutoJoinPolicyAllMeetings,
-			BotName:        telnyx.String("x"),
+			BotName:        telnyx.String("P"),
 			DefaultAssistant: telnyx.CalendarConnectionUpdateParamsDefaultAssistant{
 				ID:        "x",
 				AudioGate: "half_duplex",

@@ -111,8 +111,9 @@ func TestCallDialWithOptionalParams(t *testing.T) {
 				},
 			}},
 			Transcription: telnyx.TranscriptionConfigParam{
-				Language: telnyx.String("language"),
-				Model:    telnyx.TranscriptionConfigModelDistilWhisperDistilLargeV2,
+				APIKeyRef: telnyx.String("api_key_ref"),
+				Language:  telnyx.String("language"),
+				Model:     telnyx.TranscriptionConfigModelDistilWhisperDistilLargeV2,
 			},
 			VoiceSettings: telnyx.VoiceSettingsParam{
 				Voice:     "voice",
@@ -228,6 +229,7 @@ func TestCallDialWithOptionalParams(t *testing.T) {
 		},
 		Diversion:            telnyx.String("+18005550101"),
 		EnableDialogflow:     telnyx.Bool(false),
+		EnableReconnect:      telnyx.Bool(true),
 		FromDisplayName:      telnyx.String("Company Name"),
 		LinkTo:               telnyx.String("ilditnZK_eVysupV21KzmzN_sM29ygfauQojpm4BgFtfX5hXAcjotg=="),
 		MediaEncryption:      telnyx.CallDialParamsMediaEncryptionSrtp,
@@ -282,7 +284,7 @@ func TestCallDialWithOptionalParams(t *testing.T) {
 			CommandID:           telnyx.String("891510ac-f3e4-11e8-af5b-de00688a4901"),
 			TranscriptionEngine: telnyx.TranscriptionStartRequestTranscriptionEngineGoogle,
 			TranscriptionEngineConfig: telnyx.TranscriptionStartRequestTranscriptionEngineConfigUnionParam{
-				OfGoogle: &telnyx.TranscriptionEngineGoogleConfigParam{
+				OfTranscriptionEngineGoogleConfig: &telnyx.TranscriptionEngineGoogleConfigParam{
 					EnableSpeakerDiarization: telnyx.Bool(true),
 					Hints:                    []string{"string"},
 					InterimResults:           telnyx.Bool(true),

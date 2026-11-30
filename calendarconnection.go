@@ -439,7 +439,8 @@ const (
 )
 
 type CalendarConnectionUpdateParams struct {
-	// Bot display name; null clears the override.
+	// Bot display name; null clears the override. Must contain at least one
+	// non-whitespace character.
 	BotName param.Opt[string] `json:"bot_name,omitzero"`
 	// Default manual speech interruption. Cannot be true with default_assistant.
 	DefaultBargeIn param.Opt[bool] `json:"default_barge_in,omitzero"`

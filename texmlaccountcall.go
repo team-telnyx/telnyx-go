@@ -616,6 +616,10 @@ type TexmlAccountCallCallsParamsBodyWithURL struct {
 	// note that the transcription is used to detect silence and the related charge
 	// will be applied. The minimum value is 0. The default value is 0 (infinite)
 	RecordingTimeout param.Opt[int64] `json:"RecordingTimeout,omitzero"`
+	// DTMF digits to send automatically after the called party answers, e.g. to reach
+	// an extension behind an IVR. Allowed characters: `0-9`, `A-D`, `w` (0.5s pause),
+	// `W` (1s pause), `*`, `#`. Maximum 64 characters.
+	SendDigits param.Opt[string] `json:"SendDigits,omitzero"`
 	// Whether to send RecordingUrl in webhooks.
 	SendRecordingURL param.Opt[bool] `json:"SendRecordingUrl,omitzero"`
 	// The password to use for SIP authentication.
@@ -947,6 +951,10 @@ type TexmlAccountCallCallsParamsBodyWithTeXml struct {
 	// note that the transcription is used to detect silence and the related charge
 	// will be applied. The minimum value is 0. The default value is 0 (infinite)
 	RecordingTimeout param.Opt[int64] `json:"RecordingTimeout,omitzero"`
+	// DTMF digits to send automatically after the called party answers, e.g. to reach
+	// an extension behind an IVR. Allowed characters: `0-9`, `A-D`, `w` (0.5s pause),
+	// `W` (1s pause), `*`, `#`. Maximum 64 characters.
+	SendDigits param.Opt[string] `json:"SendDigits,omitzero"`
 	// Whether to send RecordingUrl in webhooks.
 	SendRecordingURL param.Opt[bool] `json:"SendRecordingUrl,omitzero"`
 	// The password to use for SIP authentication.
@@ -1275,6 +1283,10 @@ type TexmlAccountCallCallsParamsBodyApplicationDefault struct {
 	// note that the transcription is used to detect silence and the related charge
 	// will be applied. The minimum value is 0. The default value is 0 (infinite)
 	RecordingTimeout param.Opt[int64] `json:"RecordingTimeout,omitzero"`
+	// DTMF digits to send automatically after the called party answers, e.g. to reach
+	// an extension behind an IVR. Allowed characters: `0-9`, `A-D`, `w` (0.5s pause),
+	// `W` (1s pause), `*`, `#`. Maximum 64 characters.
+	SendDigits param.Opt[string] `json:"SendDigits,omitzero"`
 	// Whether to send RecordingUrl in webhooks.
 	SendRecordingURL param.Opt[bool] `json:"SendRecordingUrl,omitzero"`
 	// The password to use for SIP authentication.

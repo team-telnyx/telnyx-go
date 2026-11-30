@@ -3312,7 +3312,16 @@ type CallStreamingFailedPayload struct {
 	ClientState string `json:"client_state"`
 	// Call Control App ID (formerly Telnyx connection ID) used in the call.
 	ConnectionID string `json:"connection_id"`
-	// A short description explaning why the media streaming failed.
+	// Why the stream failed. Known values: `connection_failed` (Telnyx couldn't open
+	// the first connection to `stream_url`), `disconnected` (the connection dropped
+	// and couldn't be restored), `disconnected_no_reconnect` (the connection closed
+	// before streaming started and wasn't reconnected), and
+	// `rtp_streaming_create_failed:` followed by details (bidirectional RTP streaming
+	// couldn't be set up). Streams that process the call audio, such as Dialogflow or
+	// translation streams, can also report `unsupported_codec`,
+	// `unsupported_sampling`, `stt_error`, `tts_error`, and
+	// `max_translation_failures`. New values may be added. See
+	// [Stream failures](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#stream-failures).
 	FailureReason string `json:"failure_reason"`
 	// Identifies the streaming.
 	StreamID string `json:"stream_id" format:"uuid"`
@@ -4979,7 +4988,8 @@ type FaxFailedDataPayload struct {
 	// Any of "inbound", "outbound".
 	Direction string `json:"direction"`
 	// Customer-facing cause of the fax failure. Mapped from the more granular
-	// `internal_failure_reason`.
+	// `internal_failure_reason`. For the possible values, see
+	// [Possible failure reasons](https://developers.telnyx.com/docs/programmable-fax/send-a-fax-api#possible-failure-reasons).
 	FailureReason string `json:"failure_reason"`
 	// Identifies the fax.
 	FaxID string `json:"fax_id" format:"uuid"`
@@ -9104,6 +9114,131 @@ func (r *NumberReputationNumberRemovedWebhookEventMeta) UnmarshalJSON(data []byt
 	return apijson.UnmarshalRoot(data, r)
 }
 
+type RecordingDeletedWebhookEvent struct {
+	// Unique event id; deduplicate deliveries on it.
+	ID   string                           `json:"id" api:"required"`
+	Data RecordingDeletedWebhookEventData `json:"data" api:"required"`
+	// Event type.
+	//
+	// Any of "recording.deleted".
+	Event RecordingDeletedWebhookEventEvent `json:"event" api:"required"`
+	// When the event occurred.
+	OccurredAt time.Time `json:"occurred_at" api:"required" format:"date-time"`
+	// Envelope version.
+	Version string `json:"version" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		Data        respjson.Field
+		Event       respjson.Field
+		OccurredAt  respjson.Field
+		Version     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r RecordingDeletedWebhookEvent) RawJSON() string { return r.JSON.raw }
+func (r *RecordingDeletedWebhookEvent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type RecordingDeletedWebhookEventData struct {
+	// When the recording became due for deletion.
+	DeleteAfter time.Time `json:"delete_after" api:"required" format:"date-time"`
+	// When the deletion completed.
+	DeletedAt time.Time          `json:"deleted_at" api:"required" format:"date-time"`
+	Reason    constant.Retention `json:"reason" default:"retention"`
+	SessionID string             `json:"session_id" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		DeleteAfter respjson.Field
+		DeletedAt   respjson.Field
+		Reason      respjson.Field
+		SessionID   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r RecordingDeletedWebhookEventData) RawJSON() string { return r.JSON.raw }
+func (r *RecordingDeletedWebhookEventData) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Event type.
+type RecordingDeletedWebhookEventEvent string
+
+const (
+	RecordingDeletedWebhookEventEventRecordingDeleted RecordingDeletedWebhookEventEvent = "recording.deleted"
+)
+
+type RecordingDeletionFailedWebhookEvent struct {
+	// Unique event id; deduplicate deliveries on it.
+	ID   string                                  `json:"id" api:"required"`
+	Data RecordingDeletionFailedWebhookEventData `json:"data" api:"required"`
+	// Event type.
+	//
+	// Any of "recording.deletion_failed".
+	Event RecordingDeletionFailedWebhookEventEvent `json:"event" api:"required"`
+	// When the event occurred.
+	OccurredAt time.Time `json:"occurred_at" api:"required" format:"date-time"`
+	// Envelope version.
+	Version string `json:"version" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		Data        respjson.Field
+		Event       respjson.Field
+		OccurredAt  respjson.Field
+		Version     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r RecordingDeletionFailedWebhookEvent) RawJSON() string { return r.JSON.raw }
+func (r *RecordingDeletionFailedWebhookEvent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type RecordingDeletionFailedWebhookEventData struct {
+	// When the recording became due for deletion.
+	DeleteAfter time.Time `json:"delete_after" api:"required" format:"date-time"`
+	// Any of "provider_error_4xx", "provider_error_5xx", "provider_error_network",
+	// "provider_deletion_unsupported", "storage_access_denied", "storage_unavailable",
+	// "storage_not_configured", "recording_lookup_unavailable", "export_pending",
+	// "object_changed", "unexpected_object_key", "service_destination_unsupported".
+	FailureReason string             `json:"failure_reason" api:"required"`
+	Reason        constant.Retention `json:"reason" default:"retention"`
+	SessionID     string             `json:"session_id" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		DeleteAfter   respjson.Field
+		FailureReason respjson.Field
+		Reason        respjson.Field
+		SessionID     respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r RecordingDeletionFailedWebhookEventData) RawJSON() string { return r.JSON.raw }
+func (r *RecordingDeletionFailedWebhookEventData) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Event type.
+type RecordingDeletionFailedWebhookEventEvent string
+
+const (
+	RecordingDeletionFailedWebhookEventEventRecordingDeletionFailed RecordingDeletionFailedWebhookEventEvent = "recording.deletion_failed"
+)
+
 type RecordingExportFailedWebhookEvent struct {
 	// Unique event id; deduplicate deliveries on it.
 	ID   string                                `json:"id" api:"required"`
@@ -9387,6 +9522,65 @@ const (
 	TranscriptCompletedWebhookEventEventTranscriptCompleted TranscriptCompletedWebhookEventEvent = "transcript.completed"
 )
 
+type TranscriptDeletedWebhookEvent struct {
+	// Unique event id; deduplicate deliveries on it.
+	ID   string                            `json:"id" api:"required"`
+	Data TranscriptDeletedWebhookEventData `json:"data" api:"required"`
+	// Event type.
+	//
+	// Any of "transcript.deleted".
+	Event TranscriptDeletedWebhookEventEvent `json:"event" api:"required"`
+	// When the event occurred.
+	OccurredAt time.Time `json:"occurred_at" api:"required" format:"date-time"`
+	// Envelope version.
+	Version string `json:"version" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		Data        respjson.Field
+		Event       respjson.Field
+		OccurredAt  respjson.Field
+		Version     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r TranscriptDeletedWebhookEvent) RawJSON() string { return r.JSON.raw }
+func (r *TranscriptDeletedWebhookEvent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type TranscriptDeletedWebhookEventData struct {
+	// When the transcript was deleted.
+	DeletedAt time.Time `json:"deleted_at" api:"required" format:"date-time"`
+	// Transcript segments removed.
+	SegmentCount int64  `json:"segment_count" api:"required"`
+	SessionID    string `json:"session_id" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		DeletedAt    respjson.Field
+		SegmentCount respjson.Field
+		SessionID    respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r TranscriptDeletedWebhookEventData) RawJSON() string { return r.JSON.raw }
+func (r *TranscriptDeletedWebhookEventData) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Event type.
+type TranscriptDeletedWebhookEventEvent string
+
+const (
+	TranscriptDeletedWebhookEventEventTranscriptDeleted TranscriptDeletedWebhookEventEvent = "transcript.deleted"
+)
+
 type TranscriptionWebhookEvent struct {
 	Data Transcription `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -9458,19 +9652,23 @@ type WhatsappWabaAddedWebhookEventDataPayload struct {
 	WabaID string `json:"waba_id" api:"required"`
 	// Errors recorded during provisioning.
 	Errors []string `json:"errors"`
+	// ID of the hosted signup URL that produced the session. Omitted for sessions not
+	// started from a hosted signup URL.
+	HostedSignupID string `json:"hosted_signup_id"`
 	// Phone numbers found on the WABA. Omitted for standard sessions started with a
 	// phone_number_id, and for sessions that fail before Telnyx fetches the numbers.
 	PhoneNumbers []string `json:"phone_numbers"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		EventID      respjson.Field
-		RecordType   respjson.Field
-		Status       respjson.Field
-		WabaID       respjson.Field
-		Errors       respjson.Field
-		PhoneNumbers respjson.Field
-		ExtraFields  map[string]respjson.Field
-		raw          string
+		EventID        respjson.Field
+		RecordType     respjson.Field
+		Status         respjson.Field
+		WabaID         respjson.Field
+		Errors         respjson.Field
+		HostedSignupID respjson.Field
+		PhoneNumbers   respjson.Field
+		ExtraFields    map[string]respjson.Field
+		raw            string
 	} `json:"-"`
 }
 
@@ -9525,10 +9723,11 @@ func (r *WhatsappWabaAddedWebhookEventDataPayload) UnmarshalJSON(data []byte) er
 // [InboundMessageWebhookEvent], [NumberOrderStatusUpdateWebhookEvent],
 // [NumberReputationExternalVerificationStatusChangedWebhookEvent],
 // [NumberReputationNumberFlaggedWebhookEvent],
-// [NumberReputationNumberRemovedWebhookEvent],
-// [RecordingExportFailedWebhookEvent], [RecordingExportedWebhookEvent],
-// [ReplacedLinkClickWebhookEvent], [SessionStatusChangedWebhookEvent],
-// [TranscriptCompletedWebhookEvent], [TranscriptionWebhookEvent],
+// [NumberReputationNumberRemovedWebhookEvent], [RecordingDeletedWebhookEvent],
+// [RecordingDeletionFailedWebhookEvent], [RecordingExportFailedWebhookEvent],
+// [RecordingExportedWebhookEvent], [ReplacedLinkClickWebhookEvent],
+// [SessionStatusChangedWebhookEvent], [TranscriptCompletedWebhookEvent],
+// [TranscriptDeletedWebhookEvent], [TranscriptionWebhookEvent],
 // [WhatsappAccountUpdate], [WhatsappMessageEcho], [WhatsappWabaAddedWebhookEvent].
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
@@ -9568,10 +9767,11 @@ type UnsafeUnwrapWebhookEventUnion struct {
 	// [NumberReputationExternalVerificationStatusChangedWebhookEventData],
 	// [NumberReputationNumberFlaggedWebhookEventData],
 	// [NumberReputationNumberRemovedWebhookEventData],
+	// [RecordingDeletedWebhookEventData], [RecordingDeletionFailedWebhookEventData],
 	// [RecordingExportFailedWebhookEventData], [RecordingExportedWebhookEventData],
 	// [ReplacedLinkClick], [SessionStatusChangedWebhookEventData],
-	// [TranscriptCompletedWebhookEventData], [Transcription],
-	// [WhatsappAccountUpdateData], [WhatsappMessageEchoData],
+	// [TranscriptCompletedWebhookEventData], [TranscriptDeletedWebhookEventData],
+	// [Transcription], [WhatsappAccountUpdateData], [WhatsappMessageEchoData],
 	// [WhatsappWabaAddedWebhookEventData]
 	Data       UnsafeUnwrapWebhookEventUnionData `json:"data"`
 	ID         string                            `json:"id"`
@@ -10009,6 +10209,16 @@ func (u UnsafeUnwrapWebhookEventUnion) AsNumberReputationNumberRemovedWebhookEve
 	return
 }
 
+func (u UnsafeUnwrapWebhookEventUnion) AsRecordingDeletedWebhookEvent() (v RecordingDeletedWebhookEvent) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u UnsafeUnwrapWebhookEventUnion) AsRecordingDeletionFailedWebhookEvent() (v RecordingDeletionFailedWebhookEvent) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
 func (u UnsafeUnwrapWebhookEventUnion) AsRecordingExportFailedWebhookEvent() (v RecordingExportFailedWebhookEvent) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
@@ -10030,6 +10240,11 @@ func (u UnsafeUnwrapWebhookEventUnion) AsSessionStatusChangedWebhookEvent() (v S
 }
 
 func (u UnsafeUnwrapWebhookEventUnion) AsTranscriptCompletedWebhookEvent() (v TranscriptCompletedWebhookEvent) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u UnsafeUnwrapWebhookEventUnion) AsTranscriptDeletedWebhookEvent() (v TranscriptDeletedWebhookEvent) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -10124,15 +10339,18 @@ type UnsafeUnwrapWebhookEventUnionData struct {
 	// This field is from variant [ArtifactCompletedWebhookEventData].
 	ModelProvenance ArtifactCompletedWebhookEventDataModelProvenance `json:"model_provenance"`
 	// This field is from variant [ArtifactCompletedWebhookEventData].
-	Prompt    string    `json:"prompt"`
-	SessionID string    `json:"session_id"`
-	Type      string    `json:"type"`
-	CreatedAt time.Time `json:"created_at"`
-	Bucket    string    `json:"bucket"`
-	Key       string    `json:"key"`
-	// This field is from variant [RecordingExportFailedWebhookEventData].
-	Reason string `json:"reason"`
-	Region string `json:"region"`
+	Prompt      string    `json:"prompt"`
+	SessionID   string    `json:"session_id"`
+	Type        string    `json:"type"`
+	CreatedAt   time.Time `json:"created_at"`
+	DeleteAfter time.Time `json:"delete_after"`
+	DeletedAt   time.Time `json:"deleted_at"`
+	Reason      string    `json:"reason"`
+	// This field is from variant [RecordingDeletionFailedWebhookEventData].
+	FailureReason string `json:"failure_reason"`
+	Bucket        string `json:"bucket"`
+	Key           string `json:"key"`
+	Region        string `json:"region"`
 	// This field is from variant [RecordingExportedWebhookEventData].
 	Bytes int64 `json:"bytes"`
 	// This field is from variant [RecordingExportedWebhookEventData].
@@ -10156,8 +10374,7 @@ type UnsafeUnwrapWebhookEventUnionData struct {
 	// This field is from variant [TranscriptCompletedWebhookEventData].
 	EndedAt time.Time `json:"ended_at"`
 	// This field is from variant [TranscriptCompletedWebhookEventData].
-	LastSeq int64 `json:"last_seq"`
-	// This field is from variant [TranscriptCompletedWebhookEventData].
+	LastSeq      int64 `json:"last_seq"`
 	SegmentCount int64 `json:"segment_count"`
 	JSON         struct {
 		ID              respjson.Field
@@ -10172,9 +10389,12 @@ type UnsafeUnwrapWebhookEventUnionData struct {
 		SessionID       respjson.Field
 		Type            respjson.Field
 		CreatedAt       respjson.Field
+		DeleteAfter     respjson.Field
+		DeletedAt       respjson.Field
+		Reason          respjson.Field
+		FailureReason   respjson.Field
 		Bucket          respjson.Field
 		Key             respjson.Field
-		Reason          respjson.Field
 		Region          respjson.Field
 		Bytes           respjson.Field
 		Sha256          respjson.Field
@@ -10489,7 +10709,9 @@ type UnsafeUnwrapWebhookEventUnionDataPayload struct {
 	Origin string `json:"origin"`
 	// This field is from variant [WhatsappWabaAddedWebhookEventDataPayload].
 	EventID string `json:"event_id"`
-	JSON    struct {
+	// This field is from variant [WhatsappWabaAddedWebhookEventDataPayload].
+	HostedSignupID string `json:"hosted_signup_id"`
+	JSON           struct {
 		CallControlID            respjson.Field
 		CallLegID                respjson.Field
 		CallSessionID            respjson.Field
@@ -10655,6 +10877,7 @@ type UnsafeUnwrapWebhookEventUnionDataPayload struct {
 		WabaID                   respjson.Field
 		Origin                   respjson.Field
 		EventID                  respjson.Field
+		HostedSignupID           respjson.Field
 		raw                      string
 	} `json:"-"`
 }
@@ -11179,10 +11402,11 @@ func (r *UnsafeUnwrapWebhookEventUnionMeta) UnmarshalJSON(data []byte) error {
 // [InboundMessageWebhookEvent], [NumberOrderStatusUpdateWebhookEvent],
 // [NumberReputationExternalVerificationStatusChangedWebhookEvent],
 // [NumberReputationNumberFlaggedWebhookEvent],
-// [NumberReputationNumberRemovedWebhookEvent],
-// [RecordingExportFailedWebhookEvent], [RecordingExportedWebhookEvent],
-// [ReplacedLinkClickWebhookEvent], [SessionStatusChangedWebhookEvent],
-// [TranscriptCompletedWebhookEvent], [TranscriptionWebhookEvent],
+// [NumberReputationNumberRemovedWebhookEvent], [RecordingDeletedWebhookEvent],
+// [RecordingDeletionFailedWebhookEvent], [RecordingExportFailedWebhookEvent],
+// [RecordingExportedWebhookEvent], [ReplacedLinkClickWebhookEvent],
+// [SessionStatusChangedWebhookEvent], [TranscriptCompletedWebhookEvent],
+// [TranscriptDeletedWebhookEvent], [TranscriptionWebhookEvent],
 // [WhatsappAccountUpdate], [WhatsappMessageEcho], [WhatsappWabaAddedWebhookEvent].
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
@@ -11222,10 +11446,11 @@ type UnwrapWebhookEventUnion struct {
 	// [NumberReputationExternalVerificationStatusChangedWebhookEventData],
 	// [NumberReputationNumberFlaggedWebhookEventData],
 	// [NumberReputationNumberRemovedWebhookEventData],
+	// [RecordingDeletedWebhookEventData], [RecordingDeletionFailedWebhookEventData],
 	// [RecordingExportFailedWebhookEventData], [RecordingExportedWebhookEventData],
 	// [ReplacedLinkClick], [SessionStatusChangedWebhookEventData],
-	// [TranscriptCompletedWebhookEventData], [Transcription],
-	// [WhatsappAccountUpdateData], [WhatsappMessageEchoData],
+	// [TranscriptCompletedWebhookEventData], [TranscriptDeletedWebhookEventData],
+	// [Transcription], [WhatsappAccountUpdateData], [WhatsappMessageEchoData],
 	// [WhatsappWabaAddedWebhookEventData]
 	Data       UnwrapWebhookEventUnionData `json:"data"`
 	ID         string                      `json:"id"`
@@ -11663,6 +11888,16 @@ func (u UnwrapWebhookEventUnion) AsNumberReputationNumberRemovedWebhookEvent() (
 	return
 }
 
+func (u UnwrapWebhookEventUnion) AsRecordingDeletedWebhookEvent() (v RecordingDeletedWebhookEvent) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u UnwrapWebhookEventUnion) AsRecordingDeletionFailedWebhookEvent() (v RecordingDeletionFailedWebhookEvent) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
 func (u UnwrapWebhookEventUnion) AsRecordingExportFailedWebhookEvent() (v RecordingExportFailedWebhookEvent) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
@@ -11684,6 +11919,11 @@ func (u UnwrapWebhookEventUnion) AsSessionStatusChangedWebhookEvent() (v Session
 }
 
 func (u UnwrapWebhookEventUnion) AsTranscriptCompletedWebhookEvent() (v TranscriptCompletedWebhookEvent) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u UnwrapWebhookEventUnion) AsTranscriptDeletedWebhookEvent() (v TranscriptDeletedWebhookEvent) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -11778,15 +12018,18 @@ type UnwrapWebhookEventUnionData struct {
 	// This field is from variant [ArtifactCompletedWebhookEventData].
 	ModelProvenance ArtifactCompletedWebhookEventDataModelProvenance `json:"model_provenance"`
 	// This field is from variant [ArtifactCompletedWebhookEventData].
-	Prompt    string    `json:"prompt"`
-	SessionID string    `json:"session_id"`
-	Type      string    `json:"type"`
-	CreatedAt time.Time `json:"created_at"`
-	Bucket    string    `json:"bucket"`
-	Key       string    `json:"key"`
-	// This field is from variant [RecordingExportFailedWebhookEventData].
-	Reason string `json:"reason"`
-	Region string `json:"region"`
+	Prompt      string    `json:"prompt"`
+	SessionID   string    `json:"session_id"`
+	Type        string    `json:"type"`
+	CreatedAt   time.Time `json:"created_at"`
+	DeleteAfter time.Time `json:"delete_after"`
+	DeletedAt   time.Time `json:"deleted_at"`
+	Reason      string    `json:"reason"`
+	// This field is from variant [RecordingDeletionFailedWebhookEventData].
+	FailureReason string `json:"failure_reason"`
+	Bucket        string `json:"bucket"`
+	Key           string `json:"key"`
+	Region        string `json:"region"`
 	// This field is from variant [RecordingExportedWebhookEventData].
 	Bytes int64 `json:"bytes"`
 	// This field is from variant [RecordingExportedWebhookEventData].
@@ -11810,8 +12053,7 @@ type UnwrapWebhookEventUnionData struct {
 	// This field is from variant [TranscriptCompletedWebhookEventData].
 	EndedAt time.Time `json:"ended_at"`
 	// This field is from variant [TranscriptCompletedWebhookEventData].
-	LastSeq int64 `json:"last_seq"`
-	// This field is from variant [TranscriptCompletedWebhookEventData].
+	LastSeq      int64 `json:"last_seq"`
 	SegmentCount int64 `json:"segment_count"`
 	JSON         struct {
 		ID              respjson.Field
@@ -11826,9 +12068,12 @@ type UnwrapWebhookEventUnionData struct {
 		SessionID       respjson.Field
 		Type            respjson.Field
 		CreatedAt       respjson.Field
+		DeleteAfter     respjson.Field
+		DeletedAt       respjson.Field
+		Reason          respjson.Field
+		FailureReason   respjson.Field
 		Bucket          respjson.Field
 		Key             respjson.Field
-		Reason          respjson.Field
 		Region          respjson.Field
 		Bytes           respjson.Field
 		Sha256          respjson.Field
@@ -12143,7 +12388,9 @@ type UnwrapWebhookEventUnionDataPayload struct {
 	Origin string `json:"origin"`
 	// This field is from variant [WhatsappWabaAddedWebhookEventDataPayload].
 	EventID string `json:"event_id"`
-	JSON    struct {
+	// This field is from variant [WhatsappWabaAddedWebhookEventDataPayload].
+	HostedSignupID string `json:"hosted_signup_id"`
+	JSON           struct {
 		CallControlID            respjson.Field
 		CallLegID                respjson.Field
 		CallSessionID            respjson.Field
@@ -12309,6 +12556,7 @@ type UnwrapWebhookEventUnionDataPayload struct {
 		WabaID                   respjson.Field
 		Origin                   respjson.Field
 		EventID                  respjson.Field
+		HostedSignupID           respjson.Field
 		raw                      string
 	} `json:"-"`
 }

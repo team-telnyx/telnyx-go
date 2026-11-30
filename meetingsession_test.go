@@ -65,11 +65,17 @@ func TestMeetingSessionNewWithOptionalParams(t *testing.T) {
 			Bucket: "meeting-recordings",
 			Prefix: telnyx.String("weekly-planning"),
 		},
-		RecordingView:  telnyx.MeetingSessionNewParamsRecordingViewSpeakerView,
-		SpeakOnEnter:   telnyx.String("x"),
-		SummarizeOnEnd: telnyx.Bool(true),
-		Voice:          telnyx.String("x"),
-		WebhookURL:     telnyx.String("https://example.com"),
+		RecordingRetention: telnyx.MeetingSessionNewParamsRecordingRetentionUnion{
+			OfMeetingSessionNewsRecordingRetentionDays: &telnyx.MeetingSessionNewParamsRecordingRetentionDays{
+				Days: 30,
+			},
+		},
+		RecordingScreenshareParticipants: telnyx.MeetingSessionNewParamsRecordingScreenshareParticipantsOverlap,
+		RecordingView:                    telnyx.MeetingSessionNewParamsRecordingViewSpeakerView,
+		SpeakOnEnter:                     telnyx.String("x"),
+		SummarizeOnEnd:                   telnyx.Bool(true),
+		Voice:                            telnyx.String("x"),
+		WebhookURL:                       telnyx.String("https://example.com"),
 	})
 	if err != nil {
 		var apierr *telnyx.Error
@@ -120,7 +126,7 @@ func TestMeetingSessionUpdateWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		"mtgsess_a1b2c3d4-e5f6-7890-abcd-ef1234567890",
 		telnyx.MeetingSessionUpdateParams{
-			BotName: telnyx.String("x"),
+			BotName: telnyx.String("P"),
 			JoinAt:  telnyx.Time(time.Now()),
 		},
 	)
@@ -204,6 +210,29 @@ func TestMeetingSessionDeleteRecordingMedia(t *testing.T) {
 	}
 }
 
+func TestMeetingSessionDeleteTranscript(t *testing.T) {
+	t.Skip("Mock server tests are disabled")
+	baseURL := "http://localhost:4010"
+	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
+		baseURL = envURL
+	}
+	if !testutil.CheckTestServer(t, baseURL) {
+		return
+	}
+	client := telnyx.NewClient(
+		option.WithBaseURL(baseURL),
+		option.WithAPIKey("My API Key"),
+	)
+	_, err := client.MeetingSessions.DeleteTranscript(context.TODO(), "mtgsess_a1b2c3d4-e5f6-7890-abcd-ef1234567890")
+	if err != nil {
+		var apierr *telnyx.Error
+		if errors.As(err, &apierr) {
+			t.Log(string(apierr.DumpRequest(true)))
+		}
+		t.Fatalf("err should be nil: %s", err.Error())
+	}
+}
+
 func TestMeetingSessionGetEventsWithOptionalParams(t *testing.T) {
 	t.Skip("Mock server tests are disabled")
 	baseURL := "http://localhost:4010"
@@ -225,6 +254,29 @@ func TestMeetingSessionGetEventsWithOptionalParams(t *testing.T) {
 			Limit: telnyx.Int(1),
 		},
 	)
+	if err != nil {
+		var apierr *telnyx.Error
+		if errors.As(err, &apierr) {
+			t.Log(string(apierr.DumpRequest(true)))
+		}
+		t.Fatalf("err should be nil: %s", err.Error())
+	}
+}
+
+func TestMeetingSessionGetMeeting(t *testing.T) {
+	t.Skip("Mock server tests are disabled")
+	baseURL := "http://localhost:4010"
+	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
+		baseURL = envURL
+	}
+	if !testutil.CheckTestServer(t, baseURL) {
+		return
+	}
+	client := telnyx.NewClient(
+		option.WithBaseURL(baseURL),
+		option.WithAPIKey("My API Key"),
+	)
+	_, err := client.MeetingSessions.GetMeeting(context.TODO(), "mtgsess_a1b2c3d4-e5f6-7890-abcd-ef1234567890")
 	if err != nil {
 		var apierr *telnyx.Error
 		if errors.As(err, &apierr) {

@@ -17,6 +17,7 @@ import (
 	"github.com/team-telnyx/telnyx-go/v4/packages/param"
 	"github.com/team-telnyx/telnyx-go/v4/packages/respjson"
 	"github.com/team-telnyx/telnyx-go/v4/shared"
+	"github.com/tidwall/gjson"
 )
 
 // Call Control command operations
@@ -295,6 +296,7 @@ func (r *CallActionService) PauseRecording(ctx context.Context, callControlID st
 //
 // - `call.payment.progress`
 // - `call.payment.completed`
+// - `call.speak.failed` (only when a prompt cannot be played)
 //
 // **Test mode card numbers:** `4111111111111111` (Visa), `5555555555554444`
 // (Mastercard), `378282246310005` (American Express), `6011111111111117`
@@ -479,8 +481,7 @@ func (r *CallActionService) StartForking(ctx context.Context, callControlID stri
 	return res, err
 }
 
-// Start noise suppression on an active call to reduce background noise. This
-// feature is currently in beta.
+// Start noise suppression on an active call to reduce background noise.
 func (r *CallActionService) StartNoiseSuppression(ctx context.Context, callControlID string, body CallActionStartNoiseSuppressionParams, opts ...option.RequestOption) (res *CallActionStartNoiseSuppressionResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if callControlID == "" {
@@ -559,6 +560,12 @@ func (r *CallActionService) StartSiprec(ctx context.Context, callControlID strin
 //
 // Please find more details about media streaming messages specification under the
 // [link](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming).
+//
+// **Expected Webhooks:**
+//
+// - `streaming.started`
+// - `streaming.stopped`
+// - `streaming.failed`
 func (r *CallActionService) StartStreaming(ctx context.Context, callControlID string, body CallActionStartStreamingParams, opts ...option.RequestOption) (res *CallActionStartStreamingResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if callControlID == "" {
@@ -644,8 +651,7 @@ func (r *CallActionService) StopGather(ctx context.Context, callControlID string
 	return res, err
 }
 
-// Stop noise suppression previously started on an active call. This feature is
-// currently in beta.
+// Stop noise suppression previously started on an active call.
 func (r *CallActionService) StopNoiseSuppression(ctx context.Context, callControlID string, body CallActionStopNoiseSuppressionParams, opts ...option.RequestOption) (res *CallActionStopNoiseSuppressionResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if callControlID == "" {
@@ -1010,6 +1016,19 @@ func (r ConversationRelayTranscriptionEngineConfigParam) MarshalJSON() (data []b
 func (r *ConversationRelayTranscriptionEngineConfigParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// Language to transcribe. Deepgram's medical and phonecall models support English
+// only.
+type DeepgramEnglishTranscriptionLanguage string
+
+const (
+	DeepgramEnglishTranscriptionLanguageEn   DeepgramEnglishTranscriptionLanguage = "en"
+	DeepgramEnglishTranscriptionLanguageEnUs DeepgramEnglishTranscriptionLanguage = "en-US"
+	DeepgramEnglishTranscriptionLanguageEnAu DeepgramEnglishTranscriptionLanguage = "en-AU"
+	DeepgramEnglishTranscriptionLanguageEnGB DeepgramEnglishTranscriptionLanguage = "en-GB"
+	DeepgramEnglishTranscriptionLanguageEnIn DeepgramEnglishTranscriptionLanguage = "en-IN"
+	DeepgramEnglishTranscriptionLanguageEnNz DeepgramEnglishTranscriptionLanguage = "en-NZ"
+)
 
 // The properties TranscriptionEngine, TranscriptionModel are required.
 type DeepgramNova2ConfigParam struct {
@@ -1695,6 +1714,10 @@ const (
 // using a model with native audio support (e.g. `fixie-ai/ultravox-v0_4`) will
 // ignore this field.
 type TranscriptionConfigParam struct {
+	// Integration secret identifier for the key the transcription provider is called
+	// with. Required with a community STT engine, whose key belongs to that engine.
+	// Also used for Azure transcription regions that require a customer-provided key.
+	APIKeyRef param.Opt[string] `json:"api_key_ref,omitzero"`
 	// The language of the audio to be transcribed. If not set, or if set to `auto`,
 	// supported models will automatically detect the language. Supported and
 	// meaningful values depend on the selected transcription `model`. For
@@ -1756,15 +1779,11 @@ type TranscriptionConfigParam struct {
 	//     transcription.
 	//   - `openai/whisper-large-v3-turbo` for multilingual non-streaming transcription
 	//     with automatic language detection.
-	//
-	// Any of "deepgram/flux", "flux", "deepgram/nova-3", "deepgram/nova-2",
-	// "speechmatics/standard", "speechmatics/enhanced", "speechmatics/linden-1",
-	// "assemblyai/universal-3-6-pro", "assemblyai/universal-3-5-pro",
-	// "assemblyai/universal-streaming", "xai/grok-stt", "soniox/stt-rt-v4",
-	// "soniox/stt-rt-v6", "nvidia/parakeet-v3", "omi-health/omi-med-stt-v1",
-	// "humain/realtime", "reson8/turns", "cohere/ar-stt", "azure/fast",
-	// "azure/realtime", "google/latest_long", "distil-whisper/distil-large-v2",
-	// "openai/whisper-large-v3-turbo".
+	//   - Any other `model` is the name of a community STT engine published by another
+	//     organization or registered by you (its default model is used), or
+	//     `<engine>/<model>` for one of that engine's own models, called with your own
+	//     key (`api_key_ref`, required). See
+	//     [Community STT engines](/docs/voice/stt/community-engines).
 	Model TranscriptionConfigModel `json:"model,omitzero"`
 	paramObj
 }
@@ -1810,6 +1829,11 @@ func (r *TranscriptionConfigParam) UnmarshalJSON(data []byte) error {
 //     transcription.
 //   - `openai/whisper-large-v3-turbo` for multilingual non-streaming transcription
 //     with automatic language detection.
+//   - Any other `model` is the name of a community STT engine published by another
+//     organization or registered by you (its default model is used), or
+//     `<engine>/<model>` for one of that engine's own models, called with your own
+//     key (`api_key_ref`, required). See
+//     [Community STT engines](/docs/voice/stt/community-engines).
 type TranscriptionConfigModel string
 
 const (
@@ -2756,11 +2780,15 @@ type TranscriptionStartRequestParam struct {
 	// both legs of the call. Will default to `inbound`.
 	TranscriptionTracks param.Opt[string] `json:"transcription_tracks,omitzero"`
 	// Engine to use for speech recognition. Legacy values `A` - `Google`, `B` -
-	// `Telnyx` are supported for backward compatibility.
-	//
-	// Any of "Google", "Telnyx", "Deepgram", "Azure", "xAI", "AssemblyAI",
-	// "Speechmatics", "Soniox", "Parakeet", "Humain", "Reson8", "Cohere", "A", "B".
-	TranscriptionEngine       TranscriptionStartRequestTranscriptionEngine                 `json:"transcription_engine,omitzero"`
+	// `Telnyx` are supported for backward compatibility. Any other name is the unique
+	// name of a community-registered STT engine, called with the key in
+	// `transcription_engine_config.api_key_ref` — see
+	// [Community STT engines](/docs/voice/stt/community-engines).
+	TranscriptionEngine TranscriptionStartRequestTranscriptionEngine `json:"transcription_engine,omitzero"`
+	// Engine-specific settings. For a built-in engine, the object matching
+	// `transcription_engine`. For a community engine, its settings: the required
+	// `api_key_ref`, and an optional `transcription_model`, `language` and
+	// `interim_results`.
 	TranscriptionEngineConfig TranscriptionStartRequestTranscriptionEngineConfigUnionParam `json:"transcription_engine_config,omitzero"`
 	paramObj
 }
@@ -2774,7 +2802,10 @@ func (r *TranscriptionStartRequestParam) UnmarshalJSON(data []byte) error {
 }
 
 // Engine to use for speech recognition. Legacy values `A` - `Google`, `B` -
-// `Telnyx` are supported for backward compatibility.
+// `Telnyx` are supported for backward compatibility. Any other name is the unique
+// name of a community-registered STT engine, called with the key in
+// `transcription_engine_config.api_key_ref` — see
+// [Community STT engines](/docs/voice/stt/community-engines).
 type TranscriptionStartRequestTranscriptionEngine string
 
 const (
@@ -2798,99 +2829,111 @@ const (
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type TranscriptionStartRequestTranscriptionEngineConfigUnionParam struct {
-	OfGoogle        *TranscriptionEngineGoogleConfigParam       `json:",omitzero,inline"`
-	OfTelnyx        *TranscriptionEngineTelnyxConfigParam       `json:",omitzero,inline"`
-	OfAzure         *TranscriptionEngineAzureConfigParam        `json:",omitzero,inline"`
-	OfXAI           *TranscriptionEngineXaiConfigParam          `json:",omitzero,inline"`
-	OfAssemblyAI    *TranscriptionEngineAssemblyaiConfigParam   `json:",omitzero,inline"`
-	OfSpeechmatics  *TranscriptionEngineSpeechmaticsConfigParam `json:",omitzero,inline"`
-	OfSoniox        *TranscriptionEngineSonioxConfigParam       `json:",omitzero,inline"`
-	OfParakeet      *TranscriptionEngineParakeetConfigParam     `json:",omitzero,inline"`
-	OfHumain        *TranscriptionEngineHumainConfigParam       `json:",omitzero,inline"`
-	OfReson8        *TranscriptionEngineReson8ConfigParam       `json:",omitzero,inline"`
-	OfCohere        *TranscriptionEngineCohereConfigParam       `json:",omitzero,inline"`
-	OfA             *TranscriptionEngineAConfigParam            `json:",omitzero,inline"`
-	OfB             *TranscriptionEngineBConfigParam            `json:",omitzero,inline"`
-	OfDeepgramNova2 *DeepgramNova2ConfigParam                   `json:",omitzero,inline"`
-	OfDeepgramNova3 *DeepgramNova3ConfigParam                   `json:",omitzero,inline"`
+	OfTranscriptionEngineGoogleConfig       *TranscriptionEngineGoogleConfigParam                                                      `json:",omitzero,inline"`
+	OfTranscriptionEngineTelnyxConfig       *TranscriptionEngineTelnyxConfigParam                                                      `json:",omitzero,inline"`
+	OfDeepgramNova2Config                   *DeepgramNova2ConfigParam                                                                  `json:",omitzero,inline"`
+	OfDeepgramNova2SpecialtyConfig          *TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova2SpecialtyConfigParam       `json:",omitzero,inline"`
+	OfDeepgramNova3Config                   *DeepgramNova3ConfigParam                                                                  `json:",omitzero,inline"`
+	OfDeepgramNova3MedicalConfig            *TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova3MedicalConfigParam         `json:",omitzero,inline"`
+	OfDeepgramFluxConfig                    *TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxConfigParam                 `json:",omitzero,inline"`
+	OfDeepgramFluxMultiConfig               *TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxMultiConfigParam            `json:",omitzero,inline"`
+	OfTranscriptionEngineAzureConfig        *TranscriptionEngineAzureConfigParam                                                       `json:",omitzero,inline"`
+	OfTranscriptionEngineXAIConfig          *TranscriptionEngineXaiConfigParam                                                         `json:",omitzero,inline"`
+	OfTranscriptionEngineAssemblyAIConfig   *TranscriptionEngineAssemblyaiConfigParam                                                  `json:",omitzero,inline"`
+	OfTranscriptionEngineSpeechmaticsConfig *TranscriptionEngineSpeechmaticsConfigParam                                                `json:",omitzero,inline"`
+	OfTranscriptionEngineSonioxConfig       *TranscriptionEngineSonioxConfigParam                                                      `json:",omitzero,inline"`
+	OfTranscriptionEngineParakeetConfig     *TranscriptionEngineParakeetConfigParam                                                    `json:",omitzero,inline"`
+	OfTranscriptionEngineHumainConfig       *TranscriptionEngineHumainConfigParam                                                      `json:",omitzero,inline"`
+	OfTranscriptionEngineReson8Config       *TranscriptionEngineReson8ConfigParam                                                      `json:",omitzero,inline"`
+	OfTranscriptionEngineCohereConfig       *TranscriptionEngineCohereConfigParam                                                      `json:",omitzero,inline"`
+	OfTranscriptionEngineAConfig            *TranscriptionEngineAConfigParam                                                           `json:",omitzero,inline"`
+	OfTranscriptionEngineBConfig            *TranscriptionEngineBConfigParam                                                           `json:",omitzero,inline"`
+	OfTranscriptionEngineCommunityConfig    *TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineCommunityConfigParam `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfGoogle,
-		u.OfTelnyx,
-		u.OfAzure,
-		u.OfXAI,
-		u.OfAssemblyAI,
-		u.OfSpeechmatics,
-		u.OfSoniox,
-		u.OfParakeet,
-		u.OfHumain,
-		u.OfReson8,
-		u.OfCohere,
-		u.OfA,
-		u.OfB,
-		u.OfDeepgramNova2,
-		u.OfDeepgramNova3)
+	return param.MarshalUnion(u, u.OfTranscriptionEngineGoogleConfig,
+		u.OfTranscriptionEngineTelnyxConfig,
+		u.OfDeepgramNova2Config,
+		u.OfDeepgramNova2SpecialtyConfig,
+		u.OfDeepgramNova3Config,
+		u.OfDeepgramNova3MedicalConfig,
+		u.OfDeepgramFluxConfig,
+		u.OfDeepgramFluxMultiConfig,
+		u.OfTranscriptionEngineAzureConfig,
+		u.OfTranscriptionEngineXAIConfig,
+		u.OfTranscriptionEngineAssemblyAIConfig,
+		u.OfTranscriptionEngineSpeechmaticsConfig,
+		u.OfTranscriptionEngineSonioxConfig,
+		u.OfTranscriptionEngineParakeetConfig,
+		u.OfTranscriptionEngineHumainConfig,
+		u.OfTranscriptionEngineReson8Config,
+		u.OfTranscriptionEngineCohereConfig,
+		u.OfTranscriptionEngineAConfig,
+		u.OfTranscriptionEngineBConfig,
+		u.OfTranscriptionEngineCommunityConfig)
 }
 func (u *TranscriptionStartRequestTranscriptionEngineConfigUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
 }
 
 func (u *TranscriptionStartRequestTranscriptionEngineConfigUnionParam) asAny() any {
-	if !param.IsOmitted(u.OfGoogle) {
-		return u.OfGoogle
-	} else if !param.IsOmitted(u.OfTelnyx) {
-		return u.OfTelnyx
-	} else if !param.IsOmitted(u.OfAzure) {
-		return u.OfAzure
-	} else if !param.IsOmitted(u.OfXAI) {
-		return u.OfXAI
-	} else if !param.IsOmitted(u.OfAssemblyAI) {
-		return u.OfAssemblyAI
-	} else if !param.IsOmitted(u.OfSpeechmatics) {
-		return u.OfSpeechmatics
-	} else if !param.IsOmitted(u.OfSoniox) {
-		return u.OfSoniox
-	} else if !param.IsOmitted(u.OfParakeet) {
-		return u.OfParakeet
-	} else if !param.IsOmitted(u.OfHumain) {
-		return u.OfHumain
-	} else if !param.IsOmitted(u.OfReson8) {
-		return u.OfReson8
-	} else if !param.IsOmitted(u.OfCohere) {
-		return u.OfCohere
-	} else if !param.IsOmitted(u.OfA) {
-		return u.OfA
-	} else if !param.IsOmitted(u.OfB) {
-		return u.OfB
-	} else if !param.IsOmitted(u.OfDeepgramNova2) {
-		return u.OfDeepgramNova2
-	} else if !param.IsOmitted(u.OfDeepgramNova3) {
-		return u.OfDeepgramNova3
+	if !param.IsOmitted(u.OfTranscriptionEngineGoogleConfig) {
+		return u.OfTranscriptionEngineGoogleConfig
+	} else if !param.IsOmitted(u.OfTranscriptionEngineTelnyxConfig) {
+		return u.OfTranscriptionEngineTelnyxConfig
+	} else if !param.IsOmitted(u.OfDeepgramNova2Config) {
+		return u.OfDeepgramNova2Config
+	} else if !param.IsOmitted(u.OfDeepgramNova2SpecialtyConfig) {
+		return u.OfDeepgramNova2SpecialtyConfig
+	} else if !param.IsOmitted(u.OfDeepgramNova3Config) {
+		return u.OfDeepgramNova3Config
+	} else if !param.IsOmitted(u.OfDeepgramNova3MedicalConfig) {
+		return u.OfDeepgramNova3MedicalConfig
+	} else if !param.IsOmitted(u.OfDeepgramFluxConfig) {
+		return u.OfDeepgramFluxConfig
+	} else if !param.IsOmitted(u.OfDeepgramFluxMultiConfig) {
+		return u.OfDeepgramFluxMultiConfig
+	} else if !param.IsOmitted(u.OfTranscriptionEngineAzureConfig) {
+		return u.OfTranscriptionEngineAzureConfig
+	} else if !param.IsOmitted(u.OfTranscriptionEngineXAIConfig) {
+		return u.OfTranscriptionEngineXAIConfig
+	} else if !param.IsOmitted(u.OfTranscriptionEngineAssemblyAIConfig) {
+		return u.OfTranscriptionEngineAssemblyAIConfig
+	} else if !param.IsOmitted(u.OfTranscriptionEngineSpeechmaticsConfig) {
+		return u.OfTranscriptionEngineSpeechmaticsConfig
+	} else if !param.IsOmitted(u.OfTranscriptionEngineSonioxConfig) {
+		return u.OfTranscriptionEngineSonioxConfig
+	} else if !param.IsOmitted(u.OfTranscriptionEngineParakeetConfig) {
+		return u.OfTranscriptionEngineParakeetConfig
+	} else if !param.IsOmitted(u.OfTranscriptionEngineHumainConfig) {
+		return u.OfTranscriptionEngineHumainConfig
+	} else if !param.IsOmitted(u.OfTranscriptionEngineReson8Config) {
+		return u.OfTranscriptionEngineReson8Config
+	} else if !param.IsOmitted(u.OfTranscriptionEngineCohereConfig) {
+		return u.OfTranscriptionEngineCohereConfig
+	} else if !param.IsOmitted(u.OfTranscriptionEngineAConfig) {
+		return u.OfTranscriptionEngineAConfig
+	} else if !param.IsOmitted(u.OfTranscriptionEngineBConfig) {
+		return u.OfTranscriptionEngineBConfig
+	} else if !param.IsOmitted(u.OfTranscriptionEngineCommunityConfig) {
+		return u.OfTranscriptionEngineCommunityConfig
 	}
 	return nil
 }
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetRegion() *string {
-	if vt := u.OfAzure; vt != nil {
+	if vt := u.OfTranscriptionEngineAzureConfig; vt != nil {
 		return (*string)(&vt.Region)
 	}
 	return nil
 }
 
 // Returns a pointer to the underlying variant's property, if present.
-func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetAPIKeyRef() *string {
-	if vt := u.OfAzure; vt != nil && vt.APIKeyRef.Valid() {
-		return &vt.APIKeyRef.Value
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
 func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetEnableEndpointDetection() *bool {
-	if vt := u.OfSoniox; vt != nil && vt.EnableEndpointDetection.Valid() {
+	if vt := u.OfTranscriptionEngineSonioxConfig; vt != nil && vt.EnableEndpointDetection.Valid() {
 		return &vt.EnableEndpointDetection.Value
 	}
 	return nil
@@ -2898,25 +2941,17 @@ func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetEnableE
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetMaxEndpointDelayMs() *int64 {
-	if vt := u.OfSoniox; vt != nil && vt.MaxEndpointDelayMs.Valid() {
+	if vt := u.OfTranscriptionEngineSonioxConfig; vt != nil && vt.MaxEndpointDelayMs.Valid() {
 		return &vt.MaxEndpointDelayMs.Value
 	}
 	return nil
 }
 
 // Returns a pointer to the underlying variant's property, if present.
-func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetKeyterms() []string {
-	if vt := u.OfDeepgramNova3; vt != nil {
-		return vt.Keyterms
-	}
-	return nil
-}
-
-// Returns a pointer to the underlying variant's property, if present.
 func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetEnableSpeakerDiarization() *bool {
-	if vt := u.OfGoogle; vt != nil && vt.EnableSpeakerDiarization.Valid() {
+	if vt := u.OfTranscriptionEngineGoogleConfig; vt != nil && vt.EnableSpeakerDiarization.Valid() {
 		return &vt.EnableSpeakerDiarization.Value
-	} else if vt := u.OfA; vt != nil && vt.EnableSpeakerDiarization.Valid() {
+	} else if vt := u.OfTranscriptionEngineAConfig; vt != nil && vt.EnableSpeakerDiarization.Valid() {
 		return &vt.EnableSpeakerDiarization.Value
 	}
 	return nil
@@ -2924,23 +2959,33 @@ func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetEnableS
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetInterimResults() *bool {
-	if vt := u.OfGoogle; vt != nil && vt.InterimResults.Valid() {
+	if vt := u.OfTranscriptionEngineGoogleConfig; vt != nil && vt.InterimResults.Valid() {
 		return &vt.InterimResults.Value
-	} else if vt := u.OfXAI; vt != nil && vt.InterimResults.Valid() {
+	} else if vt := u.OfDeepgramNova2Config; vt != nil && vt.InterimResults.Valid() {
 		return &vt.InterimResults.Value
-	} else if vt := u.OfAssemblyAI; vt != nil && vt.InterimResults.Valid() {
+	} else if vt := u.OfDeepgramNova2SpecialtyConfig; vt != nil && vt.InterimResults.Valid() {
 		return &vt.InterimResults.Value
-	} else if vt := u.OfSpeechmatics; vt != nil && vt.InterimResults.Valid() {
+	} else if vt := u.OfDeepgramNova3Config; vt != nil && vt.InterimResults.Valid() {
 		return &vt.InterimResults.Value
-	} else if vt := u.OfSoniox; vt != nil && vt.InterimResults.Valid() {
+	} else if vt := u.OfDeepgramNova3MedicalConfig; vt != nil && vt.InterimResults.Valid() {
 		return &vt.InterimResults.Value
-	} else if vt := u.OfParakeet; vt != nil && vt.InterimResults.Valid() {
+	} else if vt := u.OfDeepgramFluxConfig; vt != nil && vt.InterimResults.Valid() {
 		return &vt.InterimResults.Value
-	} else if vt := u.OfA; vt != nil && vt.InterimResults.Valid() {
+	} else if vt := u.OfDeepgramFluxMultiConfig; vt != nil && vt.InterimResults.Valid() {
 		return &vt.InterimResults.Value
-	} else if vt := u.OfDeepgramNova2; vt != nil && vt.InterimResults.Valid() {
+	} else if vt := u.OfTranscriptionEngineXAIConfig; vt != nil && vt.InterimResults.Valid() {
 		return &vt.InterimResults.Value
-	} else if vt := u.OfDeepgramNova3; vt != nil && vt.InterimResults.Valid() {
+	} else if vt := u.OfTranscriptionEngineAssemblyAIConfig; vt != nil && vt.InterimResults.Valid() {
+		return &vt.InterimResults.Value
+	} else if vt := u.OfTranscriptionEngineSpeechmaticsConfig; vt != nil && vt.InterimResults.Valid() {
+		return &vt.InterimResults.Value
+	} else if vt := u.OfTranscriptionEngineSonioxConfig; vt != nil && vt.InterimResults.Valid() {
+		return &vt.InterimResults.Value
+	} else if vt := u.OfTranscriptionEngineParakeetConfig; vt != nil && vt.InterimResults.Valid() {
+		return &vt.InterimResults.Value
+	} else if vt := u.OfTranscriptionEngineAConfig; vt != nil && vt.InterimResults.Valid() {
+		return &vt.InterimResults.Value
+	} else if vt := u.OfTranscriptionEngineCommunityConfig; vt != nil && vt.InterimResults.Valid() {
 		return &vt.InterimResults.Value
 	}
 	return nil
@@ -2948,41 +2993,51 @@ func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetInterim
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetLanguage() *string {
-	if vt := u.OfGoogle; vt != nil {
+	if vt := u.OfTranscriptionEngineGoogleConfig; vt != nil {
 		return (*string)(&vt.Language)
-	} else if vt := u.OfTelnyx; vt != nil {
+	} else if vt := u.OfTranscriptionEngineTelnyxConfig; vt != nil {
 		return (*string)(&vt.Language)
-	} else if vt := u.OfAzure; vt != nil {
+	} else if vt := u.OfDeepgramNova2Config; vt != nil {
 		return (*string)(&vt.Language)
-	} else if vt := u.OfXAI; vt != nil {
+	} else if vt := u.OfDeepgramNova2SpecialtyConfig; vt != nil {
 		return (*string)(&vt.Language)
-	} else if vt := u.OfSpeechmatics; vt != nil {
+	} else if vt := u.OfDeepgramNova3Config; vt != nil {
 		return (*string)(&vt.Language)
-	} else if vt := u.OfSoniox; vt != nil && vt.Language.Valid() {
+	} else if vt := u.OfDeepgramNova3MedicalConfig; vt != nil {
+		return (*string)(&vt.Language)
+	} else if vt := u.OfDeepgramFluxConfig; vt != nil {
+		return (*string)(&vt.Language)
+	} else if vt := u.OfDeepgramFluxMultiConfig; vt != nil {
+		return (*string)(&vt.Language)
+	} else if vt := u.OfTranscriptionEngineAzureConfig; vt != nil {
+		return (*string)(&vt.Language)
+	} else if vt := u.OfTranscriptionEngineXAIConfig; vt != nil {
+		return (*string)(&vt.Language)
+	} else if vt := u.OfTranscriptionEngineSpeechmaticsConfig; vt != nil {
+		return (*string)(&vt.Language)
+	} else if vt := u.OfTranscriptionEngineSonioxConfig; vt != nil && vt.Language.Valid() {
 		return &vt.Language.Value
-	} else if vt := u.OfHumain; vt != nil {
+	} else if vt := u.OfTranscriptionEngineHumainConfig; vt != nil {
 		return (*string)(&vt.Language)
-	} else if vt := u.OfReson8; vt != nil {
+	} else if vt := u.OfTranscriptionEngineReson8Config; vt != nil {
 		return (*string)(&vt.Language)
-	} else if vt := u.OfCohere; vt != nil {
+	} else if vt := u.OfTranscriptionEngineCohereConfig; vt != nil {
 		return (*string)(&vt.Language)
-	} else if vt := u.OfA; vt != nil {
+	} else if vt := u.OfTranscriptionEngineAConfig; vt != nil {
 		return (*string)(&vt.Language)
-	} else if vt := u.OfB; vt != nil {
+	} else if vt := u.OfTranscriptionEngineBConfig; vt != nil {
 		return (*string)(&vt.Language)
-	} else if vt := u.OfDeepgramNova2; vt != nil {
-		return (*string)(&vt.Language)
-	} else if vt := u.OfDeepgramNova3; vt != nil {
-		return (*string)(&vt.Language)
+	} else if vt := u.OfTranscriptionEngineCommunityConfig; vt != nil && vt.Language.Valid() {
+		return &vt.Language.Value
 	}
 	return nil
 }
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetMaxSpeakerCount() *int64 {
-	if vt := u.OfGoogle; vt != nil && vt.MaxSpeakerCount.Valid() {
+	if vt := u.OfTranscriptionEngineGoogleConfig; vt != nil && vt.MaxSpeakerCount.Valid() {
 		return &vt.MaxSpeakerCount.Value
-	} else if vt := u.OfA; vt != nil && vt.MaxSpeakerCount.Valid() {
+	} else if vt := u.OfTranscriptionEngineAConfig; vt != nil && vt.MaxSpeakerCount.Valid() {
 		return &vt.MaxSpeakerCount.Value
 	}
 	return nil
@@ -2990,9 +3045,9 @@ func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetMaxSpea
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetMinSpeakerCount() *int64 {
-	if vt := u.OfGoogle; vt != nil && vt.MinSpeakerCount.Valid() {
+	if vt := u.OfTranscriptionEngineGoogleConfig; vt != nil && vt.MinSpeakerCount.Valid() {
 		return &vt.MinSpeakerCount.Value
-	} else if vt := u.OfA; vt != nil && vt.MinSpeakerCount.Valid() {
+	} else if vt := u.OfTranscriptionEngineAConfig; vt != nil && vt.MinSpeakerCount.Valid() {
 		return &vt.MinSpeakerCount.Value
 	}
 	return nil
@@ -3000,9 +3055,9 @@ func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetMinSpea
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetModel() *string {
-	if vt := u.OfGoogle; vt != nil {
+	if vt := u.OfTranscriptionEngineGoogleConfig; vt != nil {
 		return (*string)(&vt.Model)
-	} else if vt := u.OfA; vt != nil {
+	} else if vt := u.OfTranscriptionEngineAConfig; vt != nil {
 		return (*string)(&vt.Model)
 	}
 	return nil
@@ -3010,9 +3065,9 @@ func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetModel()
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetProfanityFilter() *bool {
-	if vt := u.OfGoogle; vt != nil && vt.ProfanityFilter.Valid() {
+	if vt := u.OfTranscriptionEngineGoogleConfig; vt != nil && vt.ProfanityFilter.Valid() {
 		return &vt.ProfanityFilter.Value
-	} else if vt := u.OfA; vt != nil && vt.ProfanityFilter.Valid() {
+	} else if vt := u.OfTranscriptionEngineAConfig; vt != nil && vt.ProfanityFilter.Valid() {
 		return &vt.ProfanityFilter.Value
 	}
 	return nil
@@ -3020,35 +3075,43 @@ func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetProfani
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetTranscriptionEngine() *string {
-	if vt := u.OfGoogle; vt != nil {
+	if vt := u.OfTranscriptionEngineGoogleConfig; vt != nil {
 		return (*string)(&vt.TranscriptionEngine)
-	} else if vt := u.OfTelnyx; vt != nil {
+	} else if vt := u.OfTranscriptionEngineTelnyxConfig; vt != nil {
 		return (*string)(&vt.TranscriptionEngine)
-	} else if vt := u.OfAzure; vt != nil {
+	} else if vt := u.OfDeepgramNova2Config; vt != nil {
 		return (*string)(&vt.TranscriptionEngine)
-	} else if vt := u.OfXAI; vt != nil {
+	} else if vt := u.OfDeepgramNova2SpecialtyConfig; vt != nil {
 		return (*string)(&vt.TranscriptionEngine)
-	} else if vt := u.OfAssemblyAI; vt != nil {
+	} else if vt := u.OfDeepgramNova3Config; vt != nil {
 		return (*string)(&vt.TranscriptionEngine)
-	} else if vt := u.OfSpeechmatics; vt != nil {
+	} else if vt := u.OfDeepgramNova3MedicalConfig; vt != nil {
 		return (*string)(&vt.TranscriptionEngine)
-	} else if vt := u.OfSoniox; vt != nil {
+	} else if vt := u.OfDeepgramFluxConfig; vt != nil {
 		return (*string)(&vt.TranscriptionEngine)
-	} else if vt := u.OfParakeet; vt != nil {
+	} else if vt := u.OfDeepgramFluxMultiConfig; vt != nil {
 		return (*string)(&vt.TranscriptionEngine)
-	} else if vt := u.OfHumain; vt != nil {
+	} else if vt := u.OfTranscriptionEngineAzureConfig; vt != nil {
 		return (*string)(&vt.TranscriptionEngine)
-	} else if vt := u.OfReson8; vt != nil {
+	} else if vt := u.OfTranscriptionEngineXAIConfig; vt != nil {
 		return (*string)(&vt.TranscriptionEngine)
-	} else if vt := u.OfCohere; vt != nil {
+	} else if vt := u.OfTranscriptionEngineAssemblyAIConfig; vt != nil {
 		return (*string)(&vt.TranscriptionEngine)
-	} else if vt := u.OfA; vt != nil {
+	} else if vt := u.OfTranscriptionEngineSpeechmaticsConfig; vt != nil {
 		return (*string)(&vt.TranscriptionEngine)
-	} else if vt := u.OfB; vt != nil {
+	} else if vt := u.OfTranscriptionEngineSonioxConfig; vt != nil {
 		return (*string)(&vt.TranscriptionEngine)
-	} else if vt := u.OfDeepgramNova2; vt != nil {
+	} else if vt := u.OfTranscriptionEngineParakeetConfig; vt != nil {
 		return (*string)(&vt.TranscriptionEngine)
-	} else if vt := u.OfDeepgramNova3; vt != nil {
+	} else if vt := u.OfTranscriptionEngineHumainConfig; vt != nil {
+		return (*string)(&vt.TranscriptionEngine)
+	} else if vt := u.OfTranscriptionEngineReson8Config; vt != nil {
+		return (*string)(&vt.TranscriptionEngine)
+	} else if vt := u.OfTranscriptionEngineCohereConfig; vt != nil {
+		return (*string)(&vt.TranscriptionEngine)
+	} else if vt := u.OfTranscriptionEngineAConfig; vt != nil {
+		return (*string)(&vt.TranscriptionEngine)
+	} else if vt := u.OfTranscriptionEngineBConfig; vt != nil {
 		return (*string)(&vt.TranscriptionEngine)
 	}
 	return nil
@@ -3056,9 +3119,9 @@ func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetTranscr
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetUseEnhanced() *bool {
-	if vt := u.OfGoogle; vt != nil && vt.UseEnhanced.Valid() {
+	if vt := u.OfTranscriptionEngineGoogleConfig; vt != nil && vt.UseEnhanced.Valid() {
 		return &vt.UseEnhanced.Value
-	} else if vt := u.OfA; vt != nil && vt.UseEnhanced.Valid() {
+	} else if vt := u.OfTranscriptionEngineAConfig; vt != nil && vt.UseEnhanced.Valid() {
 		return &vt.UseEnhanced.Value
 	}
 	return nil
@@ -3066,39 +3129,53 @@ func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetUseEnha
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetTranscriptionModel() *string {
-	if vt := u.OfTelnyx; vt != nil {
+	if vt := u.OfTranscriptionEngineTelnyxConfig; vt != nil {
 		return (*string)(&vt.TranscriptionModel)
-	} else if vt := u.OfXAI; vt != nil {
+	} else if vt := u.OfDeepgramNova2Config; vt != nil {
 		return (*string)(&vt.TranscriptionModel)
-	} else if vt := u.OfAssemblyAI; vt != nil {
+	} else if vt := u.OfDeepgramNova2SpecialtyConfig; vt != nil {
 		return (*string)(&vt.TranscriptionModel)
-	} else if vt := u.OfSpeechmatics; vt != nil {
+	} else if vt := u.OfDeepgramNova3Config; vt != nil {
 		return (*string)(&vt.TranscriptionModel)
-	} else if vt := u.OfSoniox; vt != nil {
+	} else if vt := u.OfDeepgramNova3MedicalConfig; vt != nil {
 		return (*string)(&vt.TranscriptionModel)
-	} else if vt := u.OfParakeet; vt != nil {
+	} else if vt := u.OfDeepgramFluxConfig; vt != nil {
 		return (*string)(&vt.TranscriptionModel)
-	} else if vt := u.OfHumain; vt != nil {
+	} else if vt := u.OfDeepgramFluxMultiConfig; vt != nil {
 		return (*string)(&vt.TranscriptionModel)
-	} else if vt := u.OfReson8; vt != nil {
+	} else if vt := u.OfTranscriptionEngineXAIConfig; vt != nil {
 		return (*string)(&vt.TranscriptionModel)
-	} else if vt := u.OfCohere; vt != nil {
+	} else if vt := u.OfTranscriptionEngineAssemblyAIConfig; vt != nil {
 		return (*string)(&vt.TranscriptionModel)
-	} else if vt := u.OfB; vt != nil {
+	} else if vt := u.OfTranscriptionEngineSpeechmaticsConfig; vt != nil {
 		return (*string)(&vt.TranscriptionModel)
-	} else if vt := u.OfDeepgramNova2; vt != nil {
+	} else if vt := u.OfTranscriptionEngineSonioxConfig; vt != nil {
 		return (*string)(&vt.TranscriptionModel)
-	} else if vt := u.OfDeepgramNova3; vt != nil {
+	} else if vt := u.OfTranscriptionEngineParakeetConfig; vt != nil {
 		return (*string)(&vt.TranscriptionModel)
+	} else if vt := u.OfTranscriptionEngineHumainConfig; vt != nil {
+		return (*string)(&vt.TranscriptionModel)
+	} else if vt := u.OfTranscriptionEngineReson8Config; vt != nil {
+		return (*string)(&vt.TranscriptionModel)
+	} else if vt := u.OfTranscriptionEngineCohereConfig; vt != nil {
+		return (*string)(&vt.TranscriptionModel)
+	} else if vt := u.OfTranscriptionEngineBConfig; vt != nil {
+		return (*string)(&vt.TranscriptionModel)
+	} else if vt := u.OfTranscriptionEngineCommunityConfig; vt != nil && vt.TranscriptionModel.Valid() {
+		return &vt.TranscriptionModel.Value
 	}
 	return nil
 }
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetSmartFormat() *bool {
-	if vt := u.OfDeepgramNova2; vt != nil && vt.SmartFormat.Valid() {
+	if vt := u.OfDeepgramNova2Config; vt != nil && vt.SmartFormat.Valid() {
 		return &vt.SmartFormat.Value
-	} else if vt := u.OfDeepgramNova3; vt != nil && vt.SmartFormat.Valid() {
+	} else if vt := u.OfDeepgramNova2SpecialtyConfig; vt != nil && vt.SmartFormat.Valid() {
+		return &vt.SmartFormat.Value
+	} else if vt := u.OfDeepgramNova3Config; vt != nil && vt.SmartFormat.Valid() {
+		return &vt.SmartFormat.Value
+	} else if vt := u.OfDeepgramNova3MedicalConfig; vt != nil && vt.SmartFormat.Valid() {
 		return &vt.SmartFormat.Value
 	}
 	return nil
@@ -3106,21 +3183,37 @@ func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetSmartFo
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetUtteranceEndMs() *int64 {
-	if vt := u.OfDeepgramNova2; vt != nil && vt.UtteranceEndMs.Valid() {
+	if vt := u.OfDeepgramNova2Config; vt != nil && vt.UtteranceEndMs.Valid() {
 		return &vt.UtteranceEndMs.Value
-	} else if vt := u.OfDeepgramNova3; vt != nil && vt.UtteranceEndMs.Valid() {
+	} else if vt := u.OfDeepgramNova2SpecialtyConfig; vt != nil && vt.UtteranceEndMs.Valid() {
 		return &vt.UtteranceEndMs.Value
+	} else if vt := u.OfDeepgramNova3Config; vt != nil && vt.UtteranceEndMs.Valid() {
+		return &vt.UtteranceEndMs.Value
+	} else if vt := u.OfDeepgramNova3MedicalConfig; vt != nil && vt.UtteranceEndMs.Valid() {
+		return &vt.UtteranceEndMs.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetAPIKeyRef() *string {
+	if vt := u.OfTranscriptionEngineAzureConfig; vt != nil && vt.APIKeyRef.Valid() {
+		return &vt.APIKeyRef.Value
+	} else if vt := u.OfTranscriptionEngineCommunityConfig; vt != nil {
+		return (*string)(&vt.APIKeyRef)
 	}
 	return nil
 }
 
 // Returns a pointer to the underlying variant's Hints property, if present.
 func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetHints() []string {
-	if vt := u.OfGoogle; vt != nil {
+	if vt := u.OfTranscriptionEngineGoogleConfig; vt != nil {
 		return vt.Hints
-	} else if vt := u.OfA; vt != nil {
+	} else if vt := u.OfDeepgramNova2Config; vt != nil {
 		return vt.Hints
-	} else if vt := u.OfDeepgramNova2; vt != nil {
+	} else if vt := u.OfDeepgramNova2SpecialtyConfig; vt != nil {
+		return vt.Hints
+	} else if vt := u.OfTranscriptionEngineAConfig; vt != nil {
 		return vt.Hints
 	}
 	return nil
@@ -3130,9 +3223,9 @@ func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetHints()
 //
 // Or use AsAny() to get the underlying value
 func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetSpeechContext() (res transcriptionStartRequestTranscriptionEngineConfigUnionParamSpeechContext) {
-	if vt := u.OfGoogle; vt != nil {
+	if vt := u.OfTranscriptionEngineGoogleConfig; vt != nil {
 		res.any = &vt.SpeechContext
-	} else if vt := u.OfA; vt != nil {
+	} else if vt := u.OfTranscriptionEngineAConfig; vt != nil {
 		res.any = &vt.SpeechContext
 	}
 	return
@@ -3158,33 +3251,289 @@ func (u transcriptionStartRequestTranscriptionEngineConfigUnionParamSpeechContex
 // Returns a pointer to the underlying variant's KeywordsBoosting property, if
 // present.
 func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetKeywordsBoosting() map[string]float64 {
-	if vt := u.OfDeepgramNova2; vt != nil {
+	if vt := u.OfDeepgramNova2Config; vt != nil {
 		return vt.KeywordsBoosting
-	} else if vt := u.OfDeepgramNova3; vt != nil {
+	} else if vt := u.OfDeepgramNova2SpecialtyConfig; vt != nil {
 		return vt.KeywordsBoosting
+	} else if vt := u.OfDeepgramNova3Config; vt != nil {
+		return vt.KeywordsBoosting
+	} else if vt := u.OfDeepgramNova3MedicalConfig; vt != nil {
+		return vt.KeywordsBoosting
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's Keyterms property, if present.
+func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetKeyterms() []string {
+	if vt := u.OfDeepgramNova3Config; vt != nil {
+		return vt.Keyterms
+	} else if vt := u.OfDeepgramNova3MedicalConfig; vt != nil {
+		return vt.Keyterms
+	} else if vt := u.OfDeepgramFluxConfig; vt != nil {
+		return vt.Keyterms
+	} else if vt := u.OfDeepgramFluxMultiConfig; vt != nil {
+		return vt.Keyterms
 	}
 	return nil
 }
 
 func init() {
 	apijson.RegisterUnion[TranscriptionStartRequestTranscriptionEngineConfigUnionParam](
-		"transcription_engine",
-		apijson.Discriminator[TranscriptionEngineGoogleConfigParam]("Google"),
-		apijson.Discriminator[TranscriptionEngineTelnyxConfigParam]("Telnyx"),
-		apijson.Discriminator[TranscriptionEngineAzureConfigParam]("Azure"),
-		apijson.Discriminator[TranscriptionEngineXaiConfigParam]("xAI"),
-		apijson.Discriminator[TranscriptionEngineAssemblyaiConfigParam]("AssemblyAI"),
-		apijson.Discriminator[TranscriptionEngineSpeechmaticsConfigParam]("Speechmatics"),
-		apijson.Discriminator[TranscriptionEngineSonioxConfigParam]("Soniox"),
-		apijson.Discriminator[TranscriptionEngineParakeetConfigParam]("Parakeet"),
-		apijson.Discriminator[TranscriptionEngineHumainConfigParam]("Humain"),
-		apijson.Discriminator[TranscriptionEngineReson8ConfigParam]("Reson8"),
-		apijson.Discriminator[TranscriptionEngineCohereConfigParam]("Cohere"),
-		apijson.Discriminator[TranscriptionEngineAConfigParam]("A"),
-		apijson.Discriminator[TranscriptionEngineBConfigParam]("B"),
-		apijson.Discriminator[DeepgramNova2ConfigParam]("deepgram/nova-2"),
-		apijson.Discriminator[DeepgramNova3ConfigParam]("deepgram/nova-3"),
+		"",
+		apijson.Variant[TranscriptionEngineGoogleConfigParam](gjson.JSON),
+		apijson.Variant[TranscriptionEngineTelnyxConfigParam](gjson.JSON),
+		apijson.Variant[DeepgramNova2ConfigParam](gjson.JSON),
+		apijson.Variant[TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova2SpecialtyConfigParam](gjson.JSON),
+		apijson.Variant[DeepgramNova3ConfigParam](gjson.JSON),
+		apijson.Variant[TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova3MedicalConfigParam](gjson.JSON),
+		apijson.Variant[TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxConfigParam](gjson.JSON),
+		apijson.Variant[TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxMultiConfigParam](gjson.JSON),
+		apijson.Variant[TranscriptionEngineAzureConfigParam](gjson.JSON),
+		apijson.Variant[TranscriptionEngineXaiConfigParam](gjson.JSON),
+		apijson.Variant[TranscriptionEngineAssemblyaiConfigParam](gjson.JSON),
+		apijson.Variant[TranscriptionEngineSpeechmaticsConfigParam](gjson.JSON),
+		apijson.Variant[TranscriptionEngineSonioxConfigParam](gjson.JSON),
+		apijson.Variant[TranscriptionEngineParakeetConfigParam](gjson.JSON),
+		apijson.Variant[TranscriptionEngineHumainConfigParam](gjson.JSON),
+		apijson.Variant[TranscriptionEngineReson8ConfigParam](gjson.JSON),
+		apijson.Variant[TranscriptionEngineCohereConfigParam](gjson.JSON),
+		apijson.Variant[TranscriptionEngineAConfigParam](gjson.JSON),
+		apijson.Variant[TranscriptionEngineBConfigParam](gjson.JSON),
+		apijson.Variant[TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineCommunityConfigParam](gjson.JSON),
 	)
+}
+
+// Deepgram Nova-2 specialty models: `deepgram/nova-2-medical` (medical vocabulary)
+// and `deepgram/nova-2-phonecall` (low-bandwidth phone audio). English only.
+//
+// The properties TranscriptionEngine, TranscriptionModel are required.
+type TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova2SpecialtyConfigParam struct {
+	// Any of "Deepgram".
+	TranscriptionEngine string `json:"transcription_engine,omitzero" api:"required"`
+	// Any of "deepgram/nova-2-medical", "deepgram/nova-2-phonecall".
+	TranscriptionModel string `json:"transcription_model,omitzero" api:"required"`
+	// Whether to send also interim results. If set to false, only final results will
+	// be sent.
+	InterimResults param.Opt[bool] `json:"interim_results,omitzero"`
+	// Enable Deepgram's smart formatting (capitalization, punctuation, and digit
+	// normalization). Note: Telnyx defaults this to `true`, overriding Deepgram's
+	// underlying default of `false` — omit the field to get a smart-formatted
+	// transcript, or set it to `false` to receive the raw lowercase transcript without
+	// punctuation.
+	SmartFormat param.Opt[bool] `json:"smart_format,omitzero"`
+	// Number of milliseconds of silence to consider an utterance ended. Ranges from 0
+	// to 5000 ms.
+	UtteranceEndMs param.Opt[int64] `json:"utterance_end_ms,omitzero"`
+	// Nova-2 keyword biasing without intensifiers. Up to 100 terms to bias recognition
+	// toward. For weighted biasing, use `keywords_boosting` instead. Supported on
+	// Nova-2 models only (`deepgram/nova-2`, `deepgram/nova-2-medical`,
+	// `deepgram/nova-2-phonecall`); use `keyterms` on Nova-3 and Flux.
+	Hints []string `json:"hints,omitzero"`
+	// Keywords and their respective intensifiers (boosting values) to improve
+	// transcription accuracy for specific words or phrases. The intensifier should be
+	// a numeric value. Example: `{"snuffleupagus": 5, "systrom": 2, "krieger": 1}`.
+	KeywordsBoosting map[string]float64 `json:"keywords_boosting,omitzero"`
+	// Language to transcribe. Deepgram's medical and phonecall models support English
+	// only.
+	//
+	// Any of "en", "en-US", "en-AU", "en-GB", "en-IN", "en-NZ".
+	Language DeepgramEnglishTranscriptionLanguage `json:"language,omitzero"`
+	paramObj
+}
+
+func (r TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova2SpecialtyConfigParam) MarshalJSON() (data []byte, err error) {
+	type shadow TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova2SpecialtyConfigParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova2SpecialtyConfigParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova2SpecialtyConfigParam](
+		"transcription_engine", "Deepgram",
+	)
+	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova2SpecialtyConfigParam](
+		"transcription_model", "deepgram/nova-2-medical", "deepgram/nova-2-phonecall",
+	)
+}
+
+// Deepgram Nova-3 medical model, tuned for medical vocabulary. English only.
+//
+// The properties TranscriptionEngine, TranscriptionModel are required.
+type TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova3MedicalConfigParam struct {
+	// Any of "Deepgram".
+	TranscriptionEngine string `json:"transcription_engine,omitzero" api:"required"`
+	// Any of "deepgram/nova-3-medical".
+	TranscriptionModel string `json:"transcription_model,omitzero" api:"required"`
+	// Whether to send also interim results. If set to false, only final results will
+	// be sent.
+	InterimResults param.Opt[bool] `json:"interim_results,omitzero"`
+	// Enable Deepgram's smart formatting (capitalization, punctuation, and digit
+	// normalization). Note: Telnyx defaults this to `true`, overriding Deepgram's
+	// underlying default of `false` — omit the field to get a smart-formatted
+	// transcript, or set it to `false` to receive the raw lowercase transcript without
+	// punctuation.
+	SmartFormat param.Opt[bool] `json:"smart_format,omitzero"`
+	// Number of milliseconds of silence to consider an utterance ended. Ranges from 0
+	// to 5000 ms.
+	UtteranceEndMs param.Opt[int64] `json:"utterance_end_ms,omitzero"`
+	// Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
+	// recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
+	// `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
+	// on Nova-2.
+	Keyterms []string `json:"keyterms,omitzero"`
+	// Keywords and their respective intensifiers (boosting values) to improve
+	// transcription accuracy for specific words or phrases. The intensifier should be
+	// a numeric value. Example: `{"snuffleupagus": 5, "systrom": 2, "krieger": 1}`.
+	KeywordsBoosting map[string]float64 `json:"keywords_boosting,omitzero"`
+	// Language to transcribe. Deepgram's medical and phonecall models support English
+	// only.
+	//
+	// Any of "en", "en-US", "en-AU", "en-GB", "en-IN", "en-NZ".
+	Language DeepgramEnglishTranscriptionLanguage `json:"language,omitzero"`
+	paramObj
+}
+
+func (r TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova3MedicalConfigParam) MarshalJSON() (data []byte, err error) {
+	type shadow TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova3MedicalConfigParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova3MedicalConfigParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova3MedicalConfigParam](
+		"transcription_engine", "Deepgram",
+	)
+	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova3MedicalConfigParam](
+		"transcription_model", "deepgram/nova-3-medical",
+	)
+}
+
+// Deepgram Flux (English), a conversational speech recognition model with built-in
+// end-of-turn detection. `smart_format`, `utterance_end_ms`, `hints` and
+// `keywords_boosting` do not apply to Flux.
+//
+// The properties TranscriptionEngine, TranscriptionModel are required.
+type TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxConfigParam struct {
+	// Any of "Deepgram".
+	TranscriptionEngine string `json:"transcription_engine,omitzero" api:"required"`
+	// Any of "deepgram/flux".
+	TranscriptionModel string `json:"transcription_model,omitzero" api:"required"`
+	// Whether to send also interim results. If set to false, only final results will
+	// be sent.
+	InterimResults param.Opt[bool] `json:"interim_results,omitzero"`
+	// Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
+	// recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
+	// `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
+	// on Nova-2.
+	Keyterms []string `json:"keyterms,omitzero"`
+	// Language to transcribe. `deepgram/flux` supports English only.
+	//
+	// Any of "en".
+	Language string `json:"language,omitzero"`
+	paramObj
+}
+
+func (r TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxConfigParam) MarshalJSON() (data []byte, err error) {
+	type shadow TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxConfigParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxConfigParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxConfigParam](
+		"transcription_engine", "Deepgram",
+	)
+	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxConfigParam](
+		"transcription_model", "deepgram/flux",
+	)
+	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxConfigParam](
+		"language", "en",
+	)
+}
+
+// Deepgram Flux multilingual, a conversational speech recognition model with
+// built-in end-of-turn detection. `smart_format`, `utterance_end_ms`, `hints` and
+// `keywords_boosting` do not apply to Flux.
+//
+// The properties TranscriptionEngine, TranscriptionModel are required.
+type TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxMultiConfigParam struct {
+	// Any of "Deepgram".
+	TranscriptionEngine string `json:"transcription_engine,omitzero" api:"required"`
+	// Any of "deepgram/flux-multi".
+	TranscriptionModel string `json:"transcription_model,omitzero" api:"required"`
+	// Whether to send also interim results. If set to false, only final results will
+	// be sent.
+	InterimResults param.Opt[bool] `json:"interim_results,omitzero"`
+	// Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
+	// recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
+	// `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
+	// on Nova-2.
+	Keyterms []string `json:"keyterms,omitzero"`
+	// Language to transcribe. Flux-multi uses the language as a hint; `auto` lets Flux
+	// detect the language.
+	//
+	// Any of "en", "es", "fr", "de", "hi", "ru", "pt", "ja", "it", "nl", "auto".
+	Language string `json:"language,omitzero"`
+	paramObj
+}
+
+func (r TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxMultiConfigParam) MarshalJSON() (data []byte, err error) {
+	type shadow TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxMultiConfigParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxMultiConfigParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxMultiConfigParam](
+		"transcription_engine", "Deepgram",
+	)
+	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxMultiConfigParam](
+		"transcription_model", "deepgram/flux-multi",
+	)
+	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxMultiConfigParam](
+		"language", "en", "es", "fr", "de", "hi", "ru", "pt", "ja", "it", "nl", "auto",
+	)
+}
+
+// Settings for a community STT engine, used with the engine's name in
+// `transcription_engine` (any name that is not a built-in engine). See
+// [Community STT engines](/docs/voice/stt/community-engines).
+//
+// The property APIKeyRef is required.
+type TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineCommunityConfigParam struct {
+	// The identifier of the
+	// [integration secret](/api-reference/integration-secrets/create-a-secret) in your
+	// organization that holds the key the engine expects. The engine is called with
+	// your own key: Telnyx holds none for it.
+	APIKeyRef string `json:"api_key_ref" api:"required"`
+	// Whether to send interim (non-final) transcription results in addition to final
+	// ones.
+	InterimResults param.Opt[bool] `json:"interim_results,omitzero"`
+	// The language of the audio to be transcribed. Unlike the built-in engines, this
+	// isn't checked against a fixed list: it is passed through to the registered
+	// engine, which accepts the languages its selected model lists. `auto` resolves to
+	// that model's language when it lists only one.
+	Language param.Opt[string] `json:"language,omitzero"`
+	// One of the community engine's own models, as listed in its `models`. Without it,
+	// the engine's default model is used.
+	TranscriptionModel param.Opt[string] `json:"transcription_model,omitzero"`
+	paramObj
+}
+
+func (r TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineCommunityConfigParam) MarshalJSON() (data []byte, err error) {
+	type shadow TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineCommunityConfigParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineCommunityConfigParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
 }
 
 // Messages sent by an end user
@@ -4071,6 +4420,15 @@ type CallActionAnswerParams struct {
 	// Use this field to avoid duplicate commands. Telnyx will ignore any command with
 	// the same `command_id` for the same `call_control_id`.
 	CommandID param.Opt[string] `json:"command_id,omitzero"`
+	// Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops
+	// unexpectedly. A reconnect uses the same `stream_url`, including its query
+	// string, and the same authentication token. Telnyx currently makes up to 4
+	// connection attempts per disconnect, over several seconds. If the connection
+	// can't be restored, Telnyx sends a `streaming.failed` webhook and the call
+	// continues. When `false`, a disconnect ends the stream; if streaming had already
+	// started, Telnyx sends `streaming.stopped` instead of `streaming.failed`. See
+	// [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+	EnableReconnect param.Opt[bool] `json:"enable_reconnect,omitzero"`
 	// The custom recording file name to be used instead of the default `call_leg_id`.
 	// Telnyx will still add a Unix timestamp suffix.
 	RecordCustomFileName param.Opt[string] `json:"record_custom_file_name,omitzero"`
@@ -4657,8 +5015,8 @@ type CallActionGatherUsingAIParams struct {
 	//     `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`,
 	//     `Max`, `TTS2`.
 	//   - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`,
-	//     `s1`. `VoiceId` is a Fish Voice-Library reference ID.
+	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
+	//     `VoiceId` is a Fish Voice-Library reference ID.
 	//   - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
 	//     Supported model: `tts-rt-v2`. Browse the catalog via the
 	//     [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -5011,8 +5369,8 @@ type CallActionGatherUsingSpeakParams struct {
 	//     `Max`, `TTS2`. Use `voice_settings` to configure `delivery_mode` (`STABLE`,
 	//     `BALANCED`, `CREATIVE`), supported by `TTS2` only.
 	//   - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`,
-	//     `s1`. `VoiceId` is a Fish Voice-Library reference ID.
+	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
+	//     `VoiceId` is a Fish Voice-Library reference ID.
 	//   - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
 	//     Supported model: `tts-rt-v2`. Browse the catalog via the
 	//     [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -5466,6 +5824,12 @@ type CallActionPayParams struct {
 	CommandID param.Opt[string] `json:"command_id,omitzero"`
 	// Name of the Pay connector used to process the transaction.
 	ConnectorName param.Opt[string] `json:"connector_name,omitzero"`
+	// ISO 4217 alphabetic currency code for the transaction, in upper or lower case.
+	// Pay accepts every code in ISO 4217 List One, including fund codes, except codes
+	// without a minor unit (precious metals, SDR, bond-market units, `XTS`, and
+	// `XXX`). Pay does not check whether the payment processor supports the currency;
+	// the processor rejects unsupported currencies.
+	Currency param.Opt[string] `json:"currency,omitzero"`
 	// Optional description forwarded with the payment transaction.
 	Description param.Opt[string] `json:"description,omitzero"`
 	// Time in milliseconds to wait between consecutive DTMF digits.
@@ -5488,13 +5852,13 @@ type CallActionPayParams struct {
 	// Time in milliseconds to wait for DTMF input for each collection step.
 	TimeoutMillis param.Opt[int64] `json:"timeout_millis,omitzero"`
 	// Voice used for payment prompts. Accepts `male`, `female`, or a provider voice in
-	// `<Provider>.<Model>.<VoiceId>` format, for example `AWS.Polly.Joanna` or
-	// `Telnyx.KokoroTTS.af`.
+	// `<Provider>.<Model>.<VoiceId>` format, for example `AWS.Polly.Joanna`,
+	// `Telnyx.KokoroTTS.af`, or `ElevenLabs.eleven_flash_v2_5.<voice_id>`. ElevenLabs
+	// voices, including cloned and library voices referenced by their ElevenLabs voice
+	// ID, require `voice_settings.api_key_ref`. The voice is used for every prompt in
+	// the Pay session, including custom `prompts`. Community TTS voices are not
+	// supported for Pay prompts.
 	Voice param.Opt[string] `json:"voice,omitzero"`
-	// Currency used for the transaction. Pay currently supports USD only.
-	//
-	// Any of "USD", "usd".
-	Currency CallActionPayParamsCurrency `json:"currency,omitzero"`
 	// Metadata forwarded to the Pay connector.
 	Metadata map[string]any `json:"metadata,omitzero"`
 	// Additional parameters forwarded to the Pay connector.
@@ -5527,6 +5891,9 @@ type CallActionPayParams struct {
 	// Any of "visa", "mastercard", "amex", "maestro", "discover", "optima", "jcb",
 	// "diners-club", "enroute".
 	ValidCardTypes []string `json:"valid_card_types,omitzero"`
+	// Provider credentials for the prompt `voice`. Pay uses only `api_key_ref` and
+	// ignores every other key. Required for ElevenLabs voices.
+	VoiceSettings CallActionPayParamsVoiceSettings `json:"voice_settings,omitzero"`
 	paramObj
 }
 
@@ -5537,14 +5904,6 @@ func (r CallActionPayParams) MarshalJSON() (data []byte, err error) {
 func (r *CallActionPayParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
-
-// Currency used for the transaction. Pay currently supports USD only.
-type CallActionPayParamsCurrency string
-
-const (
-	CallActionPayParamsCurrencyUsdUppercase CallActionPayParamsCurrency = "USD"
-	CallActionPayParamsCurrencyUsdLowercase CallActionPayParamsCurrency = "usd"
-)
 
 // Payment method to collect.
 type CallActionPayParamsPaymentMethod string
@@ -5612,6 +5971,26 @@ const (
 	CallActionPayParamsTransactionTypeCharge   CallActionPayParamsTransactionType = "charge"
 	CallActionPayParamsTransactionTypeTokenize CallActionPayParamsTransactionType = "tokenize"
 )
+
+// Provider credentials for the prompt `voice`. Pay uses only `api_key_ref` and
+// ignores every other key. Required for ElevenLabs voices.
+type CallActionPayParamsVoiceSettings struct {
+	// The `identifier` of an
+	// [integration secret](https://developers.telnyx.com/api-reference/integration-secrets/create-a-secret)
+	// that holds the ElevenLabs API key. The key must belong to a workspace on the
+	// global ElevenLabs API; keys from ElevenLabs data-residency workspaces are not
+	// supported for Pay prompts.
+	APIKeyRef param.Opt[string] `json:"api_key_ref,omitzero"`
+	paramObj
+}
+
+func (r CallActionPayParamsVoiceSettings) MarshalJSON() (data []byte, err error) {
+	type shadow CallActionPayParamsVoiceSettings
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *CallActionPayParamsVoiceSettings) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 type CallActionReferParams struct {
 	// The SIP URI to which the call will be referred to.
@@ -5794,8 +6173,8 @@ type CallActionSpeakParams struct {
 	//     `Max`, `TTS2`. Use `voice_settings` to configure `delivery_mode` (`STABLE`,
 	//     `BALANCED`, `CREATIVE`), supported by `TTS2` only.
 	//   - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`,
-	//     `s1`. `VoiceId` is a Fish Voice-Library reference ID.
+	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
+	//     `VoiceId` is a Fish Voice-Library reference ID.
 	//   - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
 	//     Supported model: `tts-rt-v2`. Browse the catalog via the
 	//     [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -6361,8 +6740,8 @@ type CallActionStartConversationRelayParams struct {
 	//     `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`,
 	//     `Max`, `TTS2`.
 	//   - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`,
-	//     `s1`. `VoiceId` is a Fish Voice-Library reference ID.
+	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
+	//     `VoiceId` is a Fish Voice-Library reference ID.
 	//   - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
 	//     Supported model: `tts-rt-v2`. Browse the catalog via the
 	//     [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -6413,10 +6792,10 @@ type CallActionStartConversationRelayParams struct {
 	// Engine to use for speech recognition. Legacy values `A` - `Google`, `B` -
 	// `Telnyx` are supported for backward compatibility. For Conversation Relay, use
 	// this field with `transcription_engine_config`; the `transcription` object is not
-	// supported.
-	//
-	// Any of "Google", "Telnyx", "Deepgram", "Azure", "xAI", "AssemblyAI",
-	// "Speechmatics", "Soniox", "A", "B".
+	// supported. Any other name is the unique name of a community-registered STT
+	// engine: its key goes in `transcription_engine_config.api_key_ref` and its model,
+	// if any, in `transcription_engine_config.transcription_model` — see
+	// [Community STT engines](/docs/voice/stt/community-engines).
 	TranscriptionEngine CallActionStartConversationRelayParamsTranscriptionEngine `json:"transcription_engine,omitzero"`
 	// Engine-specific transcription settings for Conversation Relay. This accepts the
 	// same provider-specific options used by the Call Transcription Start command,
@@ -6495,7 +6874,10 @@ func (r *CallActionStartConversationRelayParamsConversationRelaySettings) Unmars
 // Engine to use for speech recognition. Legacy values `A` - `Google`, `B` -
 // `Telnyx` are supported for backward compatibility. For Conversation Relay, use
 // this field with `transcription_engine_config`; the `transcription` object is not
-// supported.
+// supported. Any other name is the unique name of a community-registered STT
+// engine: its key goes in `transcription_engine_config.api_key_ref` and its model,
+// if any, in `transcription_engine_config.transcription_model` — see
+// [Community STT engines](/docs/voice/stt/community-engines).
 type CallActionStartConversationRelayParamsTranscriptionEngine string
 
 const (
@@ -7432,6 +7814,15 @@ type CallActionStartStreamingParams struct {
 	CommandID param.Opt[string] `json:"command_id,omitzero"`
 	// Enables Dialogflow for the current call. The default value is false.
 	EnableDialogflow param.Opt[bool] `json:"enable_dialogflow,omitzero"`
+	// Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops
+	// unexpectedly. A reconnect uses the same `stream_url`, including its query
+	// string, and the same authentication token. Telnyx currently makes up to 4
+	// connection attempts per disconnect, over several seconds. If the connection
+	// can't be restored, Telnyx sends a `streaming.failed` webhook and the call
+	// continues. When `false`, a disconnect ends the stream; if streaming had already
+	// started, Telnyx sends `streaming.stopped` instead of `streaming.failed`. See
+	// [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+	EnableReconnect param.Opt[bool] `json:"enable_reconnect,omitzero"`
 	// An authentication token to be sent as part of the WebSocket connection. Maximum
 	// length is 4000 characters.
 	StreamAuthToken param.Opt[string] `json:"stream_auth_token,omitzero"`

@@ -304,6 +304,15 @@ type CredentialConnection struct {
 	SipUriCallingPreference CredentialConnectionSipUriCallingPreference `json:"sip_uri_calling_preference"`
 	// Tags associated with the connection.
 	Tags []string `json:"tags"`
+	// Selects the caller ID presented to the destination of a SIP REFER transfer:
+	// from-transferee uses the number of the party being transferred, from-transferor
+	// the number of the party initiating the transfer. Defaults to from-transferee and
+	// returns the saved value. Only from-transferee and from-transferor are accepted;
+	// null and other values are rejected. This API provisions the preference; dialplan
+	// behavior is implemented separately.
+	//
+	// Any of "from-transferee", "from-transferor".
+	TransferCallerID CredentialConnectionTransferCallerID `json:"transfer_caller_id"`
 	// ISO-8601 formatted date indicating when the resource was updated.
 	UpdatedAt string `json:"updated_at"`
 	// The user name to be used as part of the credentials. Must be 4-32 characters
@@ -349,6 +358,7 @@ type CredentialConnection struct {
 		RtcpSettings                     respjson.Field
 		SipUriCallingPreference          respjson.Field
 		Tags                             respjson.Field
+		TransferCallerID                 respjson.Field
 		UpdatedAt                        respjson.Field
 		UserName                         respjson.Field
 		WebhookAPIVersion                respjson.Field
@@ -377,6 +387,19 @@ const (
 	CredentialConnectionSipUriCallingPreferenceDisabled     CredentialConnectionSipUriCallingPreference = "disabled"
 	CredentialConnectionSipUriCallingPreferenceUnrestricted CredentialConnectionSipUriCallingPreference = "unrestricted"
 	CredentialConnectionSipUriCallingPreferenceInternal     CredentialConnectionSipUriCallingPreference = "internal"
+)
+
+// Selects the caller ID presented to the destination of a SIP REFER transfer:
+// from-transferee uses the number of the party being transferred, from-transferor
+// the number of the party initiating the transfer. Defaults to from-transferee and
+// returns the saved value. Only from-transferee and from-transferor are accepted;
+// null and other values are rejected. This API provisions the preference; dialplan
+// behavior is implemented separately.
+type CredentialConnectionTransferCallerID string
+
+const (
+	CredentialConnectionTransferCallerIDFromTransferee CredentialConnectionTransferCallerID = "from-transferee"
+	CredentialConnectionTransferCallerIDFromTransferor CredentialConnectionTransferCallerID = "from-transferor"
 )
 
 // Determines which webhook format will be used, Telnyx API v1 or v2.
@@ -873,6 +896,15 @@ type CredentialConnectionNewParams struct {
 	SipUriCallingPreference CredentialConnectionNewParamsSipUriCallingPreference `json:"sip_uri_calling_preference,omitzero"`
 	// Tags associated with the connection.
 	Tags []string `json:"tags,omitzero"`
+	// Selects the caller ID presented to the destination of a SIP REFER transfer:
+	// from-transferee uses the number of the party being transferred, from-transferor
+	// the number of the party initiating the transfer. Optional; defaults to
+	// from-transferee when omitted on creation. Only from-transferee and
+	// from-transferor are accepted; null and other values are rejected. This API
+	// provisions the preference; dialplan behavior is implemented separately.
+	//
+	// Any of "from-transferee", "from-transferor".
+	TransferCallerID CredentialConnectionNewParamsTransferCallerID `json:"transfer_caller_id,omitzero"`
 	// Determines which webhook format will be used, Telnyx API v1, v2 or texml. Note -
 	// texml can only be set when the outbound object parameter call_parking_enabled is
 	// included and set to true.
@@ -901,6 +933,19 @@ const (
 	CredentialConnectionNewParamsSipUriCallingPreferenceDisabled     CredentialConnectionNewParamsSipUriCallingPreference = "disabled"
 	CredentialConnectionNewParamsSipUriCallingPreferenceUnrestricted CredentialConnectionNewParamsSipUriCallingPreference = "unrestricted"
 	CredentialConnectionNewParamsSipUriCallingPreferenceInternal     CredentialConnectionNewParamsSipUriCallingPreference = "internal"
+)
+
+// Selects the caller ID presented to the destination of a SIP REFER transfer:
+// from-transferee uses the number of the party being transferred, from-transferor
+// the number of the party initiating the transfer. Optional; defaults to
+// from-transferee when omitted on creation. Only from-transferee and
+// from-transferor are accepted; null and other values are rejected. This API
+// provisions the preference; dialplan behavior is implemented separately.
+type CredentialConnectionNewParamsTransferCallerID string
+
+const (
+	CredentialConnectionNewParamsTransferCallerIDFromTransferee CredentialConnectionNewParamsTransferCallerID = "from-transferee"
+	CredentialConnectionNewParamsTransferCallerIDFromTransferor CredentialConnectionNewParamsTransferCallerID = "from-transferor"
 )
 
 // Determines which webhook format will be used, Telnyx API v1, v2 or texml. Note -
@@ -1011,6 +1056,15 @@ type CredentialConnectionUpdateParams struct {
 	SipUriCallingPreference CredentialConnectionUpdateParamsSipUriCallingPreference `json:"sip_uri_calling_preference,omitzero"`
 	// Tags associated with the connection.
 	Tags []string `json:"tags,omitzero"`
+	// Selects the caller ID presented to the destination of a SIP REFER transfer:
+	// from-transferee uses the number of the party being transferred, from-transferor
+	// the number of the party initiating the transfer. Optional; omitting this field
+	// preserves the saved value. Only from-transferee and from-transferor are
+	// accepted; null and other values are rejected. This API provisions the
+	// preference; dialplan behavior is implemented separately.
+	//
+	// Any of "from-transferee", "from-transferor".
+	TransferCallerID CredentialConnectionUpdateParamsTransferCallerID `json:"transfer_caller_id,omitzero"`
 	// Determines which webhook format will be used, Telnyx API v1 or v2.
 	//
 	// Any of "1", "2".
@@ -1037,6 +1091,19 @@ const (
 	CredentialConnectionUpdateParamsSipUriCallingPreferenceDisabled     CredentialConnectionUpdateParamsSipUriCallingPreference = "disabled"
 	CredentialConnectionUpdateParamsSipUriCallingPreferenceUnrestricted CredentialConnectionUpdateParamsSipUriCallingPreference = "unrestricted"
 	CredentialConnectionUpdateParamsSipUriCallingPreferenceInternal     CredentialConnectionUpdateParamsSipUriCallingPreference = "internal"
+)
+
+// Selects the caller ID presented to the destination of a SIP REFER transfer:
+// from-transferee uses the number of the party being transferred, from-transferor
+// the number of the party initiating the transfer. Optional; omitting this field
+// preserves the saved value. Only from-transferee and from-transferor are
+// accepted; null and other values are rejected. This API provisions the
+// preference; dialplan behavior is implemented separately.
+type CredentialConnectionUpdateParamsTransferCallerID string
+
+const (
+	CredentialConnectionUpdateParamsTransferCallerIDFromTransferee CredentialConnectionUpdateParamsTransferCallerID = "from-transferee"
+	CredentialConnectionUpdateParamsTransferCallerIDFromTransferor CredentialConnectionUpdateParamsTransferCallerID = "from-transferor"
 )
 
 // Determines which webhook format will be used, Telnyx API v1 or v2.

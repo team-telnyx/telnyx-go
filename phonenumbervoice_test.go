@@ -53,7 +53,7 @@ func TestPhoneNumberVoiceUpdateWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		"1293384261075731499",
 		telnyx.PhoneNumberVoiceUpdateParams{
-			UpdateVoiceSettings: telnyx.UpdateVoiceSettingsParam{
+			NumbersUpdatePhoneNumberVoiceSettingsRequest: telnyx.NumbersUpdatePhoneNumberVoiceSettingsRequestParam{
 				CallForwarding: telnyx.CallForwardingParam{
 					CallForwardingEnabled: telnyx.Bool(true),
 					ForwardingType:        telnyx.CallForwardingForwardingTypeAlways,
@@ -64,12 +64,13 @@ func TestPhoneNumberVoiceUpdateWithOptionalParams(t *testing.T) {
 					InboundCallRecordingEnabled:  telnyx.Bool(true),
 					InboundCallRecordingFormat:   telnyx.CallRecordingInboundCallRecordingFormatWav,
 				},
-				CallerIDNameEnabled: telnyx.Bool(true),
+				CallerIDNameEnabled:    telnyx.Bool(true),
+				CallerIDNameLookupTier: telnyx.NumbersUpdatePhoneNumberVoiceSettingsRequestCallerIDNameLookupTierEnhanced,
 				CnamListing: telnyx.CnamListingParam{
 					CnamListingDetails: telnyx.String("example"),
 					CnamListingEnabled: telnyx.Bool(true),
 				},
-				InboundCallScreening: telnyx.UpdateVoiceSettingsInboundCallScreeningDisabled,
+				InboundCallScreening: telnyx.NumbersUpdatePhoneNumberVoiceSettingsRequestInboundCallScreeningDisabled,
 				MediaFeatures: telnyx.MediaFeaturesParam{
 					AcceptAnyRtpPacketsEnabled: telnyx.Bool(true),
 					RtpAutoAdjustEnabled:       telnyx.Bool(true),
@@ -77,7 +78,7 @@ func TestPhoneNumberVoiceUpdateWithOptionalParams(t *testing.T) {
 				},
 				TechPrefixEnabled:  telnyx.Bool(true),
 				TranslatedNumber:   telnyx.String("+13035559999"),
-				UsagePaymentMethod: telnyx.UpdateVoiceSettingsUsagePaymentMethodPayPerMinute,
+				UsagePaymentMethod: telnyx.NumbersUpdatePhoneNumberVoiceSettingsRequestUsagePaymentMethodPayPerMinute,
 			},
 		},
 	)
