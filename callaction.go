@@ -6766,6 +6766,14 @@ type CallActionStartConversationRelayParams struct {
 	// `assistant.dynamic_variables`. If `assistant.dynamic_variables` is also present,
 	// these values are merged in.
 	CustomParameters map[string]any `json:"custom_parameters,omitzero"`
+	// An opt-in array of outbound WebSocket message streams to subscribe to.
+	// Recognized values are `speaker-events` (sends `agentSpeaking` and
+	// `clientSpeaking` messages) and `tokens-played` (sends `tokensPlayed` messages
+	// carrying the text just played over text-to-speech). When omitted, none of these
+	// messages are sent. Unrecognized values are accepted and ignored. (The TeXML
+	// `<ConversationRelay events="...">` attribute accepts the equivalent
+	// space-separated string, which is normalized to this array.)
+	Events []string `json:"events,omitzero"`
 	// Controls when caller input can interrupt assistant speech. `any` allows speech
 	// or DTMF interruptions; `none` disables interruptions; `speech` allows speech
 	// only; `dtmf` allows DTMF only.
@@ -6846,6 +6854,14 @@ type CallActionStartConversationRelayParamsConversationRelaySettings struct {
 	URL string `json:"url" api:"required"`
 	// Whether to enable DTMF detection during the relay session.
 	DtmfDetection param.Opt[bool] `json:"dtmf_detection,omitzero"`
+	// An opt-in array of outbound WebSocket message streams to subscribe to.
+	// Recognized values are `speaker-events` (sends `agentSpeaking` and
+	// `clientSpeaking` messages) and `tokens-played` (sends `tokensPlayed` messages
+	// carrying the text just played over text-to-speech). When omitted, none of these
+	// messages are sent. Unrecognized values are accepted and ignored. (The TeXML
+	// `<ConversationRelay events="...">` attribute accepts the equivalent
+	// space-separated string, which is normalized to this array.)
+	Events []string `json:"events,omitzero"`
 	// Controls when caller input can interrupt assistant speech. `any` allows speech
 	// or DTMF interruptions; `none` disables interruptions; `speech` allows speech
 	// only; `dtmf` allows DTMF only.

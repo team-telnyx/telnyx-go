@@ -110,7 +110,7 @@ func TestSttIntegrationUpdateWithOptionalParams(t *testing.T) {
 				SupportedEncodings:   []string{},
 				SupportedSampleRates: []int64{},
 				Visibility:           telnyx.CommunitySttEngineVisibilityPrivate,
-				WebsocketURL:         telnyx.String("websocket_url"),
+				WebsocketURL:         telnyx.String("wss://stt.example.com/stream"),
 			},
 		},
 	)
@@ -257,7 +257,7 @@ func TestSttIntegrationReplaceWithOptionalParams(t *testing.T) {
 				SupportedEncodings:   []string{},
 				SupportedSampleRates: []int64{},
 				Visibility:           telnyx.CommunitySttEngineVisibilityPrivate,
-				WebsocketURL:         telnyx.String("websocket_url"),
+				WebsocketURL:         telnyx.String("wss://stt.example.com/stream"),
 			},
 		},
 	)

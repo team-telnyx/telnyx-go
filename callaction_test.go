@@ -159,6 +159,7 @@ func TestCallActionAnswerWithOptionalParams(t *testing.T) {
 					"customer_id": "bar",
 				},
 				DtmfDetection:         telnyx.Bool(true),
+				Events:                []string{"speaker-events", "tokens-played"},
 				Greeting:              telnyx.String("Hi! Ask me anything!"),
 				Interruptible:         telnyx.ConversationRelayInterruptibleSpeech,
 				InterruptibleGreeting: telnyx.ConversationRelayInterruptibleDtmf,
@@ -1188,6 +1189,7 @@ func TestCallActionStartConversationRelayWithOptionalParams(t *testing.T) {
 			ConversationRelaySettings: telnyx.CallActionStartConversationRelayParamsConversationRelaySettings{
 				URL:                   "wss://example.com/conversation-relay",
 				DtmfDetection:         telnyx.Bool(true),
+				Events:                []string{"speaker-events", "tokens-played"},
 				Interruptible:         telnyx.ConversationRelayInterruptibleSpeech,
 				InterruptibleGreeting: telnyx.ConversationRelayInterruptibleDtmf,
 				Languages: []telnyx.ConversationRelayLanguageParam{{
@@ -1215,6 +1217,7 @@ func TestCallActionStartConversationRelayWithOptionalParams(t *testing.T) {
 				"customer_id": "bar",
 			},
 			DtmfDetection:         telnyx.Bool(true),
+			Events:                []string{"speaker-events", "tokens-played"},
 			Greeting:              telnyx.String("Hi! Ask me anything!"),
 			Interruptible:         telnyx.ConversationRelayInterruptibleSpeech,
 			InterruptibleGreeting: telnyx.ConversationRelayInterruptibleDtmf,

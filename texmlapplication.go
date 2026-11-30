@@ -651,16 +651,16 @@ func (r TexmlApplicationListParamsFilter) URLQuery() (v url.Values, err error) {
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type TexmlApplicationListParamsFilterFriendlyNameUnion struct {
-	OfString                                              param.Opt[string]                                         `query:",omitzero,inline"`
-	OfTexmlApplicationListsFilterFriendlyNameUnionMember1 *TexmlApplicationListParamsFilterFriendlyNameUnionMember1 `query:",omitzero,inline"`
+	OfString       param.Opt[string]                                         `query:",omitzero,inline"`
+	OfUnionMember1 *TexmlApplicationListParamsFilterFriendlyNameUnionMember1 `query:",omitzero,inline"`
 	paramUnion
 }
 
 func (u *TexmlApplicationListParamsFilterFriendlyNameUnion) asAny() any {
 	if !param.IsOmitted(u.OfString) {
 		return &u.OfString.Value
-	} else if !param.IsOmitted(u.OfTexmlApplicationListsFilterFriendlyNameUnionMember1) {
-		return u.OfTexmlApplicationListsFilterFriendlyNameUnionMember1
+	} else if !param.IsOmitted(u.OfUnionMember1) {
+		return u.OfUnionMember1
 	}
 	return nil
 }

@@ -495,6 +495,14 @@ type ConversationRelayEmbeddedConfigParam struct {
 	// Custom key-value parameters forwarded to the relay session as assistant dynamic
 	// variables.
 	CustomParameters map[string]any `json:"custom_parameters,omitzero"`
+	// An opt-in array of outbound WebSocket message streams to subscribe to.
+	// Recognized values are `speaker-events` (sends `agentSpeaking` and
+	// `clientSpeaking` messages) and `tokens-played` (sends `tokensPlayed` messages
+	// carrying the text just played over text-to-speech). When omitted, none of these
+	// messages are sent. Unrecognized values are accepted and ignored. (The TeXML
+	// `<ConversationRelay events="...">` attribute accepts the equivalent
+	// space-separated string, which is normalized to this array.)
+	Events []string `json:"events,omitzero"`
 	// Controls when caller input can interrupt assistant speech. `any` allows speech
 	// or DTMF interruptions; `none` disables interruptions; `speech` allows speech
 	// only; `dtmf` allows DTMF only.

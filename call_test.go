@@ -162,6 +162,7 @@ func TestCallDialWithOptionalParams(t *testing.T) {
 				"customer_id": "bar",
 			},
 			DtmfDetection:         telnyx.Bool(true),
+			Events:                []string{"speaker-events", "tokens-played"},
 			Greeting:              telnyx.String("Hi! Ask me anything!"),
 			Interruptible:         telnyx.ConversationRelayInterruptibleSpeech,
 			InterruptibleGreeting: telnyx.ConversationRelayInterruptibleDtmf,
