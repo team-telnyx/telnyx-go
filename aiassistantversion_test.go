@@ -537,6 +537,7 @@ func TestAIAssistantVersionUpdateWithOptionalParams(t *testing.T) {
 						Channels:              "single",
 						Enabled:               telnyx.Bool(true),
 						Format:                "wav",
+						Redaction:             []string{"pci", "pii"},
 						StopOnConversationEnd: telnyx.Bool(true),
 					},
 					SendMessageHistoryUpdates:       telnyx.Bool(true),
