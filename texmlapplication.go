@@ -651,25 +651,25 @@ func (r TexmlApplicationListParamsFilter) URLQuery() (v url.Values, err error) {
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type TexmlApplicationListParamsFilterFriendlyNameUnion struct {
-	OfString       param.Opt[string]                                         `query:",omitzero,inline"`
-	OfUnionMember1 *TexmlApplicationListParamsFilterFriendlyNameUnionMember1 `query:",omitzero,inline"`
+	OfString    param.Opt[string]                                      `query:",omitzero,inline"`
+	OfOperators *TexmlApplicationListParamsFilterFriendlyNameOperators `query:",omitzero,inline"`
 	paramUnion
 }
 
 func (u *TexmlApplicationListParamsFilterFriendlyNameUnion) asAny() any {
 	if !param.IsOmitted(u.OfString) {
 		return &u.OfString.Value
-	} else if !param.IsOmitted(u.OfUnionMember1) {
-		return u.OfUnionMember1
+	} else if !param.IsOmitted(u.OfOperators) {
+		return u.OfOperators
 	}
 	return nil
 }
 
 func init() {
-	apijson.RegisterUnion[TexmlApplicationListParamsFilterFriendlyNameUnion]("", apijson.Variant[TexmlApplicationListParamsFilterFriendlyNameUnionMember1](gjson.JSON))
+	apijson.RegisterUnion[TexmlApplicationListParamsFilterFriendlyNameUnion]("", apijson.Variant[TexmlApplicationListParamsFilterFriendlyNameOperators](gjson.JSON))
 }
 
-type TexmlApplicationListParamsFilterFriendlyNameUnionMember1 struct {
+type TexmlApplicationListParamsFilterFriendlyNameOperators struct {
 	// If present, applications with <code>friendly_name</code> containing the given
 	// value will be returned. Matching is not case-sensitive.
 	Contains param.Opt[string] `query:"contains,omitzero" json:"-"`
@@ -678,9 +678,9 @@ type TexmlApplicationListParamsFilterFriendlyNameUnionMember1 struct {
 	paramObj
 }
 
-// URLQuery serializes [TexmlApplicationListParamsFilterFriendlyNameUnionMember1]'s
+// URLQuery serializes [TexmlApplicationListParamsFilterFriendlyNameOperators]'s
 // query parameters as `url.Values`.
-func (r TexmlApplicationListParamsFilterFriendlyNameUnionMember1) URLQuery() (v url.Values, err error) {
+func (r TexmlApplicationListParamsFilterFriendlyNameOperators) URLQuery() (v url.Values, err error) {
 	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
 		ArrayFormat:  apiquery.ArrayQueryFormatComma,
 		NestedFormat: apiquery.NestedQueryFormatBrackets,

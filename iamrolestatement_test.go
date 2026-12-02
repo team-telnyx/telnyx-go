@@ -31,7 +31,10 @@ func TestIamRoleStatementNewWithOptionalParams(t *testing.T) {
 		"8c4a9715-0246-4c6f-9eca-390e13bd8af0",
 		telnyx.IamRoleStatementNewParams{
 			Actions: []string{"phone_numbers.list", "number_order.create", "number.update"},
-			Effect:  telnyx.IamRoleStatementNewParamsEffectAllow,
+			Conditions: telnyx.IamRoleStatementConditionsParam{
+				IP: []string{"string"},
+			},
+			Effect: telnyx.IamRoleStatementNewParamsEffectAllow,
 		},
 	)
 	if err != nil {
@@ -43,7 +46,7 @@ func TestIamRoleStatementNewWithOptionalParams(t *testing.T) {
 	}
 }
 
-func TestIamRoleStatementUpdate(t *testing.T) {
+func TestIamRoleStatementUpdateWithOptionalParams(t *testing.T) {
 	t.Skip("Mock server tests are disabled")
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
@@ -63,6 +66,9 @@ func TestIamRoleStatementUpdate(t *testing.T) {
 			RoleID:  "8c4a9715-0246-4c6f-9eca-390e13bd8af0",
 			Actions: []string{"number.*", "number_order.*", "phone_numbers.list"},
 			Effect:  telnyx.IamRoleStatementUpdateParamsEffectAllow,
+			Conditions: telnyx.IamRoleStatementConditionsParam{
+				IP: []string{"string"},
+			},
 		},
 	)
 	if err != nil {

@@ -92,7 +92,9 @@ func (r *MobilePhoneNumberService) ListAutoPaging(ctx context.Context, query Mob
 
 type MobilePhoneNumber struct {
 	// Identifies the resource.
-	ID             string                          `json:"id"`
+	ID string `json:"id"`
+	// The call forwarding settings for this mobile phone number. Call forwarding is
+	// the same feature as on SIP trunking phone numbers.
 	CallForwarding MobilePhoneNumberCallForwarding `json:"call_forwarding"`
 	CallRecording  MobilePhoneNumberCallRecording  `json:"call_recording"`
 	// Indicates if caller ID name is enabled.
@@ -169,11 +171,20 @@ func (r *MobilePhoneNumber) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// The call forwarding settings for this mobile phone number. Call forwarding is
+// the same feature as on SIP trunking phone numbers.
 type MobilePhoneNumberCallForwarding struct {
+	// Indicates whether call forwarding is enabled for this number. Call forwarding
+	// takes effect when forwards_to and forwarding_type are set.
 	CallForwardingEnabled bool `json:"call_forwarding_enabled"`
+	// Call forwarding type. 'forwards_to' must be set for this to have an effect.
+	//
 	// Any of "always", "on-failure".
 	ForwardingType string `json:"forwarding_type" api:"nullable"`
-	ForwardsTo     string `json:"forwards_to" api:"nullable"`
+	// The phone number to which inbound calls to this number are forwarded. Inbound
+	// calls will not be forwarded if this field is left blank. If set, must be a
+	// +E.164-formatted phone number.
+	ForwardsTo string `json:"forwards_to" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		CallForwardingEnabled respjson.Field
@@ -322,14 +333,16 @@ func (r *MobilePhoneNumberUpdateResponse) UnmarshalJSON(data []byte) error {
 }
 
 type MobilePhoneNumberUpdateParams struct {
-	ConnectionID        param.Opt[string]                           `json:"connection_id,omitzero"`
-	CustomerReference   param.Opt[string]                           `json:"customer_reference,omitzero"`
-	CallerIDNameEnabled param.Opt[bool]                             `json:"caller_id_name_enabled,omitzero"`
-	NoiseSuppression    param.Opt[bool]                             `json:"noise_suppression,omitzero"`
-	CallForwarding      MobilePhoneNumberUpdateParamsCallForwarding `json:"call_forwarding,omitzero"`
-	CallRecording       MobilePhoneNumberUpdateParamsCallRecording  `json:"call_recording,omitzero"`
-	CnamListing         MobilePhoneNumberUpdateParamsCnamListing    `json:"cnam_listing,omitzero"`
-	Inbound             MobilePhoneNumberUpdateParamsInbound        `json:"inbound,omitzero"`
+	ConnectionID        param.Opt[string] `json:"connection_id,omitzero"`
+	CustomerReference   param.Opt[string] `json:"customer_reference,omitzero"`
+	CallerIDNameEnabled param.Opt[bool]   `json:"caller_id_name_enabled,omitzero"`
+	NoiseSuppression    param.Opt[bool]   `json:"noise_suppression,omitzero"`
+	// The call forwarding settings for this mobile phone number. Call forwarding is
+	// the same feature as on SIP trunking phone numbers.
+	CallForwarding MobilePhoneNumberUpdateParamsCallForwarding `json:"call_forwarding,omitzero"`
+	CallRecording  MobilePhoneNumberUpdateParamsCallRecording  `json:"call_recording,omitzero"`
+	CnamListing    MobilePhoneNumberUpdateParamsCnamListing    `json:"cnam_listing,omitzero"`
+	Inbound        MobilePhoneNumberUpdateParamsInbound        `json:"inbound,omitzero"`
 	// Any of "disabled", "reject_calls", "flag_calls".
 	InboundCallScreening MobilePhoneNumberUpdateParamsInboundCallScreening `json:"inbound_call_screening,omitzero"`
 	Outbound             MobilePhoneNumberUpdateParamsOutbound             `json:"outbound,omitzero"`
@@ -345,9 +358,18 @@ func (r *MobilePhoneNumberUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// The call forwarding settings for this mobile phone number. Call forwarding is
+// the same feature as on SIP trunking phone numbers.
 type MobilePhoneNumberUpdateParamsCallForwarding struct {
-	ForwardsTo            param.Opt[string] `json:"forwards_to,omitzero"`
-	CallForwardingEnabled param.Opt[bool]   `json:"call_forwarding_enabled,omitzero"`
+	// The phone number to which inbound calls to this number are forwarded. Inbound
+	// calls will not be forwarded if this field is left blank. If set, must be a
+	// +E.164-formatted phone number.
+	ForwardsTo param.Opt[string] `json:"forwards_to,omitzero"`
+	// Indicates whether call forwarding is enabled for this number. Call forwarding
+	// takes effect when forwards_to and forwarding_type are set.
+	CallForwardingEnabled param.Opt[bool] `json:"call_forwarding_enabled,omitzero"`
+	// Call forwarding type. 'forwards_to' must be set for this to have an effect.
+	//
 	// Any of "always", "on-failure".
 	ForwardingType string `json:"forwarding_type,omitzero"`
 	paramObj
