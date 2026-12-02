@@ -4,6 +4,7 @@ package telnyx
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -45,8 +46,10 @@ func NewIamRoleStatementService(opts ...option.RequestOption) (r IamRoleStatemen
 // `deny`, and a list of actions: exact action IDs, wildcards such as
 // `number_order.*`, or `*`. Every entry must match the catalog, and there is no
 // upper limit on the number of entries. A role can hold both an allow and a deny,
-// such as an allow of `number.*` and a deny of `number.delete`. A change applies
-// to new requests within five seconds.
+// such as an allow of `number.*` and a deny of `number.delete`. A statement can
+// also carry `conditions.ip`, a list of IPv4 or IPv6 addresses or CIDR ranges, and
+// then applies only to requests from those addresses. A change applies to new
+// requests within five seconds.
 //
 // Only the organization owner can call this endpoint. Its action is
 // `iam_roles.update`. Other users and service account tokens get `403`.
@@ -61,8 +64,9 @@ func (r *IamRoleStatementService) New(ctx context.Context, roleID string, body I
 	return res, err
 }
 
-// Replaces a statement's effect and actions. Both are required. A change applies
-// to new requests within five seconds.
+// Replaces a statement's effect, actions, and conditions. `effect` and `actions`
+// are required, and leaving out `conditions` clears them. A change applies to new
+// requests within five seconds.
 //
 // Only the organization owner can call this endpoint. Its action is
 // `iam_roles.update`. Other users and service account tokens get `403`.
@@ -138,6 +142,9 @@ type IamRoleStatement struct {
 	ID string `json:"id" api:"required" format:"uuid"`
 	// Action IDs, wildcards such as `number_order.*`, or `*`.
 	Actions []string `json:"actions" api:"required"`
+	// The statement's conditions. `ip` is `null` when the statement has no IP
+	// condition.
+	Conditions IamRoleStatementConditions `json:"conditions" api:"required"`
 	// When the statement was created.
 	CreatedAt time.Time `json:"created_at" api:"required" format:"date-time"`
 	// Whether the statement allows or denies its actions.
@@ -156,6 +163,7 @@ type IamRoleStatement struct {
 	JSON struct {
 		ID          respjson.Field
 		Actions     respjson.Field
+		Conditions  respjson.Field
 		CreatedAt   respjson.Field
 		Effect      respjson.Field
 		RecordType  respjson.Field
@@ -187,6 +195,53 @@ const (
 	IamRoleStatementRecordTypeIamRoleStatement IamRoleStatementRecordType = "iam_role_statement"
 )
 
+// Conditions a request must meet for the statement to apply to it.
+type IamRoleStatementConditions struct {
+	// IPv4 or IPv6 addresses or CIDR ranges, such as `203.0.113.0/24`. The statement
+	// applies only to requests from one of them. A bare address is a single host.
+	// `null` means no IP condition.
+	IP []string `json:"ip" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		IP          respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r IamRoleStatementConditions) RawJSON() string { return r.JSON.raw }
+func (r *IamRoleStatementConditions) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this IamRoleStatementConditions to a
+// IamRoleStatementConditionsParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// IamRoleStatementConditionsParam.Overrides()
+func (r IamRoleStatementConditions) ToParam() IamRoleStatementConditionsParam {
+	return param.Override[IamRoleStatementConditionsParam](json.RawMessage(r.RawJSON()))
+}
+
+// Conditions a request must meet for the statement to apply to it.
+type IamRoleStatementConditionsParam struct {
+	// IPv4 or IPv6 addresses or CIDR ranges, such as `203.0.113.0/24`. The statement
+	// applies only to requests from one of them. A bare address is a single host.
+	// `null` means no IP condition.
+	IP []string `json:"ip,omitzero"`
+	paramObj
+}
+
+func (r IamRoleStatementConditionsParam) MarshalJSON() (data []byte, err error) {
+	type shadow IamRoleStatementConditionsParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *IamRoleStatementConditionsParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type IamRoleStatementResponse struct {
 	Data IamRoleStatement `json:"data" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -208,6 +263,8 @@ type IamRoleStatementNewParams struct {
 	// which covers every action ID that starts with `number_order.`, or `*`, which
 	// covers every action. Every entry must match the catalog. Duplicates are removed.
 	Actions []string `json:"actions,omitzero" api:"required"`
+	// Optional conditions. Without them, the statement applies to every request.
+	Conditions IamRoleStatementConditionsParam `json:"conditions,omitzero"`
 	// Whether the statement allows or denies its actions.
 	//
 	// Any of "allow", "deny".
@@ -241,6 +298,8 @@ type IamRoleStatementUpdateParams struct {
 	//
 	// Any of "allow", "deny".
 	Effect IamRoleStatementUpdateParamsEffect `json:"effect,omitzero" api:"required"`
+	// Optional conditions. Leaving them out clears the statement's conditions.
+	Conditions IamRoleStatementConditionsParam `json:"conditions,omitzero"`
 	paramObj
 }
 

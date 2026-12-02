@@ -775,26 +775,26 @@ const (
 )
 
 // MessagingInboundMessagePayloadToUnion contains all possible properties and
-// values from [[]MessagingInboundMessagePayloadToUnionMember0Item], [string].
+// values from [[]MessagingInboundMessagePayloadToRecipientListItem], [string].
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 //
 // If the underlying value is not a json object, one of the following properties
-// will be valid: OfUnionMember0 OfString]
+// will be valid: OfRecipientList OfString]
 type MessagingInboundMessagePayloadToUnion struct {
 	// This field will be present if the value is a
-	// [[]MessagingInboundMessagePayloadToUnionMember0Item] instead of an object.
-	OfUnionMember0 []MessagingInboundMessagePayloadToUnionMember0Item `json:",inline"`
+	// [[]MessagingInboundMessagePayloadToRecipientListItem] instead of an object.
+	OfRecipientList []MessagingInboundMessagePayloadToRecipientListItem `json:",inline"`
 	// This field will be present if the value is a [string] instead of an object.
 	OfString string `json:",inline"`
 	JSON     struct {
-		OfUnionMember0 respjson.Field
-		OfString       respjson.Field
-		raw            string
+		OfRecipientList respjson.Field
+		OfString        respjson.Field
+		raw             string
 	} `json:"-"`
 }
 
-func (u MessagingInboundMessagePayloadToUnion) AsUnionMember0() (v []MessagingInboundMessagePayloadToUnionMember0Item) {
+func (u MessagingInboundMessagePayloadToUnion) AsRecipientList() (v []MessagingInboundMessagePayloadToRecipientListItem) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -811,7 +811,7 @@ func (r *MessagingInboundMessagePayloadToUnion) UnmarshalJSON(data []byte) error
 	return apijson.UnmarshalRoot(data, r)
 }
 
-type MessagingInboundMessagePayloadToUnionMember0Item struct {
+type MessagingInboundMessagePayloadToRecipientListItem struct {
 	// RCS agent identifier.
 	AgentID string `json:"agent_id"`
 	// RCS agent name.
@@ -841,8 +841,8 @@ type MessagingInboundMessagePayloadToUnionMember0Item struct {
 }
 
 // Returns the unmodified JSON received from the API
-func (r MessagingInboundMessagePayloadToUnionMember0Item) RawJSON() string { return r.JSON.raw }
-func (r *MessagingInboundMessagePayloadToUnionMember0Item) UnmarshalJSON(data []byte) error {
+func (r MessagingInboundMessagePayloadToRecipientListItem) RawJSON() string { return r.JSON.raw }
+func (r *MessagingInboundMessagePayloadToRecipientListItem) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -3283,19 +3283,19 @@ func (r *MessageGetResponseDataUnionMedia) UnmarshalJSON(data []byte) error {
 // [MessageGetResponseDataUnion].
 //
 // If the underlying value is not a json object, one of the following properties
-// will be valid: OfOutboundMessagePayloadToArray OfUnionMember0 OfString]
+// will be valid: OfOutboundMessagePayloadToArray OfRecipientList OfString]
 type MessageGetResponseDataUnionTo struct {
 	// This field will be present if the value is a [[]OutboundMessagePayloadTo]
 	// instead of an object.
 	OfOutboundMessagePayloadToArray []OutboundMessagePayloadTo `json:",inline"`
 	// This field will be present if the value is a
-	// [[]MessagingInboundMessagePayloadToUnionMember0Item] instead of an object.
-	OfUnionMember0 []MessagingInboundMessagePayloadToUnionMember0Item `json:",inline"`
+	// [[]MessagingInboundMessagePayloadToRecipientListItem] instead of an object.
+	OfRecipientList []MessagingInboundMessagePayloadToRecipientListItem `json:",inline"`
 	// This field will be present if the value is a [string] instead of an object.
 	OfString string `json:",inline"`
 	JSON     struct {
 		OfOutboundMessagePayloadToArray respjson.Field
-		OfUnionMember0                  respjson.Field
+		OfRecipientList                 respjson.Field
 		OfString                        respjson.Field
 		raw                             string
 	} `json:"-"`

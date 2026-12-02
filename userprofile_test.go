@@ -69,7 +69,6 @@ func TestUserProfilePatchAllWithOptionalParams(t *testing.T) {
 		LowBalanceThresholdAmount:                           telnyx.Float(10),
 		NotifyOnInvoiceAvailable:                            telnyx.Bool(true),
 		NotifyOnInvoicePayment:                              telnyx.Bool(false),
-		NpacUser:                                            telnyx.Bool(false),
 		OnboardingBuildMethod:                               []string{"API"},
 		OnboardingIndustries:                                []string{"software"},
 		OnboardingMonthlyBudget:                             []string{"1000-5000"},

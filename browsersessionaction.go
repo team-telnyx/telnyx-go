@@ -480,36 +480,36 @@ func (r *WaitForActionParam) UnmarshalJSON(data []byte) error {
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type WaitForActionConditionUnionParam struct {
-	OfUnionMember0 *WaitForActionConditionUnionMember0Param `json:",omitzero,inline"`
-	OfUnionMember1 *WaitForActionConditionUnionMember1Param `json:",omitzero,inline"`
-	OfUnionMember2 *WaitForActionConditionUnionMember2Param `json:",omitzero,inline"`
-	OfUnionMember3 *WaitForActionConditionUnionMember3Param `json:",omitzero,inline"`
+	OfURLPattern *WaitForActionConditionURLPatternParam `json:",omitzero,inline"`
+	OfRef        *WaitForActionConditionRefParam        `json:",omitzero,inline"`
+	OfText       *WaitForActionConditionTextParam       `json:",omitzero,inline"`
+	OfDomStable  *WaitForActionConditionDomStableParam  `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u WaitForActionConditionUnionParam) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfUnionMember0, u.OfUnionMember1, u.OfUnionMember2, u.OfUnionMember3)
+	return param.MarshalUnion(u, u.OfURLPattern, u.OfRef, u.OfText, u.OfDomStable)
 }
 func (u *WaitForActionConditionUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
 }
 
 func (u *WaitForActionConditionUnionParam) asAny() any {
-	if !param.IsOmitted(u.OfUnionMember0) {
-		return u.OfUnionMember0
-	} else if !param.IsOmitted(u.OfUnionMember1) {
-		return u.OfUnionMember1
-	} else if !param.IsOmitted(u.OfUnionMember2) {
-		return u.OfUnionMember2
-	} else if !param.IsOmitted(u.OfUnionMember3) {
-		return u.OfUnionMember3
+	if !param.IsOmitted(u.OfURLPattern) {
+		return u.OfURLPattern
+	} else if !param.IsOmitted(u.OfRef) {
+		return u.OfRef
+	} else if !param.IsOmitted(u.OfText) {
+		return u.OfText
+	} else if !param.IsOmitted(u.OfDomStable) {
+		return u.OfDomStable
 	}
 	return nil
 }
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u WaitForActionConditionUnionParam) GetPattern() *string {
-	if vt := u.OfUnionMember0; vt != nil {
+	if vt := u.OfURLPattern; vt != nil {
 		return &vt.Pattern
 	}
 	return nil
@@ -517,7 +517,7 @@ func (u WaitForActionConditionUnionParam) GetPattern() *string {
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u WaitForActionConditionUnionParam) GetObservationID() *string {
-	if vt := u.OfUnionMember1; vt != nil {
+	if vt := u.OfRef; vt != nil {
 		return &vt.ObservationID
 	}
 	return nil
@@ -525,7 +525,7 @@ func (u WaitForActionConditionUnionParam) GetObservationID() *string {
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u WaitForActionConditionUnionParam) GetRef() *string {
-	if vt := u.OfUnionMember1; vt != nil {
+	if vt := u.OfRef; vt != nil {
 		return &vt.Ref
 	}
 	return nil
@@ -533,7 +533,7 @@ func (u WaitForActionConditionUnionParam) GetRef() *string {
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u WaitForActionConditionUnionParam) GetText() *string {
-	if vt := u.OfUnionMember2; vt != nil {
+	if vt := u.OfText; vt != nil {
 		return &vt.Text
 	}
 	return nil
@@ -541,13 +541,13 @@ func (u WaitForActionConditionUnionParam) GetText() *string {
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u WaitForActionConditionUnionParam) GetKind() *string {
-	if vt := u.OfUnionMember0; vt != nil {
+	if vt := u.OfURLPattern; vt != nil {
 		return (*string)(&vt.Kind)
-	} else if vt := u.OfUnionMember1; vt != nil {
+	} else if vt := u.OfRef; vt != nil {
 		return (*string)(&vt.Kind)
-	} else if vt := u.OfUnionMember2; vt != nil {
+	} else if vt := u.OfText; vt != nil {
 		return (*string)(&vt.Kind)
-	} else if vt := u.OfUnionMember3; vt != nil {
+	} else if vt := u.OfDomStable; vt != nil {
 		return (*string)(&vt.Kind)
 	}
 	return nil
@@ -556,31 +556,31 @@ func (u WaitForActionConditionUnionParam) GetKind() *string {
 func init() {
 	apijson.RegisterUnion[WaitForActionConditionUnionParam](
 		"",
-		apijson.Variant[WaitForActionConditionUnionMember0Param](gjson.JSON),
-		apijson.Variant[WaitForActionConditionUnionMember1Param](gjson.JSON),
-		apijson.Variant[WaitForActionConditionUnionMember2Param](gjson.JSON),
-		apijson.Variant[WaitForActionConditionUnionMember3Param](gjson.JSON),
+		apijson.Variant[WaitForActionConditionURLPatternParam](gjson.JSON),
+		apijson.Variant[WaitForActionConditionRefParam](gjson.JSON),
+		apijson.Variant[WaitForActionConditionTextParam](gjson.JSON),
+		apijson.Variant[WaitForActionConditionDomStableParam](gjson.JSON),
 	)
 }
 
 // The properties Kind, Pattern are required.
-type WaitForActionConditionUnionMember0Param struct {
+type WaitForActionConditionURLPatternParam struct {
 	Pattern string `json:"pattern" api:"required"`
 	// This field can be elided, and will marshal its zero value as "url_pattern".
 	Kind constant.URLPattern `json:"kind" default:"url_pattern"`
 	paramObj
 }
 
-func (r WaitForActionConditionUnionMember0Param) MarshalJSON() (data []byte, err error) {
-	type shadow WaitForActionConditionUnionMember0Param
+func (r WaitForActionConditionURLPatternParam) MarshalJSON() (data []byte, err error) {
+	type shadow WaitForActionConditionURLPatternParam
 	return param.MarshalObject(r, (*shadow)(&r))
 }
-func (r *WaitForActionConditionUnionMember0Param) UnmarshalJSON(data []byte) error {
+func (r *WaitForActionConditionURLPatternParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
 // The properties Kind, ObservationID, Ref are required.
-type WaitForActionConditionUnionMember1Param struct {
+type WaitForActionConditionRefParam struct {
 	ObservationID string `json:"observation_id" api:"required"`
 	Ref           string `json:"ref" api:"required"`
 	// This field can be elided, and will marshal its zero value as "ref".
@@ -588,48 +588,48 @@ type WaitForActionConditionUnionMember1Param struct {
 	paramObj
 }
 
-func (r WaitForActionConditionUnionMember1Param) MarshalJSON() (data []byte, err error) {
-	type shadow WaitForActionConditionUnionMember1Param
+func (r WaitForActionConditionRefParam) MarshalJSON() (data []byte, err error) {
+	type shadow WaitForActionConditionRefParam
 	return param.MarshalObject(r, (*shadow)(&r))
 }
-func (r *WaitForActionConditionUnionMember1Param) UnmarshalJSON(data []byte) error {
+func (r *WaitForActionConditionRefParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
 // The properties Kind, Text are required.
-type WaitForActionConditionUnionMember2Param struct {
+type WaitForActionConditionTextParam struct {
 	Text string `json:"text" api:"required"`
 	// This field can be elided, and will marshal its zero value as "text".
 	Kind constant.Text `json:"kind" default:"text"`
 	paramObj
 }
 
-func (r WaitForActionConditionUnionMember2Param) MarshalJSON() (data []byte, err error) {
-	type shadow WaitForActionConditionUnionMember2Param
+func (r WaitForActionConditionTextParam) MarshalJSON() (data []byte, err error) {
+	type shadow WaitForActionConditionTextParam
 	return param.MarshalObject(r, (*shadow)(&r))
 }
-func (r *WaitForActionConditionUnionMember2Param) UnmarshalJSON(data []byte) error {
+func (r *WaitForActionConditionTextParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-func NewWaitForActionConditionUnionMember3Param() WaitForActionConditionUnionMember3Param {
-	return WaitForActionConditionUnionMember3Param{
+func NewWaitForActionConditionDomStableParam() WaitForActionConditionDomStableParam {
+	return WaitForActionConditionDomStableParam{
 		Kind: "dom_stable",
 	}
 }
 
 // This struct has a constant value, construct it with
-// [NewWaitForActionConditionUnionMember3Param].
-type WaitForActionConditionUnionMember3Param struct {
+// [NewWaitForActionConditionDomStableParam].
+type WaitForActionConditionDomStableParam struct {
 	Kind constant.DomStable `json:"kind" default:"dom_stable"`
 	paramObj
 }
 
-func (r WaitForActionConditionUnionMember3Param) MarshalJSON() (data []byte, err error) {
-	type shadow WaitForActionConditionUnionMember3Param
+func (r WaitForActionConditionDomStableParam) MarshalJSON() (data []byte, err error) {
+	type shadow WaitForActionConditionDomStableParam
 	return param.MarshalObject(r, (*shadow)(&r))
 }
-func (r *WaitForActionConditionUnionMember3Param) UnmarshalJSON(data []byte) error {
+func (r *WaitForActionConditionDomStableParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

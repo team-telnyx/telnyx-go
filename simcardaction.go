@@ -712,8 +712,8 @@ type SimCardActionBulkEnableVoiceParams struct {
 	SimCardGroupID string `json:"sim_card_group_id" api:"required"`
 	// The identifier of the Mobile Voice Connection to associate with the SIM cards.
 	// The connection must be owned by the same user and of type
-	// <code>mobile_voice</code>. If omitted, voice is enabled without a connection
-	// association.
+	// <code>mobile_voice</code>. If omitted, a default Mobile Voice Connection is
+	// created and assigned automatically.
 	ConnectionID param.Opt[string] `json:"connection_id,omitzero"`
 	paramObj
 }
@@ -742,8 +742,8 @@ func (r *SimCardActionBulkSetPublicIPsParams) UnmarshalJSON(data []byte) error {
 type SimCardActionEnableVoiceParams struct {
 	// The identifier of the Mobile Voice Connection to associate with this SIM card.
 	// The connection must be owned by the same user and of type
-	// <code>mobile_voice</code>. If omitted, voice is enabled without a connection
-	// association.
+	// <code>mobile_voice</code>. If omitted, a default Mobile Voice Connection is
+	// created and assigned automatically.
 	ConnectionID param.Opt[string] `json:"connection_id,omitzero"`
 	paramObj
 }

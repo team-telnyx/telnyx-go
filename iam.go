@@ -38,6 +38,9 @@ type IamService struct {
 	ServiceAccounts IamServiceAccountService
 	// Whether the organization has enabled IAM.
 	Settings IamSettingService
+	// Statements on the whole organization that every request must pass while IAM is
+	// enabled, the owner's included.
+	Guardrail IamGuardrailService
 }
 
 // NewIamService generates a new service that applies the given options to each
@@ -52,6 +55,7 @@ func NewIamService(opts ...option.RequestOption) (r IamService) {
 	r.Roles = NewIamRoleService(opts...)
 	r.ServiceAccounts = NewIamServiceAccountService(opts...)
 	r.Settings = NewIamSettingService(opts...)
+	r.Guardrail = NewIamGuardrailService(opts...)
 	return
 }
 
@@ -61,10 +65,11 @@ func NewIamService(opts ...option.RequestOption) (r IamService) {
 //
 // The action is an exact action ID, and a wildcard or an unknown action answers
 // `422`. Explain decides for the principal, not for a credential, so it does not
-// apply an API key's scope. For a user other than the owner and one of the seven
-// actions a signed-in user always keeps, it answers `allow` whether or not IAM is
-// enabled. Explain does not check that the principal exists, so an unknown ID is
-// decided like a principal without grants.
+// apply an API key's scope. While the organization has enabled IAM, explain
+// applies the organization's guardrail, to the owner too. For a user other than
+// the owner and one of the seven actions a signed-in user always keeps, it answers
+// `allow` whether or not IAM is enabled. Explain does not check that the principal
+// exists, so an unknown ID is decided like a principal without grants.
 //
 // Only the organization owner can call this endpoint. Its action is `iam.explain`.
 // Other users and service account tokens get `403`.
@@ -109,9 +114,10 @@ func (r *IamService) GetAccessLogs(ctx context.Context, query IamGetAccessLogsPa
 // A simulate names 1 to 10 roles of the organization and 1 to 50 requests, each an
 // exact action ID. A role of another organization, a wildcard, or an unknown
 // action answers `422`. Simulate decides from the given roles only, so it applies
-// neither an API key's scope nor the actions a signed-in user always keeps. The
-// organization owner holds no roles, so the given roles do not change the owner's
-// decisions.
+// neither an API key's scope nor the actions a signed-in user always keeps. It
+// applies the organization's guardrail whether or not IAM is enabled, to the owner
+// too. The organization owner holds no roles, so the given roles do not change the
+// owner's decisions.
 //
 // Only the organization owner can call this endpoint. Its action is
 // `iam.simulate`. Other users and service account tokens get `403`.
@@ -140,9 +146,11 @@ type IamDecision struct {
 	Detail string `json:"detail" api:"required"`
 	// Why, as a code. `action_allowed` when the action is allowed, `action_denied`
 	// when a role denies it, and `action_not_granted` when no role allows it.
-	// `iam_disabled` when the organization has not enabled IAM, and
-	// `organization_owner` when the principal is the organization owner, who holds no
-	// roles.
+	// `guardrail_denied` when a statement of the organization's guardrail denies it,
+	// and `guardrail_not_allowed` when the guardrail has statements and none allows
+	// it. The guardrail applies to the organization owner too. `iam_disabled` when the
+	// organization has not enabled IAM, and `organization_owner` when the principal is
+	// the organization owner, who holds no roles.
 	Reason string `json:"reason" api:"required"`
 	// Identifies the type of the resource.
 	//
@@ -237,7 +245,8 @@ type IamGetAccessLogsResponseData struct {
 	// Any of "allow", "deny".
 	Decision string `json:"decision" api:"required"`
 	// Why, as a code, such as `action_allowed`, `action_denied`, `action_not_granted`,
-	// `credential_scope_denied`, or `credential_scope_not_allowed`.
+	// `credential_scope_denied`, `credential_scope_not_allowed`, `guardrail_denied`,
+	// or `guardrail_not_allowed`.
 	DecisionReason string `json:"decision_reason" api:"required"`
 	// The granted roles with a deny statement for the action.
 	DeniedRoleIDs []string `json:"denied_role_ids" api:"required" format:"uuid"`
@@ -349,6 +358,9 @@ type IamExplainParams struct {
 	//
 	// Any of "user", "service_account".
 	PrincipalType IamExplainParamsPrincipalType `json:"principal_type,omitzero" api:"required"`
+	// The client IPv4 or IPv6 address to decide for, without a CIDR prefix. Without
+	// it, a matching statement with an IP condition counts as a deny.
+	IP param.Opt[string] `json:"ip,omitzero"`
 	paramObj
 }
 
@@ -452,6 +464,9 @@ const (
 type IamSimulateParamsRequest struct {
 	// An exact action ID from the catalog. A wildcard is refused.
 	Action string `json:"action" api:"required"`
+	// The client IPv4 or IPv6 address to decide for, without a CIDR prefix. Without
+	// it, a matching statement with an IP condition counts as a deny.
+	IP param.Opt[string] `json:"ip,omitzero"`
 	paramObj
 }
 

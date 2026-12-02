@@ -14,7 +14,7 @@ import (
 	"github.com/team-telnyx/telnyx-go/v4/option"
 )
 
-func TestIamExplain(t *testing.T) {
+func TestIamExplainWithOptionalParams(t *testing.T) {
 	t.Skip("Mock server tests are disabled")
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
@@ -31,6 +31,7 @@ func TestIamExplain(t *testing.T) {
 		Action:        "number_order.create",
 		PrincipalID:   "e6cd1ff6-6e3a-4ff3-88d5-2234142c1df2",
 		PrincipalType: telnyx.IamExplainParamsPrincipalTypeServiceAccount,
+		IP:            telnyx.String("ip"),
 	})
 	if err != nil {
 		var apierr *telnyx.Error
@@ -95,8 +96,10 @@ func TestIamSimulate(t *testing.T) {
 		PrincipalType: telnyx.IamSimulateParamsPrincipalTypeUser,
 		Requests: []telnyx.IamSimulateParamsRequest{{
 			Action: "number_order.create",
+			IP:     telnyx.String("ip"),
 		}, {
 			Action: "number.delete",
+			IP:     telnyx.String("ip"),
 		}},
 		WithRoleIDs: []string{"8c4a9715-0246-4c6f-9eca-390e13bd8af0"},
 	})

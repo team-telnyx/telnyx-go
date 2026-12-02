@@ -44,7 +44,7 @@ func NewCustomerServiceRecordService(opts ...option.RequestOption) (r CustomerSe
 // Create a new customer service record for the provided phone number.
 func (r *CustomerServiceRecordService) New(ctx context.Context, body CustomerServiceRecordNewParams, opts ...option.RequestOption) (res *CustomerServiceRecordNewResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
-	path := "customer_service_records"
+	path := "porting/customer_service_records"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
 }
@@ -57,7 +57,7 @@ func (r *CustomerServiceRecordService) Get(ctx context.Context, customerServiceR
 		err = errors.New("missing required customer_service_record_id parameter")
 		return nil, err
 	}
-	path := fmt.Sprintf("customer_service_records/%s", url.PathEscape(customerServiceRecordID))
+	path := fmt.Sprintf("porting/customer_service_records/%s", url.PathEscape(customerServiceRecordID))
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
 	return res, err
 }
@@ -68,7 +68,7 @@ func (r *CustomerServiceRecordService) List(ctx context.Context, query CustomerS
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
-	path := "customer_service_records"
+	path := "porting/customer_service_records"
 	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, query, &res, opts...)
 	if err != nil {
 		return nil, err
@@ -90,7 +90,7 @@ func (r *CustomerServiceRecordService) ListAutoPaging(ctx context.Context, query
 // Verify the coverage for a list of phone numbers.
 func (r *CustomerServiceRecordService) VerifyPhoneNumberCoverage(ctx context.Context, body CustomerServiceRecordVerifyPhoneNumberCoverageParams, opts ...option.RequestOption) (res *CustomerServiceRecordVerifyPhoneNumberCoverageResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
-	path := "customer_service_records/phone_number_coverages"
+	path := "porting/customer_service_records/phone_number_coverages"
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
 }

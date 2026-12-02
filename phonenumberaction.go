@@ -75,6 +75,45 @@ func (r *PhoneNumberActionService) VerifyOwnership(ctx context.Context, body Pho
 	return res, err
 }
 
+// The emergency services settings for a phone number.
+type EmergencySettings struct {
+	// Identifies the address to be used with emergency services.
+	EmergencyAddressID string `json:"emergency_address_id"`
+	// Allows you to enable or disable emergency services on the phone number. In order
+	// to enable emergency services, you must also set an emergency_address_id.
+	EmergencyEnabled bool `json:"emergency_enabled"`
+	// Represents the state of the number regarding emergency activation.
+	//
+	// Any of "disabled", "active", "provisioning", "deprovisioning",
+	// "provisioning-failed".
+	EmergencyStatus EmergencySettingsEmergencyStatus `json:"emergency_status"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		EmergencyAddressID respjson.Field
+		EmergencyEnabled   respjson.Field
+		EmergencyStatus    respjson.Field
+		ExtraFields        map[string]respjson.Field
+		raw                string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r EmergencySettings) RawJSON() string { return r.JSON.raw }
+func (r *EmergencySettings) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Represents the state of the number regarding emergency activation.
+type EmergencySettingsEmergencyStatus string
+
+const (
+	EmergencySettingsEmergencyStatusDisabled           EmergencySettingsEmergencyStatus = "disabled"
+	EmergencySettingsEmergencyStatusActive             EmergencySettingsEmergencyStatus = "active"
+	EmergencySettingsEmergencyStatusProvisioning       EmergencySettingsEmergencyStatus = "provisioning"
+	EmergencySettingsEmergencyStatusDeprovisioning     EmergencySettingsEmergencyStatus = "deprovisioning"
+	EmergencySettingsEmergencyStatusProvisioningFailed EmergencySettingsEmergencyStatus = "provisioning-failed"
+)
+
 type NumbersPhoneNumberWithVoiceSettings struct {
 	// Identifies the type of resource.
 	ID string `json:"id"`
@@ -91,14 +130,16 @@ type NumbersPhoneNumberWithVoiceSettings struct {
 	//
 	// Any of "standard", "enhanced".
 	CallerIDNameLookupTier NumbersPhoneNumberWithVoiceSettingsCallerIDNameLookupTier `json:"caller_id_name_lookup_tier"`
-	// The CNAM listing settings for a phone number.
-	CnamListing CnamListing `json:"cnam_listing"`
+	// The CNAM listing settings for a phone number. See the
+	// [Caller ID & CNAM guide](https://developers.telnyx.com/docs/numbers/phone-numbers/caller-id-cnam)
+	// for setup steps and coverage details.
+	CnamListing NumbersCnamListing `json:"cnam_listing"`
 	// Identifies the connection associated with this phone number.
 	ConnectionID string `json:"connection_id"`
 	// A customer reference string for customer look ups.
 	CustomerReference string `json:"customer_reference"`
 	// The emergency services settings for a phone number.
-	Emergency NumbersPhoneNumberWithVoiceSettingsEmergency `json:"emergency"`
+	Emergency EmergencySettings `json:"emergency"`
 	// The inbound_call_screening setting is a phone number configuration option
 	// variable that allows users to configure their settings to block or flag
 	// fraudulent calls. It can be set to disabled, reject_calls, or flag_calls. This
@@ -160,34 +201,6 @@ const (
 	NumbersPhoneNumberWithVoiceSettingsCallerIDNameLookupTierStandard NumbersPhoneNumberWithVoiceSettingsCallerIDNameLookupTier = "standard"
 	NumbersPhoneNumberWithVoiceSettingsCallerIDNameLookupTierEnhanced NumbersPhoneNumberWithVoiceSettingsCallerIDNameLookupTier = "enhanced"
 )
-
-// The emergency services settings for a phone number.
-type NumbersPhoneNumberWithVoiceSettingsEmergency struct {
-	// Identifies the address to be used with emergency services.
-	EmergencyAddressID string `json:"emergency_address_id"`
-	// Allows you to enable or disable emergency services on the phone number. In order
-	// to enable emergency services, you must also set an emergency_address_id.
-	EmergencyEnabled bool `json:"emergency_enabled"`
-	// Represents the state of the number regarding emergency activation.
-	//
-	// Any of "disabled", "active", "provisioning", "deprovisioning",
-	// "provisioning-failed".
-	EmergencyStatus string `json:"emergency_status"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		EmergencyAddressID respjson.Field
-		EmergencyEnabled   respjson.Field
-		EmergencyStatus    respjson.Field
-		ExtraFields        map[string]respjson.Field
-		raw                string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r NumbersPhoneNumberWithVoiceSettingsEmergency) RawJSON() string { return r.JSON.raw }
-func (r *NumbersPhoneNumberWithVoiceSettingsEmergency) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
 
 // The inbound_call_screening setting is a phone number configuration option
 // variable that allows users to configure their settings to block or flag

@@ -66,7 +66,7 @@ func TestPhoneNumberVoiceUpdateWithOptionalParams(t *testing.T) {
 				},
 				CallerIDNameEnabled:    telnyx.Bool(true),
 				CallerIDNameLookupTier: telnyx.NumbersUpdatePhoneNumberVoiceSettingsRequestCallerIDNameLookupTierEnhanced,
-				CnamListing: telnyx.CnamListingParam{
+				CnamListing: telnyx.NumbersCnamListingParam{
 					CnamListingDetails: telnyx.String("example"),
 					CnamListingEnabled: telnyx.Bool(true),
 				},

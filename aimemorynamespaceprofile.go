@@ -552,7 +552,13 @@ type AIMemoryNamespaceProfileIngestParams struct {
 	// This field is a request body variant, only one variant field can be set.
 	OfIngestPayloadObject map[string]any `json:",inline"`
 	// This field is a request body variant, only one variant field can be set.
-	Of *AIMemoryNamespaceProfileIngestParamsBodyUnionMember1Union `json:",inline"`
+	OfIngestPayloadList []any `json:",inline"`
+	// This field is a request body variant, only one variant field can be set.
+	OfString param.Opt[string] `json:",inline"`
+	// This field is a request body variant, only one variant field can be set.
+	OfFloat param.Opt[float64] `json:",inline"`
+	// This field is a request body variant, only one variant field can be set.
+	OfBool param.Opt[bool] `json:",inline"`
 
 	// Names the session. Re-ingesting the same session replaces what it held and keeps
 	// its `source_id`. Omit it to have one derived from the content and returned. No
@@ -562,7 +568,11 @@ type AIMemoryNamespaceProfileIngestParams struct {
 }
 
 func (u AIMemoryNamespaceProfileIngestParams) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfIngestPayloadObject, u.Of)
+	return param.MarshalUnion(u, u.OfIngestPayloadObject,
+		u.OfIngestPayloadList,
+		u.OfString,
+		u.OfFloat,
+		u.OfBool)
 }
 func (r *AIMemoryNamespaceProfileIngestParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -575,37 +585,6 @@ func (r AIMemoryNamespaceProfileIngestParams) URLQuery() (v url.Values, err erro
 		ArrayFormat:  apiquery.ArrayQueryFormatComma,
 		NestedFormat: apiquery.NestedQueryFormatBrackets,
 	})
-}
-
-// Only one field can be non-zero.
-//
-// Use [param.IsOmitted] to confirm if a field is set.
-type AIMemoryNamespaceProfileIngestParamsBodyUnionMember1Union struct {
-	OfIngestPayloadValue []any              `json:",omitzero,inline"`
-	OfString             param.Opt[string]  `json:",omitzero,inline"`
-	OfFloat              param.Opt[float64] `json:",omitzero,inline"`
-	OfBool               param.Opt[bool]    `json:",omitzero,inline"`
-	paramUnion
-}
-
-func (u AIMemoryNamespaceProfileIngestParamsBodyUnionMember1Union) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfIngestPayloadValue, u.OfString, u.OfFloat, u.OfBool)
-}
-func (u *AIMemoryNamespaceProfileIngestParamsBodyUnionMember1Union) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, u)
-}
-
-func (u *AIMemoryNamespaceProfileIngestParamsBodyUnionMember1Union) asAny() any {
-	if !param.IsOmitted(u.OfIngestPayloadValue) {
-		return &u.OfIngestPayloadValue
-	} else if !param.IsOmitted(u.OfString) {
-		return &u.OfString.Value
-	} else if !param.IsOmitted(u.OfFloat) {
-		return &u.OfFloat.Value
-	} else if !param.IsOmitted(u.OfBool) {
-		return &u.OfBool.Value
-	}
-	return nil
 }
 
 type AIMemoryNamespaceProfilePreviewParams struct {

@@ -5729,14 +5729,25 @@ func (r *InferenceEmbeddingInterruptionSettingsParam) UnmarshalJSON(data []byte)
 
 type InferenceEmbeddingVoiceSettings struct {
 	// The voice to be used by the voice assistant. Check the full list of
-	// [available voices](https://developers.telnyx.com/docs/tts-stt/tts-available-voices)
+	// [available voices](https://developers.telnyx.com/docs/voice/tts/available-voices)
 	// via our voices API. To use ElevenLabs, you must reference your ElevenLabs API
 	// key as an integration secret under the `api_key_ref` field. See
 	// [integration secrets documentation](https://developers.telnyx.com/api-reference/integration-secrets/create-a-secret)
 	// for details. For Telnyx voices, use `Telnyx.<model_id>.<voice_id>` (e.g.
 	// Telnyx.KokoroTTS.af_heart). For Soniox voices, use `Soniox.tts-rt-v2.<voice_id>`
 	// (e.g. Soniox.tts-rt-v2.Emma); every Soniox voice speaks all supported languages.
-	// The voice portion of the identifier supports
+	// For ElevenLabs voices, use `ElevenLabs.<model_id>.<voice_id>` (e.g.
+	// `ElevenLabs.eleven_flash_v2_5.cgSgspJ2msm6clMCkdW9`), with the `ElevenLabs`
+	// prefix written exactly as shown. The voice must exist in the ElevenLabs account
+	// behind `api_key_ref`, and `<model_id>` must be a model that voice supports: list
+	// the exact identifiers with the
+	// [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices)
+	// by passing `provider=elevenlabs` and your ElevenLabs API key. Voices that list
+	// no models, such as instant clones and designed voices, also accept
+	// `ElevenLabs.<voice_id>`, which uses ElevenLabs' default model. With `eleven_v3`
+	// and `eleven_v4` models only `temperature` is applied; `similarity_boost`,
+	// `style`, `use_speaker_boost` and `voice_speed` have no effect. The voice portion
+	// of the identifier supports
 	// [dynamic variables](https://developers.telnyx.com/docs/inference/ai-assistants/dynamic-variables)
 	// using mustache syntax (e.g. `Telnyx.Ultra.{{voice_id}}`). The variable is
 	// resolved at call time from your dynamic variables webhook, allowing you to
@@ -5774,16 +5785,15 @@ type InferenceEmbeddingVoiceSettings struct {
 	// Determines how closely the AI should adhere to the original voice when
 	// attempting to replicate it. Only applicable when using ElevenLabs.
 	SimilarityBoost float64 `json:"similarity_boost"`
-	// Adjusts speech velocity. 1.0 is default speed; values less than 1.0 slow speech;
-	// values greater than 1.0 accelerate it. Only applicable when using ElevenLabs.
-	Speed float64 `json:"speed"`
 	// Determines the style exaggeration of the voice. Amplifies speaker style but
 	// consumes additional resources when set above 0. Only applicable when using
 	// ElevenLabs.
 	Style float64 `json:"style"`
 	// Determines how stable the voice is and the randomness between each generation.
 	// Lower values create a broader emotional range; higher values produce more
-	// consistent, monotonous output. Only applicable when using ElevenLabs.
+	// consistent, monotonous output. Only applicable when using ElevenLabs, where it
+	// sets the voice's stability. When unset, the stability saved on the voice in your
+	// ElevenLabs account applies.
 	Temperature float64 `json:"temperature"`
 	// Optional sound played to the caller while the assistant runs a tool (for example
 	// a webhook or MCP tool). It replaces the background audio until the tool
@@ -5796,7 +5806,9 @@ type InferenceEmbeddingVoiceSettings struct {
 	// The speed of the voice in the range [0.6, 1.5]. 1.0 is the default speed. Larger
 	// numbers make the voice faster, smaller numbers make it slower. Applies to Telnyx
 	// `Ultra` voices; values outside this range are rejected by the synthesis engine.
-	// Soniox voices support a speed range of 0.7 to 1.3.
+	// Soniox voices support a speed range of 0.7 to 1.3. For ElevenLabs voices this
+	// sets the ElevenLabs speed, limited to 0.7 to 1.2: values outside that range are
+	// clamped to the nearest bound.
 	VoiceSpeed float64 `json:"voice_speed"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -5807,7 +5819,6 @@ type InferenceEmbeddingVoiceSettings struct {
 		Language        respjson.Field
 		LanguageBoost   respjson.Field
 		SimilarityBoost respjson.Field
-		Speed           respjson.Field
 		Style           respjson.Field
 		Temperature     respjson.Field
 		ToolCallAudio   respjson.Field
@@ -5836,16 +5847,16 @@ func (r InferenceEmbeddingVoiceSettings) ToParam() InferenceEmbeddingVoiceSettin
 
 // InferenceEmbeddingVoiceSettingsBackgroundAudioUnion contains all possible
 // properties and values from
-// [InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0],
-// [InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember1],
-// [InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember2].
+// [InferenceEmbeddingVoiceSettingsBackgroundAudioPredefinedMedia],
+// [InferenceEmbeddingVoiceSettingsBackgroundAudioMediaURL],
+// [InferenceEmbeddingVoiceSettingsBackgroundAudioMediaName].
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type InferenceEmbeddingVoiceSettingsBackgroundAudioUnion struct {
 	Type  string `json:"type"`
 	Value string `json:"value"`
 	// This field is from variant
-	// [InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0].
+	// [InferenceEmbeddingVoiceSettingsBackgroundAudioPredefinedMedia].
 	Volume float64 `json:"volume"`
 	JSON   struct {
 		Type   respjson.Field
@@ -5855,17 +5866,17 @@ type InferenceEmbeddingVoiceSettingsBackgroundAudioUnion struct {
 	} `json:"-"`
 }
 
-func (u InferenceEmbeddingVoiceSettingsBackgroundAudioUnion) AsUnionMember0() (v InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0) {
+func (u InferenceEmbeddingVoiceSettingsBackgroundAudioUnion) AsPredefinedMedia() (v InferenceEmbeddingVoiceSettingsBackgroundAudioPredefinedMedia) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
 
-func (u InferenceEmbeddingVoiceSettingsBackgroundAudioUnion) AsUnionMember1() (v InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember1) {
+func (u InferenceEmbeddingVoiceSettingsBackgroundAudioUnion) AsMediaURL() (v InferenceEmbeddingVoiceSettingsBackgroundAudioMediaURL) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
 
-func (u InferenceEmbeddingVoiceSettingsBackgroundAudioUnion) AsUnionMember2() (v InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember2) {
+func (u InferenceEmbeddingVoiceSettingsBackgroundAudioUnion) AsMediaName() (v InferenceEmbeddingVoiceSettingsBackgroundAudioMediaName) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -5877,7 +5888,7 @@ func (r *InferenceEmbeddingVoiceSettingsBackgroundAudioUnion) UnmarshalJSON(data
 	return apijson.UnmarshalRoot(data, r)
 }
 
-type InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0 struct {
+type InferenceEmbeddingVoiceSettingsBackgroundAudioPredefinedMedia struct {
 	// Select from predefined media options.
 	//
 	// Any of "predefined_media".
@@ -5900,14 +5911,14 @@ type InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0 struct {
 }
 
 // Returns the unmodified JSON received from the API
-func (r InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0) RawJSON() string {
+func (r InferenceEmbeddingVoiceSettingsBackgroundAudioPredefinedMedia) RawJSON() string {
 	return r.JSON.raw
 }
-func (r *InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0) UnmarshalJSON(data []byte) error {
+func (r *InferenceEmbeddingVoiceSettingsBackgroundAudioPredefinedMedia) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-type InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember1 struct {
+type InferenceEmbeddingVoiceSettingsBackgroundAudioMediaURL struct {
 	// Provide a direct URL to an MP3 file. The audio will loop during the call.
 	//
 	// Any of "media_url".
@@ -5924,14 +5935,12 @@ type InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember1 struct {
 }
 
 // Returns the unmodified JSON received from the API
-func (r InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember1) RawJSON() string {
-	return r.JSON.raw
-}
-func (r *InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember1) UnmarshalJSON(data []byte) error {
+func (r InferenceEmbeddingVoiceSettingsBackgroundAudioMediaURL) RawJSON() string { return r.JSON.raw }
+func (r *InferenceEmbeddingVoiceSettingsBackgroundAudioMediaURL) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-type InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember2 struct {
+type InferenceEmbeddingVoiceSettingsBackgroundAudioMediaName struct {
 	// Reference a previously uploaded media by its name from Telnyx Media Storage.
 	//
 	// Any of "media_name".
@@ -5950,10 +5959,8 @@ type InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember2 struct {
 }
 
 // Returns the unmodified JSON received from the API
-func (r InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember2) RawJSON() string {
-	return r.JSON.raw
-}
-func (r *InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember2) UnmarshalJSON(data []byte) error {
+func (r InferenceEmbeddingVoiceSettingsBackgroundAudioMediaName) RawJSON() string { return r.JSON.raw }
+func (r *InferenceEmbeddingVoiceSettingsBackgroundAudioMediaName) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -6008,15 +6015,15 @@ const (
 
 // InferenceEmbeddingVoiceSettingsToolCallAudioUnion contains all possible
 // properties and values from
-// [InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0],
-// [InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember1].
+// [InferenceEmbeddingVoiceSettingsToolCallAudioPredefinedMedia],
+// [InferenceEmbeddingVoiceSettingsToolCallAudioMediaURL].
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type InferenceEmbeddingVoiceSettingsToolCallAudioUnion struct {
 	Type  string `json:"type"`
 	Value string `json:"value"`
 	// This field is from variant
-	// [InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0].
+	// [InferenceEmbeddingVoiceSettingsToolCallAudioPredefinedMedia].
 	Volume float64 `json:"volume"`
 	JSON   struct {
 		Type   respjson.Field
@@ -6026,12 +6033,12 @@ type InferenceEmbeddingVoiceSettingsToolCallAudioUnion struct {
 	} `json:"-"`
 }
 
-func (u InferenceEmbeddingVoiceSettingsToolCallAudioUnion) AsUnionMember0() (v InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0) {
+func (u InferenceEmbeddingVoiceSettingsToolCallAudioUnion) AsPredefinedMedia() (v InferenceEmbeddingVoiceSettingsToolCallAudioPredefinedMedia) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
 
-func (u InferenceEmbeddingVoiceSettingsToolCallAudioUnion) AsUnionMember1() (v InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember1) {
+func (u InferenceEmbeddingVoiceSettingsToolCallAudioUnion) AsMediaURL() (v InferenceEmbeddingVoiceSettingsToolCallAudioMediaURL) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -6043,7 +6050,7 @@ func (r *InferenceEmbeddingVoiceSettingsToolCallAudioUnion) UnmarshalJSON(data [
 	return apijson.UnmarshalRoot(data, r)
 }
 
-type InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0 struct {
+type InferenceEmbeddingVoiceSettingsToolCallAudioPredefinedMedia struct {
 	// Select from predefined media options.
 	//
 	// Any of "predefined_media".
@@ -6066,12 +6073,14 @@ type InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0 struct {
 }
 
 // Returns the unmodified JSON received from the API
-func (r InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0) RawJSON() string { return r.JSON.raw }
-func (r *InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0) UnmarshalJSON(data []byte) error {
+func (r InferenceEmbeddingVoiceSettingsToolCallAudioPredefinedMedia) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *InferenceEmbeddingVoiceSettingsToolCallAudioPredefinedMedia) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-type InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember1 struct {
+type InferenceEmbeddingVoiceSettingsToolCallAudioMediaURL struct {
 	// Provide a direct URL to an MP3 file. The audio loops while the tool runs.
 	//
 	// Any of "media_url".
@@ -6088,22 +6097,33 @@ type InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember1 struct {
 }
 
 // Returns the unmodified JSON received from the API
-func (r InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember1) RawJSON() string { return r.JSON.raw }
-func (r *InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember1) UnmarshalJSON(data []byte) error {
+func (r InferenceEmbeddingVoiceSettingsToolCallAudioMediaURL) RawJSON() string { return r.JSON.raw }
+func (r *InferenceEmbeddingVoiceSettingsToolCallAudioMediaURL) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
 // The property Voice is required.
 type InferenceEmbeddingVoiceSettingsParam struct {
 	// The voice to be used by the voice assistant. Check the full list of
-	// [available voices](https://developers.telnyx.com/docs/tts-stt/tts-available-voices)
+	// [available voices](https://developers.telnyx.com/docs/voice/tts/available-voices)
 	// via our voices API. To use ElevenLabs, you must reference your ElevenLabs API
 	// key as an integration secret under the `api_key_ref` field. See
 	// [integration secrets documentation](https://developers.telnyx.com/api-reference/integration-secrets/create-a-secret)
 	// for details. For Telnyx voices, use `Telnyx.<model_id>.<voice_id>` (e.g.
 	// Telnyx.KokoroTTS.af_heart). For Soniox voices, use `Soniox.tts-rt-v2.<voice_id>`
 	// (e.g. Soniox.tts-rt-v2.Emma); every Soniox voice speaks all supported languages.
-	// The voice portion of the identifier supports
+	// For ElevenLabs voices, use `ElevenLabs.<model_id>.<voice_id>` (e.g.
+	// `ElevenLabs.eleven_flash_v2_5.cgSgspJ2msm6clMCkdW9`), with the `ElevenLabs`
+	// prefix written exactly as shown. The voice must exist in the ElevenLabs account
+	// behind `api_key_ref`, and `<model_id>` must be a model that voice supports: list
+	// the exact identifiers with the
+	// [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices)
+	// by passing `provider=elevenlabs` and your ElevenLabs API key. Voices that list
+	// no models, such as instant clones and designed voices, also accept
+	// `ElevenLabs.<voice_id>`, which uses ElevenLabs' default model. With `eleven_v3`
+	// and `eleven_v4` models only `temperature` is applied; `similarity_boost`,
+	// `style`, `use_speaker_boost` and `voice_speed` have no effect. The voice portion
+	// of the identifier supports
 	// [dynamic variables](https://developers.telnyx.com/docs/inference/ai-assistants/dynamic-variables)
 	// using mustache syntax (e.g. `Telnyx.Ultra.{{voice_id}}`). The variable is
 	// resolved at call time from your dynamic variables webhook, allowing you to
@@ -6125,16 +6145,15 @@ type InferenceEmbeddingVoiceSettingsParam struct {
 	// Determines how closely the AI should adhere to the original voice when
 	// attempting to replicate it. Only applicable when using ElevenLabs.
 	SimilarityBoost param.Opt[float64] `json:"similarity_boost,omitzero"`
-	// Adjusts speech velocity. 1.0 is default speed; values less than 1.0 slow speech;
-	// values greater than 1.0 accelerate it. Only applicable when using ElevenLabs.
-	Speed param.Opt[float64] `json:"speed,omitzero"`
 	// Determines the style exaggeration of the voice. Amplifies speaker style but
 	// consumes additional resources when set above 0. Only applicable when using
 	// ElevenLabs.
 	Style param.Opt[float64] `json:"style,omitzero"`
 	// Determines how stable the voice is and the randomness between each generation.
 	// Lower values create a broader emotional range; higher values produce more
-	// consistent, monotonous output. Only applicable when using ElevenLabs.
+	// consistent, monotonous output. Only applicable when using ElevenLabs, where it
+	// sets the voice's stability. When unset, the stability saved on the voice in your
+	// ElevenLabs account applies.
 	Temperature param.Opt[float64] `json:"temperature,omitzero"`
 	// Amplifies similarity to the original speaker voice. Increases computational load
 	// and latency slightly. Only applicable when using ElevenLabs.
@@ -6142,7 +6161,9 @@ type InferenceEmbeddingVoiceSettingsParam struct {
 	// The speed of the voice in the range [0.6, 1.5]. 1.0 is the default speed. Larger
 	// numbers make the voice faster, smaller numbers make it slower. Applies to Telnyx
 	// `Ultra` voices; values outside this range are rejected by the synthesis engine.
-	// Soniox voices support a speed range of 0.7 to 1.3.
+	// Soniox voices support a speed range of 0.7 to 1.3. For ElevenLabs voices this
+	// sets the ElevenLabs speed, limited to 0.7 to 1.2: values outside that range are
+	// clamped to the nearest bound.
 	VoiceSpeed param.Opt[float64] `json:"voice_speed,omitzero"`
 	// Enhances recognition for specific languages and dialects during MiniMax TTS
 	// synthesis. Default is null (no boost). Set to 'auto' for automatic language
@@ -6180,33 +6201,33 @@ func (r *InferenceEmbeddingVoiceSettingsParam) UnmarshalJSON(data []byte) error 
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type InferenceEmbeddingVoiceSettingsBackgroundAudioUnionParam struct {
-	OfUnionMember0 *InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0Param `json:",omitzero,inline"`
-	OfUnionMember1 *InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember1Param `json:",omitzero,inline"`
-	OfUnionMember2 *InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember2Param `json:",omitzero,inline"`
+	OfPredefinedMedia *InferenceEmbeddingVoiceSettingsBackgroundAudioPredefinedMediaParam `json:",omitzero,inline"`
+	OfMediaURL        *InferenceEmbeddingVoiceSettingsBackgroundAudioMediaURLParam        `json:",omitzero,inline"`
+	OfMediaName       *InferenceEmbeddingVoiceSettingsBackgroundAudioMediaNameParam       `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u InferenceEmbeddingVoiceSettingsBackgroundAudioUnionParam) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfUnionMember0, u.OfUnionMember1, u.OfUnionMember2)
+	return param.MarshalUnion(u, u.OfPredefinedMedia, u.OfMediaURL, u.OfMediaName)
 }
 func (u *InferenceEmbeddingVoiceSettingsBackgroundAudioUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
 }
 
 func (u *InferenceEmbeddingVoiceSettingsBackgroundAudioUnionParam) asAny() any {
-	if !param.IsOmitted(u.OfUnionMember0) {
-		return u.OfUnionMember0
-	} else if !param.IsOmitted(u.OfUnionMember1) {
-		return u.OfUnionMember1
-	} else if !param.IsOmitted(u.OfUnionMember2) {
-		return u.OfUnionMember2
+	if !param.IsOmitted(u.OfPredefinedMedia) {
+		return u.OfPredefinedMedia
+	} else if !param.IsOmitted(u.OfMediaURL) {
+		return u.OfMediaURL
+	} else if !param.IsOmitted(u.OfMediaName) {
+		return u.OfMediaName
 	}
 	return nil
 }
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u InferenceEmbeddingVoiceSettingsBackgroundAudioUnionParam) GetVolume() *float64 {
-	if vt := u.OfUnionMember0; vt != nil && vt.Volume.Valid() {
+	if vt := u.OfPredefinedMedia; vt != nil && vt.Volume.Valid() {
 		return &vt.Volume.Value
 	}
 	return nil
@@ -6214,11 +6235,11 @@ func (u InferenceEmbeddingVoiceSettingsBackgroundAudioUnionParam) GetVolume() *f
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u InferenceEmbeddingVoiceSettingsBackgroundAudioUnionParam) GetType() *string {
-	if vt := u.OfUnionMember0; vt != nil {
+	if vt := u.OfPredefinedMedia; vt != nil {
 		return (*string)(&vt.Type)
-	} else if vt := u.OfUnionMember1; vt != nil {
+	} else if vt := u.OfMediaURL; vt != nil {
 		return (*string)(&vt.Type)
-	} else if vt := u.OfUnionMember2; vt != nil {
+	} else if vt := u.OfMediaName; vt != nil {
 		return (*string)(&vt.Type)
 	}
 	return nil
@@ -6226,11 +6247,11 @@ func (u InferenceEmbeddingVoiceSettingsBackgroundAudioUnionParam) GetType() *str
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u InferenceEmbeddingVoiceSettingsBackgroundAudioUnionParam) GetValue() *string {
-	if vt := u.OfUnionMember0; vt != nil {
+	if vt := u.OfPredefinedMedia; vt != nil {
 		return (*string)(&vt.Value)
-	} else if vt := u.OfUnionMember1; vt != nil {
+	} else if vt := u.OfMediaURL; vt != nil {
 		return (*string)(&vt.Value)
-	} else if vt := u.OfUnionMember2; vt != nil {
+	} else if vt := u.OfMediaName; vt != nil {
 		return (*string)(&vt.Value)
 	}
 	return nil
@@ -6239,14 +6260,14 @@ func (u InferenceEmbeddingVoiceSettingsBackgroundAudioUnionParam) GetValue() *st
 func init() {
 	apijson.RegisterUnion[InferenceEmbeddingVoiceSettingsBackgroundAudioUnionParam](
 		"",
-		apijson.Variant[InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0Param](gjson.JSON),
-		apijson.Variant[InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember1Param](gjson.JSON),
-		apijson.Variant[InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember2Param](gjson.JSON),
+		apijson.Variant[InferenceEmbeddingVoiceSettingsBackgroundAudioPredefinedMediaParam](gjson.JSON),
+		apijson.Variant[InferenceEmbeddingVoiceSettingsBackgroundAudioMediaURLParam](gjson.JSON),
+		apijson.Variant[InferenceEmbeddingVoiceSettingsBackgroundAudioMediaNameParam](gjson.JSON),
 	)
 }
 
 // The properties Type, Value are required.
-type InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0Param struct {
+type InferenceEmbeddingVoiceSettingsBackgroundAudioPredefinedMediaParam struct {
 	// Select from predefined media options.
 	//
 	// Any of "predefined_media".
@@ -6261,25 +6282,25 @@ type InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0Param struct {
 	paramObj
 }
 
-func (r InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0Param) MarshalJSON() (data []byte, err error) {
-	type shadow InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0Param
+func (r InferenceEmbeddingVoiceSettingsBackgroundAudioPredefinedMediaParam) MarshalJSON() (data []byte, err error) {
+	type shadow InferenceEmbeddingVoiceSettingsBackgroundAudioPredefinedMediaParam
 	return param.MarshalObject(r, (*shadow)(&r))
 }
-func (r *InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0Param) UnmarshalJSON(data []byte) error {
+func (r *InferenceEmbeddingVoiceSettingsBackgroundAudioPredefinedMediaParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
 func init() {
-	apijson.RegisterFieldValidator[InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0Param](
+	apijson.RegisterFieldValidator[InferenceEmbeddingVoiceSettingsBackgroundAudioPredefinedMediaParam](
 		"type", "predefined_media",
 	)
-	apijson.RegisterFieldValidator[InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0Param](
+	apijson.RegisterFieldValidator[InferenceEmbeddingVoiceSettingsBackgroundAudioPredefinedMediaParam](
 		"value", "silence", "office",
 	)
 }
 
 // The properties Type, Value are required.
-type InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember1Param struct {
+type InferenceEmbeddingVoiceSettingsBackgroundAudioMediaURLParam struct {
 	// Provide a direct URL to an MP3 file. The audio will loop during the call.
 	//
 	// Any of "media_url".
@@ -6289,22 +6310,22 @@ type InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember1Param struct {
 	paramObj
 }
 
-func (r InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember1Param) MarshalJSON() (data []byte, err error) {
-	type shadow InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember1Param
+func (r InferenceEmbeddingVoiceSettingsBackgroundAudioMediaURLParam) MarshalJSON() (data []byte, err error) {
+	type shadow InferenceEmbeddingVoiceSettingsBackgroundAudioMediaURLParam
 	return param.MarshalObject(r, (*shadow)(&r))
 }
-func (r *InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember1Param) UnmarshalJSON(data []byte) error {
+func (r *InferenceEmbeddingVoiceSettingsBackgroundAudioMediaURLParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
 func init() {
-	apijson.RegisterFieldValidator[InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember1Param](
+	apijson.RegisterFieldValidator[InferenceEmbeddingVoiceSettingsBackgroundAudioMediaURLParam](
 		"type", "media_url",
 	)
 }
 
 // The properties Type, Value are required.
-type InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember2Param struct {
+type InferenceEmbeddingVoiceSettingsBackgroundAudioMediaNameParam struct {
 	// Reference a previously uploaded media by its name from Telnyx Media Storage.
 	//
 	// Any of "media_name".
@@ -6316,16 +6337,16 @@ type InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember2Param struct {
 	paramObj
 }
 
-func (r InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember2Param) MarshalJSON() (data []byte, err error) {
-	type shadow InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember2Param
+func (r InferenceEmbeddingVoiceSettingsBackgroundAudioMediaNameParam) MarshalJSON() (data []byte, err error) {
+	type shadow InferenceEmbeddingVoiceSettingsBackgroundAudioMediaNameParam
 	return param.MarshalObject(r, (*shadow)(&r))
 }
-func (r *InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember2Param) UnmarshalJSON(data []byte) error {
+func (r *InferenceEmbeddingVoiceSettingsBackgroundAudioMediaNameParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
 func init() {
-	apijson.RegisterFieldValidator[InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember2Param](
+	apijson.RegisterFieldValidator[InferenceEmbeddingVoiceSettingsBackgroundAudioMediaNameParam](
 		"type", "media_name",
 	)
 }
@@ -6334,30 +6355,30 @@ func init() {
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type InferenceEmbeddingVoiceSettingsToolCallAudioUnionParam struct {
-	OfUnionMember0 *InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0Param `json:",omitzero,inline"`
-	OfUnionMember1 *InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember1Param `json:",omitzero,inline"`
+	OfPredefinedMedia *InferenceEmbeddingVoiceSettingsToolCallAudioPredefinedMediaParam `json:",omitzero,inline"`
+	OfMediaURL        *InferenceEmbeddingVoiceSettingsToolCallAudioMediaURLParam        `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u InferenceEmbeddingVoiceSettingsToolCallAudioUnionParam) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfUnionMember0, u.OfUnionMember1)
+	return param.MarshalUnion(u, u.OfPredefinedMedia, u.OfMediaURL)
 }
 func (u *InferenceEmbeddingVoiceSettingsToolCallAudioUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
 }
 
 func (u *InferenceEmbeddingVoiceSettingsToolCallAudioUnionParam) asAny() any {
-	if !param.IsOmitted(u.OfUnionMember0) {
-		return u.OfUnionMember0
-	} else if !param.IsOmitted(u.OfUnionMember1) {
-		return u.OfUnionMember1
+	if !param.IsOmitted(u.OfPredefinedMedia) {
+		return u.OfPredefinedMedia
+	} else if !param.IsOmitted(u.OfMediaURL) {
+		return u.OfMediaURL
 	}
 	return nil
 }
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u InferenceEmbeddingVoiceSettingsToolCallAudioUnionParam) GetVolume() *float64 {
-	if vt := u.OfUnionMember0; vt != nil && vt.Volume.Valid() {
+	if vt := u.OfPredefinedMedia; vt != nil && vt.Volume.Valid() {
 		return &vt.Volume.Value
 	}
 	return nil
@@ -6365,9 +6386,9 @@ func (u InferenceEmbeddingVoiceSettingsToolCallAudioUnionParam) GetVolume() *flo
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u InferenceEmbeddingVoiceSettingsToolCallAudioUnionParam) GetType() *string {
-	if vt := u.OfUnionMember0; vt != nil {
+	if vt := u.OfPredefinedMedia; vt != nil {
 		return (*string)(&vt.Type)
-	} else if vt := u.OfUnionMember1; vt != nil {
+	} else if vt := u.OfMediaURL; vt != nil {
 		return (*string)(&vt.Type)
 	}
 	return nil
@@ -6375,9 +6396,9 @@ func (u InferenceEmbeddingVoiceSettingsToolCallAudioUnionParam) GetType() *strin
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u InferenceEmbeddingVoiceSettingsToolCallAudioUnionParam) GetValue() *string {
-	if vt := u.OfUnionMember0; vt != nil {
+	if vt := u.OfPredefinedMedia; vt != nil {
 		return (*string)(&vt.Value)
-	} else if vt := u.OfUnionMember1; vt != nil {
+	} else if vt := u.OfMediaURL; vt != nil {
 		return (*string)(&vt.Value)
 	}
 	return nil
@@ -6386,13 +6407,13 @@ func (u InferenceEmbeddingVoiceSettingsToolCallAudioUnionParam) GetValue() *stri
 func init() {
 	apijson.RegisterUnion[InferenceEmbeddingVoiceSettingsToolCallAudioUnionParam](
 		"",
-		apijson.Variant[InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0Param](gjson.JSON),
-		apijson.Variant[InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember1Param](gjson.JSON),
+		apijson.Variant[InferenceEmbeddingVoiceSettingsToolCallAudioPredefinedMediaParam](gjson.JSON),
+		apijson.Variant[InferenceEmbeddingVoiceSettingsToolCallAudioMediaURLParam](gjson.JSON),
 	)
 }
 
 // The properties Type, Value are required.
-type InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0Param struct {
+type InferenceEmbeddingVoiceSettingsToolCallAudioPredefinedMediaParam struct {
 	// Select from predefined media options.
 	//
 	// Any of "predefined_media".
@@ -6407,25 +6428,25 @@ type InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0Param struct {
 	paramObj
 }
 
-func (r InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0Param) MarshalJSON() (data []byte, err error) {
-	type shadow InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0Param
+func (r InferenceEmbeddingVoiceSettingsToolCallAudioPredefinedMediaParam) MarshalJSON() (data []byte, err error) {
+	type shadow InferenceEmbeddingVoiceSettingsToolCallAudioPredefinedMediaParam
 	return param.MarshalObject(r, (*shadow)(&r))
 }
-func (r *InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0Param) UnmarshalJSON(data []byte) error {
+func (r *InferenceEmbeddingVoiceSettingsToolCallAudioPredefinedMediaParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
 func init() {
-	apijson.RegisterFieldValidator[InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0Param](
+	apijson.RegisterFieldValidator[InferenceEmbeddingVoiceSettingsToolCallAudioPredefinedMediaParam](
 		"type", "predefined_media",
 	)
-	apijson.RegisterFieldValidator[InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0Param](
+	apijson.RegisterFieldValidator[InferenceEmbeddingVoiceSettingsToolCallAudioPredefinedMediaParam](
 		"value", "typing",
 	)
 }
 
 // The properties Type, Value are required.
-type InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember1Param struct {
+type InferenceEmbeddingVoiceSettingsToolCallAudioMediaURLParam struct {
 	// Provide a direct URL to an MP3 file. The audio loops while the tool runs.
 	//
 	// Any of "media_url".
@@ -6435,16 +6456,16 @@ type InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember1Param struct {
 	paramObj
 }
 
-func (r InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember1Param) MarshalJSON() (data []byte, err error) {
-	type shadow InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember1Param
+func (r InferenceEmbeddingVoiceSettingsToolCallAudioMediaURLParam) MarshalJSON() (data []byte, err error) {
+	type shadow InferenceEmbeddingVoiceSettingsToolCallAudioMediaURLParam
 	return param.MarshalObject(r, (*shadow)(&r))
 }
-func (r *InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember1Param) UnmarshalJSON(data []byte) error {
+func (r *InferenceEmbeddingVoiceSettingsToolCallAudioMediaURLParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
 func init() {
-	apijson.RegisterFieldValidator[InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember1Param](
+	apijson.RegisterFieldValidator[InferenceEmbeddingVoiceSettingsToolCallAudioMediaURLParam](
 		"type", "media_url",
 	)
 }

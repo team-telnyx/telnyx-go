@@ -89,6 +89,8 @@ type UserProfile struct {
 	FirstName string `json:"first_name" api:"nullable"`
 	// The user's last name.
 	LastName string `json:"last_name" api:"nullable"`
+	// Whether the user is an NPAC user.
+	NpacUser bool `json:"npac_user"`
 	// Contact phone number associated with the profile.
 	PhoneNumber string `json:"phone_number" api:"nullable"`
 	// Identifies the type of resource.
@@ -117,6 +119,7 @@ type UserProfile struct {
 		DataLocalityUpdatedAt       respjson.Field
 		FirstName                   respjson.Field
 		LastName                    respjson.Field
+		NpacUser                    respjson.Field
 		PhoneNumber                 respjson.Field
 		RecordType                  respjson.Field
 		State                       respjson.Field
@@ -240,8 +243,6 @@ type UserProfilePatchAllParams struct {
 	NotifyOnInvoiceAvailable param.Opt[bool] `json:"notify_on_invoice_available,omitzero"`
 	// Whether to notify the user when an invoice is paid.
 	NotifyOnInvoicePayment param.Opt[bool] `json:"notify_on_invoice_payment,omitzero"`
-	// Whether the user is an NPAC user.
-	NpacUser param.Opt[bool] `json:"npac_user,omitzero"`
 	// Whether port-out PIN validation is enabled.
 	PortOutPinValidation param.Opt[bool] `json:"port_out_pin_validation,omitzero"`
 	// Primary use case for the account.
