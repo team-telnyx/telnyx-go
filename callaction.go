@@ -1958,29 +1958,30 @@ type TranscriptionConfigParam struct {
 	// hints `en`, `es`, `fr`, `de`, `hi`, `ru`, `pt`, `ja`, `it`, and `nl`. For
 	// `soniox/stt-rt-v4` and `soniox/stt-rt-v6`, `auto` omits the language hint and
 	// lets Soniox auto-detect; ISO 639-1 codes (e.g. `en`, `es`) bias detection toward
-	// that language. For `assemblyai/universal-3-6-pro` (and its legacy aliases
-	// `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`), `auto` (or
-	// unset) enables native multilingual code-switching; language codes (`en`, `es`,
-	// `de`, `fr`, `pt`, `it`, `tr`, `nl`, `sv`, `no`, `da`, `fi`, `hi`, `vi`, `ar`,
-	// `he`, `ja`, `zh`, `ur`, `ru`, `ko`, `ca`, `gl`, `ro`, `et`, `fa`, `yue`, `af`,
-	// `mr`, `zu`, `xh`, `nn`) bias the session to that language. For
-	// `humain/realtime`, supported values are `ar`, `en`, `codeswitch` (Arabic/English
-	// code-switching), and `auto` (resolves server-side to code-switching). Unlike
-	// other models, `humain/realtime` does not fall back to `auto` when `language` is
-	// omitted — omitting it applies `en` instead. For `reson8/turns`, supported values
-	// are `auto` (or unset) for automatic language detection, and the language codes
-	// `nl`, `en`, `fr`, `fy`, `de`, `it`, `pl`, `pt`, `es`, and `sv` to fix the
-	// transcription language. For `cohere/ar-stt`, supported values are `ar` and `en`;
-	// unlike other models, this model does not auto-detect and defaults to `ar` when
-	// `language` is omitted. For `speechmatics/linden-1`, there is no auto-detect; set
-	// a code from Speechmatics' Realtime language list (see
-	// `SpeechmaticsTranscriptionLanguage`); unset defaults to `en`, while an explicit
-	// `auto`, `auto_beta`, or `multi` is rejected (unlike `speechmatics/standard`,
-	// which defaults to `en`). For `fish/transcribe-stream-2`, supported values are
-	// `auto` (or unset) and `ar`, `cs`, `da`, `de`, `el`, `en`, `es`, `fa`, `fi`,
-	// `fr`, `hi`, `hu`, `id`, `it`, `ja`, `ko`, `mk`, `ms`, `nl`, `pl`, `pt`, `ro`,
-	// `ru`, `sv`, `th`, `tl`, `tr`, `vi`, `zh`; Fish Audio detects the language of
-	// each turn, so a code is validated but does not change recognition.
+	// that language. For `assemblyai/stt-3-7-realtime-agent` (and its legacy aliases
+	// `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`, and
+	// `assemblyai/universal-streaming`), `auto` (or unset) enables native multilingual
+	// code-switching; language codes (`en`, `es`, `de`, `fr`, `pt`, `it`, `tr`, `nl`,
+	// `sv`, `no`, `da`, `fi`, `hi`, `vi`, `ar`, `he`, `ja`, `zh`, `ur`, `ru`, `ko`,
+	// `ca`, `gl`, `ro`, `et`, `fa`, `yue`, `af`, `mr`, `zu`, `xh`, `nn`) bias the
+	// session to that language. For `humain/realtime`, supported values are `ar`,
+	// `en`, `codeswitch` (Arabic/English code-switching), and `auto` (resolves
+	// server-side to code-switching). Unlike other models, `humain/realtime` does not
+	// fall back to `auto` when `language` is omitted — omitting it applies `en`
+	// instead. For `reson8/turns`, supported values are `auto` (or unset) for
+	// automatic language detection, and the language codes `nl`, `en`, `fr`, `fy`,
+	// `de`, `it`, `pl`, `pt`, `es`, and `sv` to fix the transcription language. For
+	// `cohere/ar-stt`, supported values are `ar` and `en`; unlike other models, this
+	// model does not auto-detect and defaults to `ar` when `language` is omitted. For
+	// `speechmatics/linden-1`, there is no auto-detect; set a code from Speechmatics'
+	// Realtime language list (see `SpeechmaticsTranscriptionLanguage`); unset defaults
+	// to `en`, while an explicit `auto`, `auto_beta`, or `multi` is rejected (unlike
+	// `speechmatics/standard`, which defaults to `en`). For
+	// `fish/transcribe-stream-2`, supported values are `auto` (or unset) and `ar`,
+	// `cs`, `da`, `de`, `el`, `en`, `es`, `fa`, `fi`, `fr`, `hi`, `hu`, `id`, `it`,
+	// `ja`, `ko`, `mk`, `ms`, `nl`, `pl`, `pt`, `ro`, `ru`, `sv`, `th`, `tl`, `tr`,
+	// `vi`, `zh`; Fish Audio detects the language of each turn, so a code is validated
+	// but does not change recognition.
 	Language param.Opt[string] `json:"language,omitzero"`
 	// The speech to text model to be used by the voice assistant. Supported models
 	// include:
@@ -1992,10 +1993,11 @@ type TranscriptionConfigParam struct {
 	//   - `speechmatics/linden-1` (preview, vendor-hosted) for live streaming
 	//     transcription; no auto-detect, so set `language` from Speechmatics' Realtime
 	//     language list (defaults to `en`).
-	//   - `assemblyai/universal-3-6-pro` (AssemblyAI Universal-3.6 Pro) for live
-	//     streaming transcription. The legacy aliases `assemblyai/universal-3-5-pro` and
-	//     `assemblyai/universal-streaming` are still accepted and run the same
-	//     Universal-3.6 Pro model.
+	//   - `assemblyai/stt-3-7-realtime-agent` (AssemblyAI STT-3.7 Realtime Agent) for
+	//     live streaming transcription. The legacy aliases
+	//     `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`, and
+	//     `assemblyai/universal-streaming` are still accepted and run the same STT-3.7
+	//     Realtime Agent model.
 	//   - `xai/grok-stt` for live streaming transcription.
 	//   - `soniox/stt-rt-v4` and `soniox/stt-rt-v6` for live streaming multilingual
 	//     transcription with automatic language detection.
@@ -2044,10 +2046,11 @@ func (r *TranscriptionConfigParam) UnmarshalJSON(data []byte) error {
 //   - `speechmatics/linden-1` (preview, vendor-hosted) for live streaming
 //     transcription; no auto-detect, so set `language` from Speechmatics' Realtime
 //     language list (defaults to `en`).
-//   - `assemblyai/universal-3-6-pro` (AssemblyAI Universal-3.6 Pro) for live
-//     streaming transcription. The legacy aliases `assemblyai/universal-3-5-pro` and
-//     `assemblyai/universal-streaming` are still accepted and run the same
-//     Universal-3.6 Pro model.
+//   - `assemblyai/stt-3-7-realtime-agent` (AssemblyAI STT-3.7 Realtime Agent) for
+//     live streaming transcription. The legacy aliases
+//     `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`, and
+//     `assemblyai/universal-streaming` are still accepted and run the same STT-3.7
+//     Realtime Agent model.
 //   - `xai/grok-stt` for live streaming transcription.
 //   - `soniox/stt-rt-v4` and `soniox/stt-rt-v6` for live streaming multilingual
 //     transcription with automatic language detection.
@@ -2077,30 +2080,31 @@ func (r *TranscriptionConfigParam) UnmarshalJSON(data []byte) error {
 type TranscriptionConfigModel string
 
 const (
-	TranscriptionConfigModelDeepgramFlux                 TranscriptionConfigModel = "deepgram/flux"
-	TranscriptionConfigModelFlux                         TranscriptionConfigModel = "flux"
-	TranscriptionConfigModelDeepgramNova3                TranscriptionConfigModel = "deepgram/nova-3"
-	TranscriptionConfigModelDeepgramNova2                TranscriptionConfigModel = "deepgram/nova-2"
-	TranscriptionConfigModelSpeechmaticsStandard         TranscriptionConfigModel = "speechmatics/standard"
-	TranscriptionConfigModelSpeechmaticsEnhanced         TranscriptionConfigModel = "speechmatics/enhanced"
-	TranscriptionConfigModelSpeechmaticsLinden1          TranscriptionConfigModel = "speechmatics/linden-1"
-	TranscriptionConfigModelAssemblyaiUniversal3_6Pro    TranscriptionConfigModel = "assemblyai/universal-3-6-pro"
-	TranscriptionConfigModelAssemblyaiUniversal3_5Pro    TranscriptionConfigModel = "assemblyai/universal-3-5-pro"
-	TranscriptionConfigModelAssemblyaiUniversalStreaming TranscriptionConfigModel = "assemblyai/universal-streaming"
-	TranscriptionConfigModelXaiGrokStt                   TranscriptionConfigModel = "xai/grok-stt"
-	TranscriptionConfigModelSonioxSttRtV4                TranscriptionConfigModel = "soniox/stt-rt-v4"
-	TranscriptionConfigModelSonioxSttRtV6                TranscriptionConfigModel = "soniox/stt-rt-v6"
-	TranscriptionConfigModelNvidiaParakeetV3             TranscriptionConfigModel = "nvidia/parakeet-v3"
-	TranscriptionConfigModelOmiHealthOmiMedSttV1         TranscriptionConfigModel = "omi-health/omi-med-stt-v1"
-	TranscriptionConfigModelHumainRealtime               TranscriptionConfigModel = "humain/realtime"
-	TranscriptionConfigModelReson8Turns                  TranscriptionConfigModel = "reson8/turns"
-	TranscriptionConfigModelFishTranscribeStream2        TranscriptionConfigModel = "fish/transcribe-stream-2"
-	TranscriptionConfigModelCohereArStt                  TranscriptionConfigModel = "cohere/ar-stt"
-	TranscriptionConfigModelAzureFast                    TranscriptionConfigModel = "azure/fast"
-	TranscriptionConfigModelAzureRealtime                TranscriptionConfigModel = "azure/realtime"
-	TranscriptionConfigModelGoogleLatestLong             TranscriptionConfigModel = "google/latest_long"
-	TranscriptionConfigModelDistilWhisperDistilLargeV2   TranscriptionConfigModel = "distil-whisper/distil-large-v2"
-	TranscriptionConfigModelOpenAIWhisperLargeV3Turbo    TranscriptionConfigModel = "openai/whisper-large-v3-turbo"
+	TranscriptionConfigModelDeepgramFlux                  TranscriptionConfigModel = "deepgram/flux"
+	TranscriptionConfigModelFlux                          TranscriptionConfigModel = "flux"
+	TranscriptionConfigModelDeepgramNova3                 TranscriptionConfigModel = "deepgram/nova-3"
+	TranscriptionConfigModelDeepgramNova2                 TranscriptionConfigModel = "deepgram/nova-2"
+	TranscriptionConfigModelSpeechmaticsStandard          TranscriptionConfigModel = "speechmatics/standard"
+	TranscriptionConfigModelSpeechmaticsEnhanced          TranscriptionConfigModel = "speechmatics/enhanced"
+	TranscriptionConfigModelSpeechmaticsLinden1           TranscriptionConfigModel = "speechmatics/linden-1"
+	TranscriptionConfigModelAssemblyaiStt3_7RealtimeAgent TranscriptionConfigModel = "assemblyai/stt-3-7-realtime-agent"
+	TranscriptionConfigModelAssemblyaiUniversal3_6Pro     TranscriptionConfigModel = "assemblyai/universal-3-6-pro"
+	TranscriptionConfigModelAssemblyaiUniversal3_5Pro     TranscriptionConfigModel = "assemblyai/universal-3-5-pro"
+	TranscriptionConfigModelAssemblyaiUniversalStreaming  TranscriptionConfigModel = "assemblyai/universal-streaming"
+	TranscriptionConfigModelXaiGrokStt                    TranscriptionConfigModel = "xai/grok-stt"
+	TranscriptionConfigModelSonioxSttRtV4                 TranscriptionConfigModel = "soniox/stt-rt-v4"
+	TranscriptionConfigModelSonioxSttRtV6                 TranscriptionConfigModel = "soniox/stt-rt-v6"
+	TranscriptionConfigModelNvidiaParakeetV3              TranscriptionConfigModel = "nvidia/parakeet-v3"
+	TranscriptionConfigModelOmiHealthOmiMedSttV1          TranscriptionConfigModel = "omi-health/omi-med-stt-v1"
+	TranscriptionConfigModelHumainRealtime                TranscriptionConfigModel = "humain/realtime"
+	TranscriptionConfigModelReson8Turns                   TranscriptionConfigModel = "reson8/turns"
+	TranscriptionConfigModelFishTranscribeStream2         TranscriptionConfigModel = "fish/transcribe-stream-2"
+	TranscriptionConfigModelCohereArStt                   TranscriptionConfigModel = "cohere/ar-stt"
+	TranscriptionConfigModelAzureFast                     TranscriptionConfigModel = "azure/fast"
+	TranscriptionConfigModelAzureRealtime                 TranscriptionConfigModel = "azure/realtime"
+	TranscriptionConfigModelGoogleLatestLong              TranscriptionConfigModel = "google/latest_long"
+	TranscriptionConfigModelDistilWhisperDistilLargeV2    TranscriptionConfigModel = "distil-whisper/distil-large-v2"
+	TranscriptionConfigModelOpenAIWhisperLargeV3Turbo     TranscriptionConfigModel = "openai/whisper-large-v3-turbo"
 )
 
 type TranscriptionEngineAConfigParam struct {
@@ -2195,13 +2199,14 @@ type TranscriptionEngineAssemblyaiConfigParam struct {
 	//
 	// Any of "AssemblyAI".
 	TranscriptionEngine TranscriptionEngineAssemblyaiConfigTranscriptionEngine `json:"transcription_engine,omitzero"`
-	// The model to use for transcription. `assemblyai/universal-3-6-pro` is the
-	// AssemblyAI Universal-3.6 Pro model. `assemblyai/universal-3-5-pro` (the default)
-	// and `assemblyai/universal-streaming` are legacy aliases that run the same
-	// Universal-3.6 Pro model.
+	// The model to use for transcription. `assemblyai/stt-3-7-realtime-agent` is the
+	// AssemblyAI STT-3.7 Realtime Agent model. `assemblyai/universal-3-6-pro`,
+	// `assemblyai/universal-3-5-pro` (the default), and
+	// `assemblyai/universal-streaming` are legacy aliases that run the same STT-3.7
+	// Realtime Agent model.
 	//
-	// Any of "assemblyai/universal-3-6-pro", "assemblyai/universal-3-5-pro",
-	// "assemblyai/universal-streaming".
+	// Any of "assemblyai/stt-3-7-realtime-agent", "assemblyai/universal-3-6-pro",
+	// "assemblyai/universal-3-5-pro", "assemblyai/universal-streaming".
 	TranscriptionModel TranscriptionEngineAssemblyaiConfigTranscriptionModel `json:"transcription_model,omitzero"`
 	paramObj
 }
@@ -2221,16 +2226,18 @@ const (
 	TranscriptionEngineAssemblyaiConfigTranscriptionEngineAssemblyAI TranscriptionEngineAssemblyaiConfigTranscriptionEngine = "AssemblyAI"
 )
 
-// The model to use for transcription. `assemblyai/universal-3-6-pro` is the
-// AssemblyAI Universal-3.6 Pro model. `assemblyai/universal-3-5-pro` (the default)
-// and `assemblyai/universal-streaming` are legacy aliases that run the same
-// Universal-3.6 Pro model.
+// The model to use for transcription. `assemblyai/stt-3-7-realtime-agent` is the
+// AssemblyAI STT-3.7 Realtime Agent model. `assemblyai/universal-3-6-pro`,
+// `assemblyai/universal-3-5-pro` (the default), and
+// `assemblyai/universal-streaming` are legacy aliases that run the same STT-3.7
+// Realtime Agent model.
 type TranscriptionEngineAssemblyaiConfigTranscriptionModel string
 
 const (
-	TranscriptionEngineAssemblyaiConfigTranscriptionModelAssemblyaiUniversal3_6Pro    TranscriptionEngineAssemblyaiConfigTranscriptionModel = "assemblyai/universal-3-6-pro"
-	TranscriptionEngineAssemblyaiConfigTranscriptionModelAssemblyaiUniversal3_5Pro    TranscriptionEngineAssemblyaiConfigTranscriptionModel = "assemblyai/universal-3-5-pro"
-	TranscriptionEngineAssemblyaiConfigTranscriptionModelAssemblyaiUniversalStreaming TranscriptionEngineAssemblyaiConfigTranscriptionModel = "assemblyai/universal-streaming"
+	TranscriptionEngineAssemblyaiConfigTranscriptionModelAssemblyaiStt3_7RealtimeAgent TranscriptionEngineAssemblyaiConfigTranscriptionModel = "assemblyai/stt-3-7-realtime-agent"
+	TranscriptionEngineAssemblyaiConfigTranscriptionModelAssemblyaiUniversal3_6Pro     TranscriptionEngineAssemblyaiConfigTranscriptionModel = "assemblyai/universal-3-6-pro"
+	TranscriptionEngineAssemblyaiConfigTranscriptionModelAssemblyaiUniversal3_5Pro     TranscriptionEngineAssemblyaiConfigTranscriptionModel = "assemblyai/universal-3-5-pro"
+	TranscriptionEngineAssemblyaiConfigTranscriptionModelAssemblyaiUniversalStreaming  TranscriptionEngineAssemblyaiConfigTranscriptionModel = "assemblyai/universal-streaming"
 )
 
 // The properties Region, TranscriptionEngine are required.

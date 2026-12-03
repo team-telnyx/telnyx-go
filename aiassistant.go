@@ -8748,21 +8748,22 @@ const (
 type TranscriptionChallenger struct {
 	// The language booster's model. It must be the same kind of model as
 	// `transcription.model`: both streaming (`deepgram/flux`, `deepgram/nova-3`,
-	// `deepgram/nova-2`, `assemblyai/universal-3-6-pro` or its legacy aliases
-	// `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`,
-	// `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`,
-	// `humain/realtime`, `reson8/turns`, `fish/transcribe-stream-2`) or both
-	// non-streaming (`azure/fast`, `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`,
-	// `cohere/ar-stt`, `distil-whisper/distil-large-v2`,
-	// `openai/whisper-large-v3-turbo`, `telnyx/basira`). It can be the same model as
-	// `transcription.model` on a different `language`.
+	// `deepgram/nova-2`, `assemblyai/stt-3-7-realtime-agent` or its legacy aliases
+	// `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`, and
+	// `assemblyai/universal-streaming`, `xai/grok-stt`, `soniox/stt-rt-v4`,
+	// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, `reson8/turns`,
+	// `fish/transcribe-stream-2`) or both non-streaming (`azure/fast`,
+	// `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`, `cohere/ar-stt`,
+	// `distil-whisper/distil-large-v2`, `openai/whisper-large-v3-turbo`,
+	// `telnyx/basira`). It can be the same model as `transcription.model` on a
+	// different `language`.
 	//
 	// Any of "deepgram/flux", "deepgram/nova-3", "deepgram/nova-2", "azure/fast",
-	// "assemblyai/universal-3-6-pro", "assemblyai/universal-3-5-pro",
-	// "assemblyai/universal-streaming", "xai/grok-stt", "soniox/stt-rt-v4",
-	// "soniox/stt-rt-v5", "soniox/stt-rt-v6", "nvidia/parakeet-v3",
-	// "omi-health/omi-med-stt-v1", "humain/realtime", "reson8/turns",
-	// "fish/transcribe-stream-2", "cohere/ar-stt", "telnyx/basira",
+	// "assemblyai/stt-3-7-realtime-agent", "assemblyai/universal-3-6-pro",
+	// "assemblyai/universal-3-5-pro", "assemblyai/universal-streaming",
+	// "xai/grok-stt", "soniox/stt-rt-v4", "soniox/stt-rt-v5", "soniox/stt-rt-v6",
+	// "nvidia/parakeet-v3", "omi-health/omi-med-stt-v1", "humain/realtime",
+	// "reson8/turns", "fish/transcribe-stream-2", "cohere/ar-stt", "telnyx/basira",
 	// "distil-whisper/distil-large-v2", "openai/whisper-large-v3-turbo".
 	Model TranscriptionChallengerModel `json:"model" api:"required"`
 	// The language this model transcribes. Omit it or set it to `null` to use the
@@ -8825,37 +8826,39 @@ func (r TranscriptionChallenger) ToParam() TranscriptionChallengerParam {
 
 // The language booster's model. It must be the same kind of model as
 // `transcription.model`: both streaming (`deepgram/flux`, `deepgram/nova-3`,
-// `deepgram/nova-2`, `assemblyai/universal-3-6-pro` or its legacy aliases
-// `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`,
-// `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`,
-// `humain/realtime`, `reson8/turns`, `fish/transcribe-stream-2`) or both
-// non-streaming (`azure/fast`, `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`,
-// `cohere/ar-stt`, `distil-whisper/distil-large-v2`,
-// `openai/whisper-large-v3-turbo`, `telnyx/basira`). It can be the same model as
-// `transcription.model` on a different `language`.
+// `deepgram/nova-2`, `assemblyai/stt-3-7-realtime-agent` or its legacy aliases
+// `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`, and
+// `assemblyai/universal-streaming`, `xai/grok-stt`, `soniox/stt-rt-v4`,
+// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, `reson8/turns`,
+// `fish/transcribe-stream-2`) or both non-streaming (`azure/fast`,
+// `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`, `cohere/ar-stt`,
+// `distil-whisper/distil-large-v2`, `openai/whisper-large-v3-turbo`,
+// `telnyx/basira`). It can be the same model as `transcription.model` on a
+// different `language`.
 type TranscriptionChallengerModel string
 
 const (
-	TranscriptionChallengerModelDeepgramFlux                 TranscriptionChallengerModel = "deepgram/flux"
-	TranscriptionChallengerModelDeepgramNova3                TranscriptionChallengerModel = "deepgram/nova-3"
-	TranscriptionChallengerModelDeepgramNova2                TranscriptionChallengerModel = "deepgram/nova-2"
-	TranscriptionChallengerModelAzureFast                    TranscriptionChallengerModel = "azure/fast"
-	TranscriptionChallengerModelAssemblyaiUniversal3_6Pro    TranscriptionChallengerModel = "assemblyai/universal-3-6-pro"
-	TranscriptionChallengerModelAssemblyaiUniversal3_5Pro    TranscriptionChallengerModel = "assemblyai/universal-3-5-pro"
-	TranscriptionChallengerModelAssemblyaiUniversalStreaming TranscriptionChallengerModel = "assemblyai/universal-streaming"
-	TranscriptionChallengerModelXaiGrokStt                   TranscriptionChallengerModel = "xai/grok-stt"
-	TranscriptionChallengerModelSonioxSttRtV4                TranscriptionChallengerModel = "soniox/stt-rt-v4"
-	TranscriptionChallengerModelSonioxSttRtV5                TranscriptionChallengerModel = "soniox/stt-rt-v5"
-	TranscriptionChallengerModelSonioxSttRtV6                TranscriptionChallengerModel = "soniox/stt-rt-v6"
-	TranscriptionChallengerModelNvidiaParakeetV3             TranscriptionChallengerModel = "nvidia/parakeet-v3"
-	TranscriptionChallengerModelOmiHealthOmiMedSttV1         TranscriptionChallengerModel = "omi-health/omi-med-stt-v1"
-	TranscriptionChallengerModelHumainRealtime               TranscriptionChallengerModel = "humain/realtime"
-	TranscriptionChallengerModelReson8Turns                  TranscriptionChallengerModel = "reson8/turns"
-	TranscriptionChallengerModelFishTranscribeStream2        TranscriptionChallengerModel = "fish/transcribe-stream-2"
-	TranscriptionChallengerModelCohereArStt                  TranscriptionChallengerModel = "cohere/ar-stt"
-	TranscriptionChallengerModelTelnyxBasira                 TranscriptionChallengerModel = "telnyx/basira"
-	TranscriptionChallengerModelDistilWhisperDistilLargeV2   TranscriptionChallengerModel = "distil-whisper/distil-large-v2"
-	TranscriptionChallengerModelOpenAIWhisperLargeV3Turbo    TranscriptionChallengerModel = "openai/whisper-large-v3-turbo"
+	TranscriptionChallengerModelDeepgramFlux                  TranscriptionChallengerModel = "deepgram/flux"
+	TranscriptionChallengerModelDeepgramNova3                 TranscriptionChallengerModel = "deepgram/nova-3"
+	TranscriptionChallengerModelDeepgramNova2                 TranscriptionChallengerModel = "deepgram/nova-2"
+	TranscriptionChallengerModelAzureFast                     TranscriptionChallengerModel = "azure/fast"
+	TranscriptionChallengerModelAssemblyaiStt3_7RealtimeAgent TranscriptionChallengerModel = "assemblyai/stt-3-7-realtime-agent"
+	TranscriptionChallengerModelAssemblyaiUniversal3_6Pro     TranscriptionChallengerModel = "assemblyai/universal-3-6-pro"
+	TranscriptionChallengerModelAssemblyaiUniversal3_5Pro     TranscriptionChallengerModel = "assemblyai/universal-3-5-pro"
+	TranscriptionChallengerModelAssemblyaiUniversalStreaming  TranscriptionChallengerModel = "assemblyai/universal-streaming"
+	TranscriptionChallengerModelXaiGrokStt                    TranscriptionChallengerModel = "xai/grok-stt"
+	TranscriptionChallengerModelSonioxSttRtV4                 TranscriptionChallengerModel = "soniox/stt-rt-v4"
+	TranscriptionChallengerModelSonioxSttRtV5                 TranscriptionChallengerModel = "soniox/stt-rt-v5"
+	TranscriptionChallengerModelSonioxSttRtV6                 TranscriptionChallengerModel = "soniox/stt-rt-v6"
+	TranscriptionChallengerModelNvidiaParakeetV3              TranscriptionChallengerModel = "nvidia/parakeet-v3"
+	TranscriptionChallengerModelOmiHealthOmiMedSttV1          TranscriptionChallengerModel = "omi-health/omi-med-stt-v1"
+	TranscriptionChallengerModelHumainRealtime                TranscriptionChallengerModel = "humain/realtime"
+	TranscriptionChallengerModelReson8Turns                   TranscriptionChallengerModel = "reson8/turns"
+	TranscriptionChallengerModelFishTranscribeStream2         TranscriptionChallengerModel = "fish/transcribe-stream-2"
+	TranscriptionChallengerModelCohereArStt                   TranscriptionChallengerModel = "cohere/ar-stt"
+	TranscriptionChallengerModelTelnyxBasira                  TranscriptionChallengerModel = "telnyx/basira"
+	TranscriptionChallengerModelDistilWhisperDistilLargeV2    TranscriptionChallengerModel = "distil-whisper/distil-large-v2"
+	TranscriptionChallengerModelOpenAIWhisperLargeV3Turbo     TranscriptionChallengerModel = "openai/whisper-large-v3-turbo"
 )
 
 // How the assistant picks the transcript it uses. The models are compared on how
@@ -8891,21 +8894,22 @@ const (
 type TranscriptionChallengerParam struct {
 	// The language booster's model. It must be the same kind of model as
 	// `transcription.model`: both streaming (`deepgram/flux`, `deepgram/nova-3`,
-	// `deepgram/nova-2`, `assemblyai/universal-3-6-pro` or its legacy aliases
-	// `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`,
-	// `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`,
-	// `humain/realtime`, `reson8/turns`, `fish/transcribe-stream-2`) or both
-	// non-streaming (`azure/fast`, `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`,
-	// `cohere/ar-stt`, `distil-whisper/distil-large-v2`,
-	// `openai/whisper-large-v3-turbo`, `telnyx/basira`). It can be the same model as
-	// `transcription.model` on a different `language`.
+	// `deepgram/nova-2`, `assemblyai/stt-3-7-realtime-agent` or its legacy aliases
+	// `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`, and
+	// `assemblyai/universal-streaming`, `xai/grok-stt`, `soniox/stt-rt-v4`,
+	// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, `reson8/turns`,
+	// `fish/transcribe-stream-2`) or both non-streaming (`azure/fast`,
+	// `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`, `cohere/ar-stt`,
+	// `distil-whisper/distil-large-v2`, `openai/whisper-large-v3-turbo`,
+	// `telnyx/basira`). It can be the same model as `transcription.model` on a
+	// different `language`.
 	//
 	// Any of "deepgram/flux", "deepgram/nova-3", "deepgram/nova-2", "azure/fast",
-	// "assemblyai/universal-3-6-pro", "assemblyai/universal-3-5-pro",
-	// "assemblyai/universal-streaming", "xai/grok-stt", "soniox/stt-rt-v4",
-	// "soniox/stt-rt-v5", "soniox/stt-rt-v6", "nvidia/parakeet-v3",
-	// "omi-health/omi-med-stt-v1", "humain/realtime", "reson8/turns",
-	// "fish/transcribe-stream-2", "cohere/ar-stt", "telnyx/basira",
+	// "assemblyai/stt-3-7-realtime-agent", "assemblyai/universal-3-6-pro",
+	// "assemblyai/universal-3-5-pro", "assemblyai/universal-streaming",
+	// "xai/grok-stt", "soniox/stt-rt-v4", "soniox/stt-rt-v5", "soniox/stt-rt-v6",
+	// "nvidia/parakeet-v3", "omi-health/omi-med-stt-v1", "humain/realtime",
+	// "reson8/turns", "fish/transcribe-stream-2", "cohere/ar-stt", "telnyx/basira",
 	// "distil-whisper/distil-large-v2", "openai/whisper-large-v3-turbo".
 	Model TranscriptionChallengerModel `json:"model,omitzero" api:"required"`
 	// The language this model transcribes. Omit it or set it to `null` to use the
@@ -9023,17 +9027,17 @@ func (r *TranscriptionEndpointingPlanParam) UnmarshalJSON(data []byte) error {
 type TranscriptionFallbackModel struct {
 	// The fallback model. It must be a streaming model other than
 	// `transcription.model` and the other fallbacks: `deepgram/flux`,
-	// `deepgram/nova-3`, `deepgram/nova-2`, `assemblyai/universal-3-6-pro` (or its
-	// legacy aliases `assemblyai/universal-3-5-pro` and
-	// `assemblyai/universal-streaming`), `xai/grok-stt`, `soniox/stt-rt-v4`,
-	// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, `reson8/turns`, or
-	// `fish/transcribe-stream-2`.
+	// `deepgram/nova-3`, `deepgram/nova-2`, `assemblyai/stt-3-7-realtime-agent` (or
+	// its legacy aliases `assemblyai/universal-3-6-pro`,
+	// `assemblyai/universal-3-5-pro`, and `assemblyai/universal-streaming`),
+	// `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`,
+	// `humain/realtime`, `reson8/turns`, or `fish/transcribe-stream-2`.
 	//
 	// Any of "deepgram/flux", "deepgram/nova-3", "deepgram/nova-2",
-	// "assemblyai/universal-3-6-pro", "assemblyai/universal-3-5-pro",
-	// "assemblyai/universal-streaming", "xai/grok-stt", "soniox/stt-rt-v4",
-	// "soniox/stt-rt-v5", "soniox/stt-rt-v6", "humain/realtime", "reson8/turns",
-	// "fish/transcribe-stream-2".
+	// "assemblyai/stt-3-7-realtime-agent", "assemblyai/universal-3-6-pro",
+	// "assemblyai/universal-3-5-pro", "assemblyai/universal-streaming",
+	// "xai/grok-stt", "soniox/stt-rt-v4", "soniox/stt-rt-v5", "soniox/stt-rt-v6",
+	// "humain/realtime", "reson8/turns", "fish/transcribe-stream-2".
 	Model TranscriptionFallbackModelModel `json:"model" api:"required"`
 	// The language the fallback transcribes. Omit it or set it to `null` to use the
 	// language of `transcription.model`. The request is rejected when the fallback
@@ -9073,27 +9077,28 @@ func (r TranscriptionFallbackModel) ToParam() TranscriptionFallbackModelParam {
 
 // The fallback model. It must be a streaming model other than
 // `transcription.model` and the other fallbacks: `deepgram/flux`,
-// `deepgram/nova-3`, `deepgram/nova-2`, `assemblyai/universal-3-6-pro` (or its
-// legacy aliases `assemblyai/universal-3-5-pro` and
-// `assemblyai/universal-streaming`), `xai/grok-stt`, `soniox/stt-rt-v4`,
-// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, `reson8/turns`, or
-// `fish/transcribe-stream-2`.
+// `deepgram/nova-3`, `deepgram/nova-2`, `assemblyai/stt-3-7-realtime-agent` (or
+// its legacy aliases `assemblyai/universal-3-6-pro`,
+// `assemblyai/universal-3-5-pro`, and `assemblyai/universal-streaming`),
+// `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`,
+// `humain/realtime`, `reson8/turns`, or `fish/transcribe-stream-2`.
 type TranscriptionFallbackModelModel string
 
 const (
-	TranscriptionFallbackModelModelDeepgramFlux                 TranscriptionFallbackModelModel = "deepgram/flux"
-	TranscriptionFallbackModelModelDeepgramNova3                TranscriptionFallbackModelModel = "deepgram/nova-3"
-	TranscriptionFallbackModelModelDeepgramNova2                TranscriptionFallbackModelModel = "deepgram/nova-2"
-	TranscriptionFallbackModelModelAssemblyaiUniversal3_6Pro    TranscriptionFallbackModelModel = "assemblyai/universal-3-6-pro"
-	TranscriptionFallbackModelModelAssemblyaiUniversal3_5Pro    TranscriptionFallbackModelModel = "assemblyai/universal-3-5-pro"
-	TranscriptionFallbackModelModelAssemblyaiUniversalStreaming TranscriptionFallbackModelModel = "assemblyai/universal-streaming"
-	TranscriptionFallbackModelModelXaiGrokStt                   TranscriptionFallbackModelModel = "xai/grok-stt"
-	TranscriptionFallbackModelModelSonioxSttRtV4                TranscriptionFallbackModelModel = "soniox/stt-rt-v4"
-	TranscriptionFallbackModelModelSonioxSttRtV5                TranscriptionFallbackModelModel = "soniox/stt-rt-v5"
-	TranscriptionFallbackModelModelSonioxSttRtV6                TranscriptionFallbackModelModel = "soniox/stt-rt-v6"
-	TranscriptionFallbackModelModelHumainRealtime               TranscriptionFallbackModelModel = "humain/realtime"
-	TranscriptionFallbackModelModelReson8Turns                  TranscriptionFallbackModelModel = "reson8/turns"
-	TranscriptionFallbackModelModelFishTranscribeStream2        TranscriptionFallbackModelModel = "fish/transcribe-stream-2"
+	TranscriptionFallbackModelModelDeepgramFlux                  TranscriptionFallbackModelModel = "deepgram/flux"
+	TranscriptionFallbackModelModelDeepgramNova3                 TranscriptionFallbackModelModel = "deepgram/nova-3"
+	TranscriptionFallbackModelModelDeepgramNova2                 TranscriptionFallbackModelModel = "deepgram/nova-2"
+	TranscriptionFallbackModelModelAssemblyaiStt3_7RealtimeAgent TranscriptionFallbackModelModel = "assemblyai/stt-3-7-realtime-agent"
+	TranscriptionFallbackModelModelAssemblyaiUniversal3_6Pro     TranscriptionFallbackModelModel = "assemblyai/universal-3-6-pro"
+	TranscriptionFallbackModelModelAssemblyaiUniversal3_5Pro     TranscriptionFallbackModelModel = "assemblyai/universal-3-5-pro"
+	TranscriptionFallbackModelModelAssemblyaiUniversalStreaming  TranscriptionFallbackModelModel = "assemblyai/universal-streaming"
+	TranscriptionFallbackModelModelXaiGrokStt                    TranscriptionFallbackModelModel = "xai/grok-stt"
+	TranscriptionFallbackModelModelSonioxSttRtV4                 TranscriptionFallbackModelModel = "soniox/stt-rt-v4"
+	TranscriptionFallbackModelModelSonioxSttRtV5                 TranscriptionFallbackModelModel = "soniox/stt-rt-v5"
+	TranscriptionFallbackModelModelSonioxSttRtV6                 TranscriptionFallbackModelModel = "soniox/stt-rt-v6"
+	TranscriptionFallbackModelModelHumainRealtime                TranscriptionFallbackModelModel = "humain/realtime"
+	TranscriptionFallbackModelModelReson8Turns                   TranscriptionFallbackModelModel = "reson8/turns"
+	TranscriptionFallbackModelModelFishTranscribeStream2         TranscriptionFallbackModelModel = "fish/transcribe-stream-2"
 )
 
 // A streaming speech-to-text model that takes over transcription when the model in
@@ -9103,17 +9108,17 @@ const (
 type TranscriptionFallbackModelParam struct {
 	// The fallback model. It must be a streaming model other than
 	// `transcription.model` and the other fallbacks: `deepgram/flux`,
-	// `deepgram/nova-3`, `deepgram/nova-2`, `assemblyai/universal-3-6-pro` (or its
-	// legacy aliases `assemblyai/universal-3-5-pro` and
-	// `assemblyai/universal-streaming`), `xai/grok-stt`, `soniox/stt-rt-v4`,
-	// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, `reson8/turns`, or
-	// `fish/transcribe-stream-2`.
+	// `deepgram/nova-3`, `deepgram/nova-2`, `assemblyai/stt-3-7-realtime-agent` (or
+	// its legacy aliases `assemblyai/universal-3-6-pro`,
+	// `assemblyai/universal-3-5-pro`, and `assemblyai/universal-streaming`),
+	// `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`,
+	// `humain/realtime`, `reson8/turns`, or `fish/transcribe-stream-2`.
 	//
 	// Any of "deepgram/flux", "deepgram/nova-3", "deepgram/nova-2",
-	// "assemblyai/universal-3-6-pro", "assemblyai/universal-3-5-pro",
-	// "assemblyai/universal-streaming", "xai/grok-stt", "soniox/stt-rt-v4",
-	// "soniox/stt-rt-v5", "soniox/stt-rt-v6", "humain/realtime", "reson8/turns",
-	// "fish/transcribe-stream-2".
+	// "assemblyai/stt-3-7-realtime-agent", "assemblyai/universal-3-6-pro",
+	// "assemblyai/universal-3-5-pro", "assemblyai/universal-streaming",
+	// "xai/grok-stt", "soniox/stt-rt-v4", "soniox/stt-rt-v5", "soniox/stt-rt-v6",
+	// "humain/realtime", "reson8/turns", "fish/transcribe-stream-2".
 	Model TranscriptionFallbackModelModel `json:"model,omitzero" api:"required"`
 	// The language the fallback transcribes. Omit it or set it to `null` to use the
 	// language of `transcription.model`. The request is rejected when the fallback
@@ -9195,10 +9200,10 @@ type TranscriptionSettings struct {
 	//     auto-detect; set `language` from Speechmatics' Realtime language list
 	//     (defaults to `en`).
 	//   - `azure/fast` is a multilingual Azure transcription model.
-	//   - `assemblyai/universal-3-6-pro` (AssemblyAI Universal-3.6 Pro) is a
+	//   - `assemblyai/stt-3-7-realtime-agent` (AssemblyAI STT-3.7 Realtime Agent) is a
 	//     multilingual streaming model with configurable turn detection. The legacy
-	//     aliases `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`
-	//     are still accepted and run the same model.
+	//     aliases `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`, and
+	//     `assemblyai/universal-streaming` are still accepted and run the same model.
 	//   - `xai/grok-stt` is a multilingual Grok STT model.
 	//   - `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, and `soniox/stt-rt-v6` are
 	//     multilingual streaming models with automatic language detection, configurable
@@ -9268,10 +9273,10 @@ func (r TranscriptionSettings) ToParam() TranscriptionSettingsParam {
 //     auto-detect; set `language` from Speechmatics' Realtime language list
 //     (defaults to `en`).
 //   - `azure/fast` is a multilingual Azure transcription model.
-//   - `assemblyai/universal-3-6-pro` (AssemblyAI Universal-3.6 Pro) is a
+//   - `assemblyai/stt-3-7-realtime-agent` (AssemblyAI STT-3.7 Realtime Agent) is a
 //     multilingual streaming model with configurable turn detection. The legacy
-//     aliases `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`
-//     are still accepted and run the same model.
+//     aliases `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`, and
+//     `assemblyai/universal-streaming` are still accepted and run the same model.
 //   - `xai/grok-stt` is a multilingual Grok STT model.
 //   - `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, and `soniox/stt-rt-v6` are
 //     multilingual streaming models with automatic language detection, configurable
@@ -9297,28 +9302,29 @@ func (r TranscriptionSettings) ToParam() TranscriptionSettingsParam {
 type TranscriptionSettingsModel string
 
 const (
-	TranscriptionSettingsModelDeepgramFlux                 TranscriptionSettingsModel = "deepgram/flux"
-	TranscriptionSettingsModelDeepgramNova3                TranscriptionSettingsModel = "deepgram/nova-3"
-	TranscriptionSettingsModelDeepgramNova2                TranscriptionSettingsModel = "deepgram/nova-2"
-	TranscriptionSettingsModelSpeechmaticsStandard         TranscriptionSettingsModel = "speechmatics/standard"
-	TranscriptionSettingsModelSpeechmaticsLinden1          TranscriptionSettingsModel = "speechmatics/linden-1"
-	TranscriptionSettingsModelAzureFast                    TranscriptionSettingsModel = "azure/fast"
-	TranscriptionSettingsModelAssemblyaiUniversal3_6Pro    TranscriptionSettingsModel = "assemblyai/universal-3-6-pro"
-	TranscriptionSettingsModelAssemblyaiUniversal3_5Pro    TranscriptionSettingsModel = "assemblyai/universal-3-5-pro"
-	TranscriptionSettingsModelAssemblyaiUniversalStreaming TranscriptionSettingsModel = "assemblyai/universal-streaming"
-	TranscriptionSettingsModelXaiGrokStt                   TranscriptionSettingsModel = "xai/grok-stt"
-	TranscriptionSettingsModelSonioxSttRtV4                TranscriptionSettingsModel = "soniox/stt-rt-v4"
-	TranscriptionSettingsModelSonioxSttRtV5                TranscriptionSettingsModel = "soniox/stt-rt-v5"
-	TranscriptionSettingsModelSonioxSttRtV6                TranscriptionSettingsModel = "soniox/stt-rt-v6"
-	TranscriptionSettingsModelNvidiaParakeetV3             TranscriptionSettingsModel = "nvidia/parakeet-v3"
-	TranscriptionSettingsModelOmiHealthOmiMedSttV1         TranscriptionSettingsModel = "omi-health/omi-med-stt-v1"
-	TranscriptionSettingsModelHumainRealtime               TranscriptionSettingsModel = "humain/realtime"
-	TranscriptionSettingsModelReson8Turns                  TranscriptionSettingsModel = "reson8/turns"
-	TranscriptionSettingsModelFishTranscribeStream2        TranscriptionSettingsModel = "fish/transcribe-stream-2"
-	TranscriptionSettingsModelCohereArStt                  TranscriptionSettingsModel = "cohere/ar-stt"
-	TranscriptionSettingsModelTelnyxBasira                 TranscriptionSettingsModel = "telnyx/basira"
-	TranscriptionSettingsModelDistilWhisperDistilLargeV2   TranscriptionSettingsModel = "distil-whisper/distil-large-v2"
-	TranscriptionSettingsModelOpenAIWhisperLargeV3Turbo    TranscriptionSettingsModel = "openai/whisper-large-v3-turbo"
+	TranscriptionSettingsModelDeepgramFlux                  TranscriptionSettingsModel = "deepgram/flux"
+	TranscriptionSettingsModelDeepgramNova3                 TranscriptionSettingsModel = "deepgram/nova-3"
+	TranscriptionSettingsModelDeepgramNova2                 TranscriptionSettingsModel = "deepgram/nova-2"
+	TranscriptionSettingsModelSpeechmaticsStandard          TranscriptionSettingsModel = "speechmatics/standard"
+	TranscriptionSettingsModelSpeechmaticsLinden1           TranscriptionSettingsModel = "speechmatics/linden-1"
+	TranscriptionSettingsModelAzureFast                     TranscriptionSettingsModel = "azure/fast"
+	TranscriptionSettingsModelAssemblyaiStt3_7RealtimeAgent TranscriptionSettingsModel = "assemblyai/stt-3-7-realtime-agent"
+	TranscriptionSettingsModelAssemblyaiUniversal3_6Pro     TranscriptionSettingsModel = "assemblyai/universal-3-6-pro"
+	TranscriptionSettingsModelAssemblyaiUniversal3_5Pro     TranscriptionSettingsModel = "assemblyai/universal-3-5-pro"
+	TranscriptionSettingsModelAssemblyaiUniversalStreaming  TranscriptionSettingsModel = "assemblyai/universal-streaming"
+	TranscriptionSettingsModelXaiGrokStt                    TranscriptionSettingsModel = "xai/grok-stt"
+	TranscriptionSettingsModelSonioxSttRtV4                 TranscriptionSettingsModel = "soniox/stt-rt-v4"
+	TranscriptionSettingsModelSonioxSttRtV5                 TranscriptionSettingsModel = "soniox/stt-rt-v5"
+	TranscriptionSettingsModelSonioxSttRtV6                 TranscriptionSettingsModel = "soniox/stt-rt-v6"
+	TranscriptionSettingsModelNvidiaParakeetV3              TranscriptionSettingsModel = "nvidia/parakeet-v3"
+	TranscriptionSettingsModelOmiHealthOmiMedSttV1          TranscriptionSettingsModel = "omi-health/omi-med-stt-v1"
+	TranscriptionSettingsModelHumainRealtime                TranscriptionSettingsModel = "humain/realtime"
+	TranscriptionSettingsModelReson8Turns                   TranscriptionSettingsModel = "reson8/turns"
+	TranscriptionSettingsModelFishTranscribeStream2         TranscriptionSettingsModel = "fish/transcribe-stream-2"
+	TranscriptionSettingsModelCohereArStt                   TranscriptionSettingsModel = "cohere/ar-stt"
+	TranscriptionSettingsModelTelnyxBasira                  TranscriptionSettingsModel = "telnyx/basira"
+	TranscriptionSettingsModelDistilWhisperDistilLargeV2    TranscriptionSettingsModel = "distil-whisper/distil-large-v2"
+	TranscriptionSettingsModelOpenAIWhisperLargeV3Turbo     TranscriptionSettingsModel = "openai/whisper-large-v3-turbo"
 )
 
 type TranscriptionSettingsParam struct {
@@ -9383,10 +9389,10 @@ type TranscriptionSettingsParam struct {
 	//     auto-detect; set `language` from Speechmatics' Realtime language list
 	//     (defaults to `en`).
 	//   - `azure/fast` is a multilingual Azure transcription model.
-	//   - `assemblyai/universal-3-6-pro` (AssemblyAI Universal-3.6 Pro) is a
+	//   - `assemblyai/stt-3-7-realtime-agent` (AssemblyAI STT-3.7 Realtime Agent) is a
 	//     multilingual streaming model with configurable turn detection. The legacy
-	//     aliases `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`
-	//     are still accepted and run the same model.
+	//     aliases `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`, and
+	//     `assemblyai/universal-streaming` are still accepted and run the same model.
 	//   - `xai/grok-stt` is a multilingual Grok STT model.
 	//   - `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, and `soniox/stt-rt-v6` are
 	//     multilingual streaming models with automatic language detection, configurable
@@ -9459,11 +9465,11 @@ type TranscriptionSettingsConfig struct {
 	// transcription, used by Deepgram, Reson8, Speechmatics Linden 1, AssemblyAI and
 	// Fish Audio fish/transcribe-stream-2 models. Helps improve accuracy for
 	// domain-specific terminology, proper nouns, or uncommon words. At most 1000
-	// characters in total. For assemblyai/universal-3-6-pro (and its legacy aliases
-	// assemblyai/universal-3-5-pro and assemblyai/universal-streaming), also at most
-	// 100 terms of up to 50 characters each. For fish/transcribe-stream-2, the first
-	// 100 distinct terms are used, each shortened to 32 characters. This field may be
-	// templated with
+	// characters in total. For assemblyai/stt-3-7-realtime-agent (and its legacy
+	// aliases assemblyai/universal-3-6-pro, assemblyai/universal-3-5-pro, and
+	// assemblyai/universal-streaming), also at most 100 terms of up to 50 characters
+	// each. For fish/transcribe-stream-2, the first 100 distinct terms are used, each
+	// shortened to 32 characters. This field may be templated with
 	// [dynamic variables](https://developers.telnyx.com/docs/inference/ai-assistants/dynamic-variables)
 	// using mustache syntax (e.g. `Telnyx,{{customer_name}},VoIP`). Variables are
 	// resolved at call time before the value is sent to the speech-to-text engine.
@@ -9476,21 +9482,22 @@ type TranscriptionSettingsConfig struct {
 	// Maximum silence (in milliseconds) before Soniox emits an end-of-utterance event.
 	// Only honored when `enable_endpoint_detection` is true.
 	MaxEndpointDelayMs int64 `json:"max_endpoint_delay_ms"`
-	// Available only for assemblyai/universal-3-6-pro (and its legacy aliases
-	// assemblyai/universal-3-5-pro and assemblyai/universal-streaming). Maximum
-	// duration of silence in milliseconds before forcing an end of turn.
+	// Available only for assemblyai/stt-3-7-realtime-agent (and its legacy aliases
+	// assemblyai/universal-3-6-pro, assemblyai/universal-3-5-pro, and
+	// assemblyai/universal-streaming). Maximum duration of silence in milliseconds
+	// before forcing an end of turn.
 	MaxTurnSilence int64 `json:"max_turn_silence"`
-	// Available only for assemblyai/universal-3-6-pro (and its legacy aliases
-	// assemblyai/universal-3-5-pro and assemblyai/universal-streaming). Minimum
-	// duration of silence in milliseconds before a turn can end. Must be less than or
-	// equal to max_turn_silence.
+	// Available only for assemblyai/stt-3-7-realtime-agent (and its legacy aliases
+	// assemblyai/universal-3-6-pro, assemblyai/universal-3-5-pro, and
+	// assemblyai/universal-streaming). Minimum duration of silence in milliseconds
+	// before a turn can end. Must be less than or equal to max_turn_silence.
 	MinTurnSilence int64 `json:"min_turn_silence"`
 	Numerals       bool  `json:"numerals"`
-	// Available only for assemblyai/universal-3-6-pro (and its legacy aliases
-	// assemblyai/universal-3-5-pro and assemblyai/universal-streaming). Context about
-	// the conversation (domain, names, terms) to improve transcription; describe the
-	// content, do not give instructions. Leave empty unless needed. At most 1750
-	// characters.
+	// Available only for assemblyai/stt-3-7-realtime-agent (and its legacy aliases
+	// assemblyai/universal-3-6-pro, assemblyai/universal-3-5-pro, and
+	// assemblyai/universal-streaming). Context about the conversation (domain, names,
+	// terms) to improve transcription; describe the content, do not give instructions.
+	// Leave empty unless needed. At most 1750 characters.
 	Prompt string `json:"prompt"`
 	// Available only for speechmatics/linden-1. When true, filler words such as "um"
 	// and "uh" are removed from the transcript. Disfluency removal is supported only
@@ -9576,11 +9583,11 @@ type TranscriptionSettingsConfigParam struct {
 	// transcription, used by Deepgram, Reson8, Speechmatics Linden 1, AssemblyAI and
 	// Fish Audio fish/transcribe-stream-2 models. Helps improve accuracy for
 	// domain-specific terminology, proper nouns, or uncommon words. At most 1000
-	// characters in total. For assemblyai/universal-3-6-pro (and its legacy aliases
-	// assemblyai/universal-3-5-pro and assemblyai/universal-streaming), also at most
-	// 100 terms of up to 50 characters each. For fish/transcribe-stream-2, the first
-	// 100 distinct terms are used, each shortened to 32 characters. This field may be
-	// templated with
+	// characters in total. For assemblyai/stt-3-7-realtime-agent (and its legacy
+	// aliases assemblyai/universal-3-6-pro, assemblyai/universal-3-5-pro, and
+	// assemblyai/universal-streaming), also at most 100 terms of up to 50 characters
+	// each. For fish/transcribe-stream-2, the first 100 distinct terms are used, each
+	// shortened to 32 characters. This field may be templated with
 	// [dynamic variables](https://developers.telnyx.com/docs/inference/ai-assistants/dynamic-variables)
 	// using mustache syntax (e.g. `Telnyx,{{customer_name}},VoIP`). Variables are
 	// resolved at call time before the value is sent to the speech-to-text engine.
@@ -9589,21 +9596,22 @@ type TranscriptionSettingsConfigParam struct {
 	// Maximum silence (in milliseconds) before Soniox emits an end-of-utterance event.
 	// Only honored when `enable_endpoint_detection` is true.
 	MaxEndpointDelayMs param.Opt[int64] `json:"max_endpoint_delay_ms,omitzero"`
-	// Available only for assemblyai/universal-3-6-pro (and its legacy aliases
-	// assemblyai/universal-3-5-pro and assemblyai/universal-streaming). Maximum
-	// duration of silence in milliseconds before forcing an end of turn.
+	// Available only for assemblyai/stt-3-7-realtime-agent (and its legacy aliases
+	// assemblyai/universal-3-6-pro, assemblyai/universal-3-5-pro, and
+	// assemblyai/universal-streaming). Maximum duration of silence in milliseconds
+	// before forcing an end of turn.
 	MaxTurnSilence param.Opt[int64] `json:"max_turn_silence,omitzero"`
-	// Available only for assemblyai/universal-3-6-pro (and its legacy aliases
-	// assemblyai/universal-3-5-pro and assemblyai/universal-streaming). Minimum
-	// duration of silence in milliseconds before a turn can end. Must be less than or
-	// equal to max_turn_silence.
+	// Available only for assemblyai/stt-3-7-realtime-agent (and its legacy aliases
+	// assemblyai/universal-3-6-pro, assemblyai/universal-3-5-pro, and
+	// assemblyai/universal-streaming). Minimum duration of silence in milliseconds
+	// before a turn can end. Must be less than or equal to max_turn_silence.
 	MinTurnSilence param.Opt[int64] `json:"min_turn_silence,omitzero"`
 	Numerals       param.Opt[bool]  `json:"numerals,omitzero"`
-	// Available only for assemblyai/universal-3-6-pro (and its legacy aliases
-	// assemblyai/universal-3-5-pro and assemblyai/universal-streaming). Context about
-	// the conversation (domain, names, terms) to improve transcription; describe the
-	// content, do not give instructions. Leave empty unless needed. At most 1750
-	// characters.
+	// Available only for assemblyai/stt-3-7-realtime-agent (and its legacy aliases
+	// assemblyai/universal-3-6-pro, assemblyai/universal-3-5-pro, and
+	// assemblyai/universal-streaming). Context about the conversation (domain, names,
+	// terms) to improve transcription; describe the content, do not give instructions.
+	// Leave empty unless needed. At most 1750 characters.
 	Prompt param.Opt[string] `json:"prompt,omitzero"`
 	// Available only for speechmatics/linden-1. When true, filler words such as "um"
 	// and "uh" are removed from the transcript. Disfluency removal is supported only
