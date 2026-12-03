@@ -173,7 +173,7 @@ func TestAIAssistantNewWithOptionalParams(t *testing.T) {
 						Voice:     "voice",
 						APIKeyRef: telnyx.String("api_key_ref"),
 						BackgroundAudio: telnyx.InferenceEmbeddingVoiceSettingsBackgroundAudioUnionParam{
-							OfUnionMember0: &telnyx.InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0Param{
+							OfPredefinedMedia: &telnyx.InferenceEmbeddingVoiceSettingsBackgroundAudioPredefinedMediaParam{
 								Type:   "predefined_media",
 								Value:  "silence",
 								Volume: telnyx.Float(0.1),
@@ -183,11 +183,10 @@ func TestAIAssistantNewWithOptionalParams(t *testing.T) {
 						Language:        telnyx.String("language"),
 						LanguageBoost:   telnyx.InferenceEmbeddingVoiceSettingsLanguageBoostAuto,
 						SimilarityBoost: telnyx.Float(0),
-						Speed:           telnyx.Float(0),
 						Style:           telnyx.Float(0),
 						Temperature:     telnyx.Float(0),
 						ToolCallAudio: telnyx.InferenceEmbeddingVoiceSettingsToolCallAudioUnionParam{
-							OfUnionMember0: &telnyx.InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0Param{
+							OfPredefinedMedia: &telnyx.InferenceEmbeddingVoiceSettingsToolCallAudioPredefinedMediaParam{
 								Type:   "predefined_media",
 								Value:  "typing",
 								Volume: telnyx.Float(0.5),
@@ -318,7 +317,7 @@ func TestAIAssistantNewWithOptionalParams(t *testing.T) {
 						Voice:     "voice",
 						APIKeyRef: telnyx.String("api_key_ref"),
 						BackgroundAudio: telnyx.InferenceEmbeddingVoiceSettingsBackgroundAudioUnionParam{
-							OfUnionMember0: &telnyx.InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0Param{
+							OfPredefinedMedia: &telnyx.InferenceEmbeddingVoiceSettingsBackgroundAudioPredefinedMediaParam{
 								Type:   "predefined_media",
 								Value:  "silence",
 								Volume: telnyx.Float(0.1),
@@ -328,11 +327,10 @@ func TestAIAssistantNewWithOptionalParams(t *testing.T) {
 						Language:        telnyx.String("language"),
 						LanguageBoost:   telnyx.InferenceEmbeddingVoiceSettingsLanguageBoostAuto,
 						SimilarityBoost: telnyx.Float(0),
-						Speed:           telnyx.Float(0),
 						Style:           telnyx.Float(0),
 						Temperature:     telnyx.Float(0),
 						ToolCallAudio: telnyx.InferenceEmbeddingVoiceSettingsToolCallAudioUnionParam{
-							OfUnionMember0: &telnyx.InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0Param{
+							OfPredefinedMedia: &telnyx.InferenceEmbeddingVoiceSettingsToolCallAudioPredefinedMediaParam{
 								Type:   "predefined_media",
 								Value:  "typing",
 								Volume: telnyx.Float(0.5),
@@ -502,6 +500,7 @@ func TestAIAssistantNewWithOptionalParams(t *testing.T) {
 				Channels:              "single",
 				Enabled:               telnyx.Bool(true),
 				Format:                "wav",
+				Redaction:             []string{"pci", "pii"},
 				StopOnConversationEnd: telnyx.Bool(true),
 			},
 			SendMessageHistoryUpdates:       telnyx.Bool(true),
@@ -626,7 +625,7 @@ func TestAIAssistantNewWithOptionalParams(t *testing.T) {
 			Voice:     "voice",
 			APIKeyRef: telnyx.String("api_key_ref"),
 			BackgroundAudio: telnyx.InferenceEmbeddingVoiceSettingsBackgroundAudioUnionParam{
-				OfUnionMember0: &telnyx.InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0Param{
+				OfPredefinedMedia: &telnyx.InferenceEmbeddingVoiceSettingsBackgroundAudioPredefinedMediaParam{
 					Type:   "predefined_media",
 					Value:  "silence",
 					Volume: telnyx.Float(0.1),
@@ -636,11 +635,10 @@ func TestAIAssistantNewWithOptionalParams(t *testing.T) {
 			Language:        telnyx.String("language"),
 			LanguageBoost:   telnyx.InferenceEmbeddingVoiceSettingsLanguageBoostAuto,
 			SimilarityBoost: telnyx.Float(0),
-			Speed:           telnyx.Float(0),
 			Style:           telnyx.Float(0),
 			Temperature:     telnyx.Float(0),
 			ToolCallAudio: telnyx.InferenceEmbeddingVoiceSettingsToolCallAudioUnionParam{
-				OfUnionMember0: &telnyx.InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0Param{
+				OfPredefinedMedia: &telnyx.InferenceEmbeddingVoiceSettingsToolCallAudioPredefinedMediaParam{
 					Type:   "predefined_media",
 					Value:  "typing",
 					Volume: telnyx.Float(0.5),
@@ -874,7 +872,7 @@ func TestAIAssistantUpdateWithOptionalParams(t *testing.T) {
 							Voice:     "voice",
 							APIKeyRef: telnyx.String("api_key_ref"),
 							BackgroundAudio: telnyx.InferenceEmbeddingVoiceSettingsBackgroundAudioUnionParam{
-								OfUnionMember0: &telnyx.InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0Param{
+								OfPredefinedMedia: &telnyx.InferenceEmbeddingVoiceSettingsBackgroundAudioPredefinedMediaParam{
 									Type:   "predefined_media",
 									Value:  "silence",
 									Volume: telnyx.Float(0.1),
@@ -884,11 +882,10 @@ func TestAIAssistantUpdateWithOptionalParams(t *testing.T) {
 							Language:        telnyx.String("language"),
 							LanguageBoost:   telnyx.InferenceEmbeddingVoiceSettingsLanguageBoostAuto,
 							SimilarityBoost: telnyx.Float(0),
-							Speed:           telnyx.Float(0),
 							Style:           telnyx.Float(0),
 							Temperature:     telnyx.Float(0),
 							ToolCallAudio: telnyx.InferenceEmbeddingVoiceSettingsToolCallAudioUnionParam{
-								OfUnionMember0: &telnyx.InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0Param{
+								OfPredefinedMedia: &telnyx.InferenceEmbeddingVoiceSettingsToolCallAudioPredefinedMediaParam{
 									Type:   "predefined_media",
 									Value:  "typing",
 									Volume: telnyx.Float(0.5),
@@ -1019,7 +1016,7 @@ func TestAIAssistantUpdateWithOptionalParams(t *testing.T) {
 							Voice:     "voice",
 							APIKeyRef: telnyx.String("api_key_ref"),
 							BackgroundAudio: telnyx.InferenceEmbeddingVoiceSettingsBackgroundAudioUnionParam{
-								OfUnionMember0: &telnyx.InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0Param{
+								OfPredefinedMedia: &telnyx.InferenceEmbeddingVoiceSettingsBackgroundAudioPredefinedMediaParam{
 									Type:   "predefined_media",
 									Value:  "silence",
 									Volume: telnyx.Float(0.1),
@@ -1029,11 +1026,10 @@ func TestAIAssistantUpdateWithOptionalParams(t *testing.T) {
 							Language:        telnyx.String("language"),
 							LanguageBoost:   telnyx.InferenceEmbeddingVoiceSettingsLanguageBoostAuto,
 							SimilarityBoost: telnyx.Float(0),
-							Speed:           telnyx.Float(0),
 							Style:           telnyx.Float(0),
 							Temperature:     telnyx.Float(0),
 							ToolCallAudio: telnyx.InferenceEmbeddingVoiceSettingsToolCallAudioUnionParam{
-								OfUnionMember0: &telnyx.InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0Param{
+								OfPredefinedMedia: &telnyx.InferenceEmbeddingVoiceSettingsToolCallAudioPredefinedMediaParam{
 									Type:   "predefined_media",
 									Value:  "typing",
 									Volume: telnyx.Float(0.5),
@@ -1206,6 +1202,7 @@ func TestAIAssistantUpdateWithOptionalParams(t *testing.T) {
 					Channels:              "single",
 					Enabled:               telnyx.Bool(true),
 					Format:                "wav",
+					Redaction:             []string{"pci", "pii"},
 					StopOnConversationEnd: telnyx.Bool(true),
 				},
 				SendMessageHistoryUpdates:       telnyx.Bool(true),
@@ -1331,7 +1328,7 @@ func TestAIAssistantUpdateWithOptionalParams(t *testing.T) {
 				Voice:     "voice",
 				APIKeyRef: telnyx.String("api_key_ref"),
 				BackgroundAudio: telnyx.InferenceEmbeddingVoiceSettingsBackgroundAudioUnionParam{
-					OfUnionMember0: &telnyx.InferenceEmbeddingVoiceSettingsBackgroundAudioUnionMember0Param{
+					OfPredefinedMedia: &telnyx.InferenceEmbeddingVoiceSettingsBackgroundAudioPredefinedMediaParam{
 						Type:   "predefined_media",
 						Value:  "silence",
 						Volume: telnyx.Float(0.1),
@@ -1341,11 +1338,10 @@ func TestAIAssistantUpdateWithOptionalParams(t *testing.T) {
 				Language:        telnyx.String("language"),
 				LanguageBoost:   telnyx.InferenceEmbeddingVoiceSettingsLanguageBoostAuto,
 				SimilarityBoost: telnyx.Float(0),
-				Speed:           telnyx.Float(0),
 				Style:           telnyx.Float(0),
 				Temperature:     telnyx.Float(0),
 				ToolCallAudio: telnyx.InferenceEmbeddingVoiceSettingsToolCallAudioUnionParam{
-					OfUnionMember0: &telnyx.InferenceEmbeddingVoiceSettingsToolCallAudioUnionMember0Param{
+					OfPredefinedMedia: &telnyx.InferenceEmbeddingVoiceSettingsToolCallAudioPredefinedMediaParam{
 						Type:   "predefined_media",
 						Value:  "typing",
 						Volume: telnyx.Float(0.5),

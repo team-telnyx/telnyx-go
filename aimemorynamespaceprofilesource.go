@@ -189,20 +189,20 @@ func (r *AIMemoryNamespaceProfileSourceGetResponseData) UnmarshalJSON(data []byt
 }
 
 // AIMemoryNamespaceProfileSourceGetResponseDataContentUnion contains all possible
-// properties and values from [map[string]any],
-// [AIMemoryNamespaceProfileSourceGetResponseDataContentUnionMember1Union].
+// properties and values from [map[string]any], [[]any], [string], [float64],
+// [bool].
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 //
 // If the underlying value is not a json object, one of the following properties
 // will be valid:
 // OfAIMemoryNamespaceProfileSourceGetResponseDataContentSourceContentObject
-// OfSourceContentValue OfString OfFloat OfBool]
+// OfSourceContentList OfString OfFloat OfBool]
 type AIMemoryNamespaceProfileSourceGetResponseDataContentUnion struct {
 	// This field will be present if the value is a [any] instead of an object.
 	OfAIMemoryNamespaceProfileSourceGetResponseDataContentSourceContentObject any `json:",inline"`
 	// This field will be present if the value is a [[]any] instead of an object.
-	OfSourceContentValue []any `json:",inline"`
+	OfSourceContentList []any `json:",inline"`
 	// This field will be present if the value is a [string] instead of an object.
 	OfString string `json:",inline"`
 	// This field will be present if the value is a [float64] instead of an object.
@@ -211,7 +211,7 @@ type AIMemoryNamespaceProfileSourceGetResponseDataContentUnion struct {
 	OfBool bool `json:",inline"`
 	JSON   struct {
 		OfAIMemoryNamespaceProfileSourceGetResponseDataContentSourceContentObject respjson.Field
-		OfSourceContentValue                                                      respjson.Field
+		OfSourceContentList                                                       respjson.Field
 		OfString                                                                  respjson.Field
 		OfFloat                                                                   respjson.Field
 		OfBool                                                                    respjson.Field
@@ -224,7 +224,22 @@ func (u AIMemoryNamespaceProfileSourceGetResponseDataContentUnion) AsSourceConte
 	return
 }
 
-func (u AIMemoryNamespaceProfileSourceGetResponseDataContentUnion) AsAIMemoryNamespaceProfileSourceGetResponseDataContentUnionMember1() (v AIMemoryNamespaceProfileSourceGetResponseDataContentUnionMember1Union) {
+func (u AIMemoryNamespaceProfileSourceGetResponseDataContentUnion) AsSourceContentList() (v []any) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AIMemoryNamespaceProfileSourceGetResponseDataContentUnion) AsString() (v string) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AIMemoryNamespaceProfileSourceGetResponseDataContentUnion) AsFloat() (v float64) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u AIMemoryNamespaceProfileSourceGetResponseDataContentUnion) AsBool() (v bool) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -235,60 +250,6 @@ func (u AIMemoryNamespaceProfileSourceGetResponseDataContentUnion) RawJSON() str
 }
 
 func (r *AIMemoryNamespaceProfileSourceGetResponseDataContentUnion) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// AIMemoryNamespaceProfileSourceGetResponseDataContentUnionMember1Union contains
-// all possible properties and values from [[]any], [string], [float64], [bool].
-//
-// Use the methods beginning with 'As' to cast the union to one of its variants.
-//
-// If the underlying value is not a json object, one of the following properties
-// will be valid: OfSourceContentValue OfString OfFloat OfBool]
-type AIMemoryNamespaceProfileSourceGetResponseDataContentUnionMember1Union struct {
-	// This field will be present if the value is a [[]any] instead of an object.
-	OfSourceContentValue []any `json:",inline"`
-	// This field will be present if the value is a [string] instead of an object.
-	OfString string `json:",inline"`
-	// This field will be present if the value is a [float64] instead of an object.
-	OfFloat float64 `json:",inline"`
-	// This field will be present if the value is a [bool] instead of an object.
-	OfBool bool `json:",inline"`
-	JSON   struct {
-		OfSourceContentValue respjson.Field
-		OfString             respjson.Field
-		OfFloat              respjson.Field
-		OfBool               respjson.Field
-		raw                  string
-	} `json:"-"`
-}
-
-func (u AIMemoryNamespaceProfileSourceGetResponseDataContentUnionMember1Union) AsSourceContentValue() (v []any) {
-	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
-	return
-}
-
-func (u AIMemoryNamespaceProfileSourceGetResponseDataContentUnionMember1Union) AsString() (v string) {
-	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
-	return
-}
-
-func (u AIMemoryNamespaceProfileSourceGetResponseDataContentUnionMember1Union) AsFloat() (v float64) {
-	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
-	return
-}
-
-func (u AIMemoryNamespaceProfileSourceGetResponseDataContentUnionMember1Union) AsBool() (v bool) {
-	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
-	return
-}
-
-// Returns the unmodified JSON received from the API
-func (u AIMemoryNamespaceProfileSourceGetResponseDataContentUnionMember1Union) RawJSON() string {
-	return u.JSON.raw
-}
-
-func (r *AIMemoryNamespaceProfileSourceGetResponseDataContentUnionMember1Union) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

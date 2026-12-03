@@ -1030,6 +1030,122 @@ const (
 	DeepgramEnglishTranscriptionLanguageEnNz DeepgramEnglishTranscriptionLanguage = "en-NZ"
 )
 
+// Deepgram Flux (English), a conversational speech recognition model with built-in
+// end-of-turn detection. `smart_format`, `utterance_end_ms`, `hints` and
+// `keywords_boosting` do not apply to Flux.
+//
+// The properties TranscriptionEngine, TranscriptionModel are required.
+type DeepgramFluxConfigParam struct {
+	// Any of "Deepgram".
+	TranscriptionEngine DeepgramFluxConfigTranscriptionEngine `json:"transcription_engine,omitzero" api:"required"`
+	// Any of "deepgram/flux".
+	TranscriptionModel DeepgramFluxConfigTranscriptionModel `json:"transcription_model,omitzero" api:"required"`
+	// Whether to send also interim results. If set to false, only final results will
+	// be sent.
+	InterimResults param.Opt[bool] `json:"interim_results,omitzero"`
+	// Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
+	// recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
+	// `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
+	// on Nova-2.
+	Keyterms []string `json:"keyterms,omitzero"`
+	// Language to transcribe. `deepgram/flux` supports English only.
+	//
+	// Any of "en".
+	Language DeepgramFluxConfigLanguage `json:"language,omitzero"`
+	paramObj
+}
+
+func (r DeepgramFluxConfigParam) MarshalJSON() (data []byte, err error) {
+	type shadow DeepgramFluxConfigParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *DeepgramFluxConfigParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DeepgramFluxConfigTranscriptionEngine string
+
+const (
+	DeepgramFluxConfigTranscriptionEngineDeepgram DeepgramFluxConfigTranscriptionEngine = "Deepgram"
+)
+
+type DeepgramFluxConfigTranscriptionModel string
+
+const (
+	DeepgramFluxConfigTranscriptionModelDeepgramFlux DeepgramFluxConfigTranscriptionModel = "deepgram/flux"
+)
+
+// Language to transcribe. `deepgram/flux` supports English only.
+type DeepgramFluxConfigLanguage string
+
+const (
+	DeepgramFluxConfigLanguageEn DeepgramFluxConfigLanguage = "en"
+)
+
+// Deepgram Flux multilingual, a conversational speech recognition model with
+// built-in end-of-turn detection. `smart_format`, `utterance_end_ms`, `hints` and
+// `keywords_boosting` do not apply to Flux.
+//
+// The properties TranscriptionEngine, TranscriptionModel are required.
+type DeepgramFluxMultiConfigParam struct {
+	// Any of "Deepgram".
+	TranscriptionEngine DeepgramFluxMultiConfigTranscriptionEngine `json:"transcription_engine,omitzero" api:"required"`
+	// Any of "deepgram/flux-multi".
+	TranscriptionModel DeepgramFluxMultiConfigTranscriptionModel `json:"transcription_model,omitzero" api:"required"`
+	// Whether to send also interim results. If set to false, only final results will
+	// be sent.
+	InterimResults param.Opt[bool] `json:"interim_results,omitzero"`
+	// Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
+	// recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
+	// `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
+	// on Nova-2.
+	Keyterms []string `json:"keyterms,omitzero"`
+	// Language to transcribe. Flux-multi uses the language as a hint; `auto` lets Flux
+	// detect the language.
+	//
+	// Any of "en", "es", "fr", "de", "hi", "ru", "pt", "ja", "it", "nl", "auto".
+	Language DeepgramFluxMultiConfigLanguage `json:"language,omitzero"`
+	paramObj
+}
+
+func (r DeepgramFluxMultiConfigParam) MarshalJSON() (data []byte, err error) {
+	type shadow DeepgramFluxMultiConfigParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *DeepgramFluxMultiConfigParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DeepgramFluxMultiConfigTranscriptionEngine string
+
+const (
+	DeepgramFluxMultiConfigTranscriptionEngineDeepgram DeepgramFluxMultiConfigTranscriptionEngine = "Deepgram"
+)
+
+type DeepgramFluxMultiConfigTranscriptionModel string
+
+const (
+	DeepgramFluxMultiConfigTranscriptionModelDeepgramFluxMulti DeepgramFluxMultiConfigTranscriptionModel = "deepgram/flux-multi"
+)
+
+// Language to transcribe. Flux-multi uses the language as a hint; `auto` lets Flux
+// detect the language.
+type DeepgramFluxMultiConfigLanguage string
+
+const (
+	DeepgramFluxMultiConfigLanguageEn   DeepgramFluxMultiConfigLanguage = "en"
+	DeepgramFluxMultiConfigLanguageEs   DeepgramFluxMultiConfigLanguage = "es"
+	DeepgramFluxMultiConfigLanguageFr   DeepgramFluxMultiConfigLanguage = "fr"
+	DeepgramFluxMultiConfigLanguageDe   DeepgramFluxMultiConfigLanguage = "de"
+	DeepgramFluxMultiConfigLanguageHi   DeepgramFluxMultiConfigLanguage = "hi"
+	DeepgramFluxMultiConfigLanguageRu   DeepgramFluxMultiConfigLanguage = "ru"
+	DeepgramFluxMultiConfigLanguagePt   DeepgramFluxMultiConfigLanguage = "pt"
+	DeepgramFluxMultiConfigLanguageJa   DeepgramFluxMultiConfigLanguage = "ja"
+	DeepgramFluxMultiConfigLanguageIt   DeepgramFluxMultiConfigLanguage = "it"
+	DeepgramFluxMultiConfigLanguageNl   DeepgramFluxMultiConfigLanguage = "nl"
+	DeepgramFluxMultiConfigLanguageAuto DeepgramFluxMultiConfigLanguage = "auto"
+)
+
 // The properties TranscriptionEngine, TranscriptionModel are required.
 type DeepgramNova2ConfigParam struct {
 	// Any of "deepgram/nova-2".
@@ -1138,6 +1254,65 @@ const (
 	DeepgramNova2ConfigLanguageAutoDetect DeepgramNova2ConfigLanguage = "auto_detect"
 )
 
+// Deepgram Nova-2 specialty models: `deepgram/nova-2-medical` (medical vocabulary)
+// and `deepgram/nova-2-phonecall` (low-bandwidth phone audio). English only.
+//
+// The properties TranscriptionEngine, TranscriptionModel are required.
+type DeepgramNova2SpecialtyConfigParam struct {
+	// Any of "Deepgram".
+	TranscriptionEngine DeepgramNova2SpecialtyConfigTranscriptionEngine `json:"transcription_engine,omitzero" api:"required"`
+	// Any of "deepgram/nova-2-medical", "deepgram/nova-2-phonecall".
+	TranscriptionModel DeepgramNova2SpecialtyConfigTranscriptionModel `json:"transcription_model,omitzero" api:"required"`
+	// Whether to send also interim results. If set to false, only final results will
+	// be sent.
+	InterimResults param.Opt[bool] `json:"interim_results,omitzero"`
+	// Enable Deepgram's smart formatting (capitalization, punctuation, and digit
+	// normalization). Note: Telnyx defaults this to `true`, overriding Deepgram's
+	// underlying default of `false` — omit the field to get a smart-formatted
+	// transcript, or set it to `false` to receive the raw lowercase transcript without
+	// punctuation.
+	SmartFormat param.Opt[bool] `json:"smart_format,omitzero"`
+	// Number of milliseconds of silence to consider an utterance ended. Ranges from 0
+	// to 5000 ms.
+	UtteranceEndMs param.Opt[int64] `json:"utterance_end_ms,omitzero"`
+	// Nova-2 keyword biasing without intensifiers. Up to 100 terms to bias recognition
+	// toward. For weighted biasing, use `keywords_boosting` instead. Supported on
+	// Nova-2 models only (`deepgram/nova-2`, `deepgram/nova-2-medical`,
+	// `deepgram/nova-2-phonecall`); use `keyterms` on Nova-3 and Flux.
+	Hints []string `json:"hints,omitzero"`
+	// Keywords and their respective intensifiers (boosting values) to improve
+	// transcription accuracy for specific words or phrases. The intensifier should be
+	// a numeric value. Example: `{"snuffleupagus": 5, "systrom": 2, "krieger": 1}`.
+	KeywordsBoosting map[string]float64 `json:"keywords_boosting,omitzero"`
+	// Language to transcribe. Deepgram's medical and phonecall models support English
+	// only.
+	//
+	// Any of "en", "en-US", "en-AU", "en-GB", "en-IN", "en-NZ".
+	Language DeepgramEnglishTranscriptionLanguage `json:"language,omitzero"`
+	paramObj
+}
+
+func (r DeepgramNova2SpecialtyConfigParam) MarshalJSON() (data []byte, err error) {
+	type shadow DeepgramNova2SpecialtyConfigParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *DeepgramNova2SpecialtyConfigParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DeepgramNova2SpecialtyConfigTranscriptionEngine string
+
+const (
+	DeepgramNova2SpecialtyConfigTranscriptionEngineDeepgram DeepgramNova2SpecialtyConfigTranscriptionEngine = "Deepgram"
+)
+
+type DeepgramNova2SpecialtyConfigTranscriptionModel string
+
+const (
+	DeepgramNova2SpecialtyConfigTranscriptionModelDeepgramNova2Medical   DeepgramNova2SpecialtyConfigTranscriptionModel = "deepgram/nova-2-medical"
+	DeepgramNova2SpecialtyConfigTranscriptionModelDeepgramNova2Phonecall DeepgramNova2SpecialtyConfigTranscriptionModel = "deepgram/nova-2-phonecall"
+)
+
 // The properties TranscriptionEngine, TranscriptionModel are required.
 type DeepgramNova3ConfigParam struct {
 	// Any of "deepgram/nova-3".
@@ -1213,6 +1388,63 @@ const (
 	DeepgramNova3ConfigLanguagePtBr       DeepgramNova3ConfigLanguage = "pt-BR"
 	DeepgramNova3ConfigLanguagePtPt       DeepgramNova3ConfigLanguage = "pt-PT"
 	DeepgramNova3ConfigLanguageAutoDetect DeepgramNova3ConfigLanguage = "auto_detect"
+)
+
+// Deepgram Nova-3 medical model, tuned for medical vocabulary. English only.
+//
+// The properties TranscriptionEngine, TranscriptionModel are required.
+type DeepgramNova3MedicalConfigParam struct {
+	// Any of "Deepgram".
+	TranscriptionEngine DeepgramNova3MedicalConfigTranscriptionEngine `json:"transcription_engine,omitzero" api:"required"`
+	// Any of "deepgram/nova-3-medical".
+	TranscriptionModel DeepgramNova3MedicalConfigTranscriptionModel `json:"transcription_model,omitzero" api:"required"`
+	// Whether to send also interim results. If set to false, only final results will
+	// be sent.
+	InterimResults param.Opt[bool] `json:"interim_results,omitzero"`
+	// Enable Deepgram's smart formatting (capitalization, punctuation, and digit
+	// normalization). Note: Telnyx defaults this to `true`, overriding Deepgram's
+	// underlying default of `false` — omit the field to get a smart-formatted
+	// transcript, or set it to `false` to receive the raw lowercase transcript without
+	// punctuation.
+	SmartFormat param.Opt[bool] `json:"smart_format,omitzero"`
+	// Number of milliseconds of silence to consider an utterance ended. Ranges from 0
+	// to 5000 ms.
+	UtteranceEndMs param.Opt[int64] `json:"utterance_end_ms,omitzero"`
+	// Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
+	// recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
+	// `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
+	// on Nova-2.
+	Keyterms []string `json:"keyterms,omitzero"`
+	// Keywords and their respective intensifiers (boosting values) to improve
+	// transcription accuracy for specific words or phrases. The intensifier should be
+	// a numeric value. Example: `{"snuffleupagus": 5, "systrom": 2, "krieger": 1}`.
+	KeywordsBoosting map[string]float64 `json:"keywords_boosting,omitzero"`
+	// Language to transcribe. Deepgram's medical and phonecall models support English
+	// only.
+	//
+	// Any of "en", "en-US", "en-AU", "en-GB", "en-IN", "en-NZ".
+	Language DeepgramEnglishTranscriptionLanguage `json:"language,omitzero"`
+	paramObj
+}
+
+func (r DeepgramNova3MedicalConfigParam) MarshalJSON() (data []byte, err error) {
+	type shadow DeepgramNova3MedicalConfigParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *DeepgramNova3MedicalConfigParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type DeepgramNova3MedicalConfigTranscriptionEngine string
+
+const (
+	DeepgramNova3MedicalConfigTranscriptionEngineDeepgram DeepgramNova3MedicalConfigTranscriptionEngine = "Deepgram"
+)
+
+type DeepgramNova3MedicalConfigTranscriptionModel string
+
+const (
+	DeepgramNova3MedicalConfigTranscriptionModelDeepgramNova3Medical DeepgramNova3MedicalConfigTranscriptionModel = "deepgram/nova-3-medical"
 )
 
 // Developer-provided instructions that the model should follow, regardless of
@@ -2222,6 +2454,39 @@ const (
 	TranscriptionEngineCohereConfigTranscriptionModelCohereArStt TranscriptionEngineCohereConfigTranscriptionModel = "cohere/ar-stt"
 )
 
+// Settings for a community STT engine, used with the engine's name in
+// `transcription_engine` (any name that is not a built-in engine). See
+// [Community STT engines](/docs/voice/stt/community-engines).
+//
+// The property APIKeyRef is required.
+type TranscriptionEngineCommunityConfigParam struct {
+	// The identifier of the
+	// [integration secret](/api-reference/integration-secrets/create-a-secret) in your
+	// organization that holds the key the engine expects. The engine is called with
+	// your own key: Telnyx holds none for it.
+	APIKeyRef string `json:"api_key_ref" api:"required"`
+	// Whether to send interim (non-final) transcription results in addition to final
+	// ones.
+	InterimResults param.Opt[bool] `json:"interim_results,omitzero"`
+	// The language of the audio to be transcribed. Unlike the built-in engines, this
+	// isn't checked against a fixed list: it is passed through to the registered
+	// engine, which accepts the languages its selected model lists. `auto` resolves to
+	// that model's language when it lists only one.
+	Language param.Opt[string] `json:"language,omitzero"`
+	// One of the community engine's own models, as listed in its `models`. Without it,
+	// the engine's default model is used.
+	TranscriptionModel param.Opt[string] `json:"transcription_model,omitzero"`
+	paramObj
+}
+
+func (r TranscriptionEngineCommunityConfigParam) MarshalJSON() (data []byte, err error) {
+	type shadow TranscriptionEngineCommunityConfigParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *TranscriptionEngineCommunityConfigParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type TranscriptionEngineGoogleConfigParam struct {
 	// Enables speaker diarization.
 	EnableSpeakerDiarization param.Opt[bool] `json:"enable_speaker_diarization,omitzero"`
@@ -2829,26 +3094,26 @@ const (
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type TranscriptionStartRequestTranscriptionEngineConfigUnionParam struct {
-	OfTranscriptionEngineGoogleConfig       *TranscriptionEngineGoogleConfigParam                                                      `json:",omitzero,inline"`
-	OfTranscriptionEngineTelnyxConfig       *TranscriptionEngineTelnyxConfigParam                                                      `json:",omitzero,inline"`
-	OfDeepgramNova2Config                   *DeepgramNova2ConfigParam                                                                  `json:",omitzero,inline"`
-	OfDeepgramNova2SpecialtyConfig          *TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova2SpecialtyConfigParam       `json:",omitzero,inline"`
-	OfDeepgramNova3Config                   *DeepgramNova3ConfigParam                                                                  `json:",omitzero,inline"`
-	OfDeepgramNova3MedicalConfig            *TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova3MedicalConfigParam         `json:",omitzero,inline"`
-	OfDeepgramFluxConfig                    *TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxConfigParam                 `json:",omitzero,inline"`
-	OfDeepgramFluxMultiConfig               *TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxMultiConfigParam            `json:",omitzero,inline"`
-	OfTranscriptionEngineAzureConfig        *TranscriptionEngineAzureConfigParam                                                       `json:",omitzero,inline"`
-	OfTranscriptionEngineXAIConfig          *TranscriptionEngineXaiConfigParam                                                         `json:",omitzero,inline"`
-	OfTranscriptionEngineAssemblyAIConfig   *TranscriptionEngineAssemblyaiConfigParam                                                  `json:",omitzero,inline"`
-	OfTranscriptionEngineSpeechmaticsConfig *TranscriptionEngineSpeechmaticsConfigParam                                                `json:",omitzero,inline"`
-	OfTranscriptionEngineSonioxConfig       *TranscriptionEngineSonioxConfigParam                                                      `json:",omitzero,inline"`
-	OfTranscriptionEngineParakeetConfig     *TranscriptionEngineParakeetConfigParam                                                    `json:",omitzero,inline"`
-	OfTranscriptionEngineHumainConfig       *TranscriptionEngineHumainConfigParam                                                      `json:",omitzero,inline"`
-	OfTranscriptionEngineReson8Config       *TranscriptionEngineReson8ConfigParam                                                      `json:",omitzero,inline"`
-	OfTranscriptionEngineCohereConfig       *TranscriptionEngineCohereConfigParam                                                      `json:",omitzero,inline"`
-	OfTranscriptionEngineAConfig            *TranscriptionEngineAConfigParam                                                           `json:",omitzero,inline"`
-	OfTranscriptionEngineBConfig            *TranscriptionEngineBConfigParam                                                           `json:",omitzero,inline"`
-	OfTranscriptionEngineCommunityConfig    *TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineCommunityConfigParam `json:",omitzero,inline"`
+	OfTranscriptionEngineGoogleConfig       *TranscriptionEngineGoogleConfigParam       `json:",omitzero,inline"`
+	OfTranscriptionEngineTelnyxConfig       *TranscriptionEngineTelnyxConfigParam       `json:",omitzero,inline"`
+	OfDeepgramNova2Config                   *DeepgramNova2ConfigParam                   `json:",omitzero,inline"`
+	OfDeepgramNova2SpecialtyConfig          *DeepgramNova2SpecialtyConfigParam          `json:",omitzero,inline"`
+	OfDeepgramNova3Config                   *DeepgramNova3ConfigParam                   `json:",omitzero,inline"`
+	OfDeepgramNova3MedicalConfig            *DeepgramNova3MedicalConfigParam            `json:",omitzero,inline"`
+	OfDeepgramFluxConfig                    *DeepgramFluxConfigParam                    `json:",omitzero,inline"`
+	OfDeepgramFluxMultiConfig               *DeepgramFluxMultiConfigParam               `json:",omitzero,inline"`
+	OfTranscriptionEngineAzureConfig        *TranscriptionEngineAzureConfigParam        `json:",omitzero,inline"`
+	OfTranscriptionEngineXAIConfig          *TranscriptionEngineXaiConfigParam          `json:",omitzero,inline"`
+	OfTranscriptionEngineAssemblyAIConfig   *TranscriptionEngineAssemblyaiConfigParam   `json:",omitzero,inline"`
+	OfTranscriptionEngineSpeechmaticsConfig *TranscriptionEngineSpeechmaticsConfigParam `json:",omitzero,inline"`
+	OfTranscriptionEngineSonioxConfig       *TranscriptionEngineSonioxConfigParam       `json:",omitzero,inline"`
+	OfTranscriptionEngineParakeetConfig     *TranscriptionEngineParakeetConfigParam     `json:",omitzero,inline"`
+	OfTranscriptionEngineHumainConfig       *TranscriptionEngineHumainConfigParam       `json:",omitzero,inline"`
+	OfTranscriptionEngineReson8Config       *TranscriptionEngineReson8ConfigParam       `json:",omitzero,inline"`
+	OfTranscriptionEngineCohereConfig       *TranscriptionEngineCohereConfigParam       `json:",omitzero,inline"`
+	OfTranscriptionEngineAConfig            *TranscriptionEngineAConfigParam            `json:",omitzero,inline"`
+	OfTranscriptionEngineBConfig            *TranscriptionEngineBConfigParam            `json:",omitzero,inline"`
+	OfTranscriptionEngineCommunityConfig    *TranscriptionEngineCommunityConfigParam    `json:",omitzero,inline"`
 	paramUnion
 }
 
@@ -3283,11 +3548,11 @@ func init() {
 		apijson.Variant[TranscriptionEngineGoogleConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineTelnyxConfigParam](gjson.JSON),
 		apijson.Variant[DeepgramNova2ConfigParam](gjson.JSON),
-		apijson.Variant[TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova2SpecialtyConfigParam](gjson.JSON),
+		apijson.Variant[DeepgramNova2SpecialtyConfigParam](gjson.JSON),
 		apijson.Variant[DeepgramNova3ConfigParam](gjson.JSON),
-		apijson.Variant[TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova3MedicalConfigParam](gjson.JSON),
-		apijson.Variant[TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxConfigParam](gjson.JSON),
-		apijson.Variant[TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxMultiConfigParam](gjson.JSON),
+		apijson.Variant[DeepgramNova3MedicalConfigParam](gjson.JSON),
+		apijson.Variant[DeepgramFluxConfigParam](gjson.JSON),
+		apijson.Variant[DeepgramFluxMultiConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineAzureConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineXaiConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineAssemblyaiConfigParam](gjson.JSON),
@@ -3299,241 +3564,8 @@ func init() {
 		apijson.Variant[TranscriptionEngineCohereConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineAConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineBConfigParam](gjson.JSON),
-		apijson.Variant[TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineCommunityConfigParam](gjson.JSON),
+		apijson.Variant[TranscriptionEngineCommunityConfigParam](gjson.JSON),
 	)
-}
-
-// Deepgram Nova-2 specialty models: `deepgram/nova-2-medical` (medical vocabulary)
-// and `deepgram/nova-2-phonecall` (low-bandwidth phone audio). English only.
-//
-// The properties TranscriptionEngine, TranscriptionModel are required.
-type TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova2SpecialtyConfigParam struct {
-	// Any of "Deepgram".
-	TranscriptionEngine string `json:"transcription_engine,omitzero" api:"required"`
-	// Any of "deepgram/nova-2-medical", "deepgram/nova-2-phonecall".
-	TranscriptionModel string `json:"transcription_model,omitzero" api:"required"`
-	// Whether to send also interim results. If set to false, only final results will
-	// be sent.
-	InterimResults param.Opt[bool] `json:"interim_results,omitzero"`
-	// Enable Deepgram's smart formatting (capitalization, punctuation, and digit
-	// normalization). Note: Telnyx defaults this to `true`, overriding Deepgram's
-	// underlying default of `false` — omit the field to get a smart-formatted
-	// transcript, or set it to `false` to receive the raw lowercase transcript without
-	// punctuation.
-	SmartFormat param.Opt[bool] `json:"smart_format,omitzero"`
-	// Number of milliseconds of silence to consider an utterance ended. Ranges from 0
-	// to 5000 ms.
-	UtteranceEndMs param.Opt[int64] `json:"utterance_end_ms,omitzero"`
-	// Nova-2 keyword biasing without intensifiers. Up to 100 terms to bias recognition
-	// toward. For weighted biasing, use `keywords_boosting` instead. Supported on
-	// Nova-2 models only (`deepgram/nova-2`, `deepgram/nova-2-medical`,
-	// `deepgram/nova-2-phonecall`); use `keyterms` on Nova-3 and Flux.
-	Hints []string `json:"hints,omitzero"`
-	// Keywords and their respective intensifiers (boosting values) to improve
-	// transcription accuracy for specific words or phrases. The intensifier should be
-	// a numeric value. Example: `{"snuffleupagus": 5, "systrom": 2, "krieger": 1}`.
-	KeywordsBoosting map[string]float64 `json:"keywords_boosting,omitzero"`
-	// Language to transcribe. Deepgram's medical and phonecall models support English
-	// only.
-	//
-	// Any of "en", "en-US", "en-AU", "en-GB", "en-IN", "en-NZ".
-	Language DeepgramEnglishTranscriptionLanguage `json:"language,omitzero"`
-	paramObj
-}
-
-func (r TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova2SpecialtyConfigParam) MarshalJSON() (data []byte, err error) {
-	type shadow TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova2SpecialtyConfigParam
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova2SpecialtyConfigParam) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-func init() {
-	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova2SpecialtyConfigParam](
-		"transcription_engine", "Deepgram",
-	)
-	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova2SpecialtyConfigParam](
-		"transcription_model", "deepgram/nova-2-medical", "deepgram/nova-2-phonecall",
-	)
-}
-
-// Deepgram Nova-3 medical model, tuned for medical vocabulary. English only.
-//
-// The properties TranscriptionEngine, TranscriptionModel are required.
-type TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova3MedicalConfigParam struct {
-	// Any of "Deepgram".
-	TranscriptionEngine string `json:"transcription_engine,omitzero" api:"required"`
-	// Any of "deepgram/nova-3-medical".
-	TranscriptionModel string `json:"transcription_model,omitzero" api:"required"`
-	// Whether to send also interim results. If set to false, only final results will
-	// be sent.
-	InterimResults param.Opt[bool] `json:"interim_results,omitzero"`
-	// Enable Deepgram's smart formatting (capitalization, punctuation, and digit
-	// normalization). Note: Telnyx defaults this to `true`, overriding Deepgram's
-	// underlying default of `false` — omit the field to get a smart-formatted
-	// transcript, or set it to `false` to receive the raw lowercase transcript without
-	// punctuation.
-	SmartFormat param.Opt[bool] `json:"smart_format,omitzero"`
-	// Number of milliseconds of silence to consider an utterance ended. Ranges from 0
-	// to 5000 ms.
-	UtteranceEndMs param.Opt[int64] `json:"utterance_end_ms,omitzero"`
-	// Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
-	// recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
-	// `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
-	// on Nova-2.
-	Keyterms []string `json:"keyterms,omitzero"`
-	// Keywords and their respective intensifiers (boosting values) to improve
-	// transcription accuracy for specific words or phrases. The intensifier should be
-	// a numeric value. Example: `{"snuffleupagus": 5, "systrom": 2, "krieger": 1}`.
-	KeywordsBoosting map[string]float64 `json:"keywords_boosting,omitzero"`
-	// Language to transcribe. Deepgram's medical and phonecall models support English
-	// only.
-	//
-	// Any of "en", "en-US", "en-AU", "en-GB", "en-IN", "en-NZ".
-	Language DeepgramEnglishTranscriptionLanguage `json:"language,omitzero"`
-	paramObj
-}
-
-func (r TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova3MedicalConfigParam) MarshalJSON() (data []byte, err error) {
-	type shadow TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova3MedicalConfigParam
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova3MedicalConfigParam) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-func init() {
-	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova3MedicalConfigParam](
-		"transcription_engine", "Deepgram",
-	)
-	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigDeepgramNova3MedicalConfigParam](
-		"transcription_model", "deepgram/nova-3-medical",
-	)
-}
-
-// Deepgram Flux (English), a conversational speech recognition model with built-in
-// end-of-turn detection. `smart_format`, `utterance_end_ms`, `hints` and
-// `keywords_boosting` do not apply to Flux.
-//
-// The properties TranscriptionEngine, TranscriptionModel are required.
-type TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxConfigParam struct {
-	// Any of "Deepgram".
-	TranscriptionEngine string `json:"transcription_engine,omitzero" api:"required"`
-	// Any of "deepgram/flux".
-	TranscriptionModel string `json:"transcription_model,omitzero" api:"required"`
-	// Whether to send also interim results. If set to false, only final results will
-	// be sent.
-	InterimResults param.Opt[bool] `json:"interim_results,omitzero"`
-	// Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
-	// recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
-	// `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
-	// on Nova-2.
-	Keyterms []string `json:"keyterms,omitzero"`
-	// Language to transcribe. `deepgram/flux` supports English only.
-	//
-	// Any of "en".
-	Language string `json:"language,omitzero"`
-	paramObj
-}
-
-func (r TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxConfigParam) MarshalJSON() (data []byte, err error) {
-	type shadow TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxConfigParam
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxConfigParam) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-func init() {
-	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxConfigParam](
-		"transcription_engine", "Deepgram",
-	)
-	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxConfigParam](
-		"transcription_model", "deepgram/flux",
-	)
-	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxConfigParam](
-		"language", "en",
-	)
-}
-
-// Deepgram Flux multilingual, a conversational speech recognition model with
-// built-in end-of-turn detection. `smart_format`, `utterance_end_ms`, `hints` and
-// `keywords_boosting` do not apply to Flux.
-//
-// The properties TranscriptionEngine, TranscriptionModel are required.
-type TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxMultiConfigParam struct {
-	// Any of "Deepgram".
-	TranscriptionEngine string `json:"transcription_engine,omitzero" api:"required"`
-	// Any of "deepgram/flux-multi".
-	TranscriptionModel string `json:"transcription_model,omitzero" api:"required"`
-	// Whether to send also interim results. If set to false, only final results will
-	// be sent.
-	InterimResults param.Opt[bool] `json:"interim_results,omitzero"`
-	// Keyterm prompting. Up to 100 domain-specific terms or brand names to bias
-	// recognition toward. Supported on Nova-3 and Flux models (`deepgram/nova-3`,
-	// `deepgram/nova-3-medical`, `deepgram/flux`, `deepgram/flux-multi`); use `hints`
-	// on Nova-2.
-	Keyterms []string `json:"keyterms,omitzero"`
-	// Language to transcribe. Flux-multi uses the language as a hint; `auto` lets Flux
-	// detect the language.
-	//
-	// Any of "en", "es", "fr", "de", "hi", "ru", "pt", "ja", "it", "nl", "auto".
-	Language string `json:"language,omitzero"`
-	paramObj
-}
-
-func (r TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxMultiConfigParam) MarshalJSON() (data []byte, err error) {
-	type shadow TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxMultiConfigParam
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxMultiConfigParam) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-func init() {
-	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxMultiConfigParam](
-		"transcription_engine", "Deepgram",
-	)
-	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxMultiConfigParam](
-		"transcription_model", "deepgram/flux-multi",
-	)
-	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigDeepgramFluxMultiConfigParam](
-		"language", "en", "es", "fr", "de", "hi", "ru", "pt", "ja", "it", "nl", "auto",
-	)
-}
-
-// Settings for a community STT engine, used with the engine's name in
-// `transcription_engine` (any name that is not a built-in engine). See
-// [Community STT engines](/docs/voice/stt/community-engines).
-//
-// The property APIKeyRef is required.
-type TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineCommunityConfigParam struct {
-	// The identifier of the
-	// [integration secret](/api-reference/integration-secrets/create-a-secret) in your
-	// organization that holds the key the engine expects. The engine is called with
-	// your own key: Telnyx holds none for it.
-	APIKeyRef string `json:"api_key_ref" api:"required"`
-	// Whether to send interim (non-final) transcription results in addition to final
-	// ones.
-	InterimResults param.Opt[bool] `json:"interim_results,omitzero"`
-	// The language of the audio to be transcribed. Unlike the built-in engines, this
-	// isn't checked against a fixed list: it is passed through to the registered
-	// engine, which accepts the languages its selected model lists. `auto` resolves to
-	// that model's language when it lists only one.
-	Language param.Opt[string] `json:"language,omitzero"`
-	// One of the community engine's own models, as listed in its `models`. Without it,
-	// the engine's default model is used.
-	TranscriptionModel param.Opt[string] `json:"transcription_model,omitzero"`
-	paramObj
-}
-
-func (r TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineCommunityConfigParam) MarshalJSON() (data []byte, err error) {
-	type shadow TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineCommunityConfigParam
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineCommunityConfigParam) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
 }
 
 // Messages sent by an end user

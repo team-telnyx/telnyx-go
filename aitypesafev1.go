@@ -462,14 +462,14 @@ func (r *AITypesafeV1SystemoneParamsQuestionsChoice) UnmarshalJSON(data []byte) 
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type AITypesafeV1SystemoneParamsQuestionsChoiceInstructionsUnion struct {
-	OfString   param.Opt[string] `json:",omitzero,inline"`
-	OfAnyMap   map[string]any    `json:",omitzero,inline"`
-	OfAnyArray []any             `json:",omitzero,inline"`
+	OfString        param.Opt[string] `json:",omitzero,inline"`
+	OfContentObject map[string]any    `json:",omitzero,inline"`
+	OfAnyArray      []any             `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u AITypesafeV1SystemoneParamsQuestionsChoiceInstructionsUnion) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfString, u.OfAnyMap, u.OfAnyArray)
+	return param.MarshalUnion(u, u.OfString, u.OfContentObject, u.OfAnyArray)
 }
 func (u *AITypesafeV1SystemoneParamsQuestionsChoiceInstructionsUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -478,8 +478,8 @@ func (u *AITypesafeV1SystemoneParamsQuestionsChoiceInstructionsUnion) UnmarshalJ
 func (u *AITypesafeV1SystemoneParamsQuestionsChoiceInstructionsUnion) asAny() any {
 	if !param.IsOmitted(u.OfString) {
 		return &u.OfString.Value
-	} else if !param.IsOmitted(u.OfAnyMap) {
-		return &u.OfAnyMap
+	} else if !param.IsOmitted(u.OfContentObject) {
+		return &u.OfContentObject
 	} else if !param.IsOmitted(u.OfAnyArray) {
 		return &u.OfAnyArray
 	}
@@ -514,14 +514,14 @@ func (r *AITypesafeV1SystemoneParamsQuestionsNoul) UnmarshalJSON(data []byte) er
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type AITypesafeV1SystemoneParamsQuestionsNoulInstructionsUnion struct {
-	OfString   param.Opt[string] `json:",omitzero,inline"`
-	OfAnyMap   map[string]any    `json:",omitzero,inline"`
-	OfAnyArray []any             `json:",omitzero,inline"`
+	OfString        param.Opt[string] `json:",omitzero,inline"`
+	OfContentObject map[string]any    `json:",omitzero,inline"`
+	OfAnyArray      []any             `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u AITypesafeV1SystemoneParamsQuestionsNoulInstructionsUnion) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfString, u.OfAnyMap, u.OfAnyArray)
+	return param.MarshalUnion(u, u.OfString, u.OfContentObject, u.OfAnyArray)
 }
 func (u *AITypesafeV1SystemoneParamsQuestionsNoulInstructionsUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -530,8 +530,8 @@ func (u *AITypesafeV1SystemoneParamsQuestionsNoulInstructionsUnion) UnmarshalJSO
 func (u *AITypesafeV1SystemoneParamsQuestionsNoulInstructionsUnion) asAny() any {
 	if !param.IsOmitted(u.OfString) {
 		return &u.OfString.Value
-	} else if !param.IsOmitted(u.OfAnyMap) {
-		return &u.OfAnyMap
+	} else if !param.IsOmitted(u.OfContentObject) {
+		return &u.OfContentObject
 	} else if !param.IsOmitted(u.OfAnyArray) {
 		return &u.OfAnyArray
 	}
@@ -584,14 +584,14 @@ func (r *AITypesafeV1SystemoneParamsQuestionsScore) UnmarshalJSON(data []byte) e
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type AITypesafeV1SystemoneParamsQuestionsScoreInstructionsUnion struct {
-	OfString   param.Opt[string] `json:",omitzero,inline"`
-	OfAnyMap   map[string]any    `json:",omitzero,inline"`
-	OfAnyArray []any             `json:",omitzero,inline"`
+	OfString        param.Opt[string] `json:",omitzero,inline"`
+	OfContentObject map[string]any    `json:",omitzero,inline"`
+	OfAnyArray      []any             `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u AITypesafeV1SystemoneParamsQuestionsScoreInstructionsUnion) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfString, u.OfAnyMap, u.OfAnyArray)
+	return param.MarshalUnion(u, u.OfString, u.OfContentObject, u.OfAnyArray)
 }
 func (u *AITypesafeV1SystemoneParamsQuestionsScoreInstructionsUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -600,8 +600,8 @@ func (u *AITypesafeV1SystemoneParamsQuestionsScoreInstructionsUnion) UnmarshalJS
 func (u *AITypesafeV1SystemoneParamsQuestionsScoreInstructionsUnion) asAny() any {
 	if !param.IsOmitted(u.OfString) {
 		return &u.OfString.Value
-	} else if !param.IsOmitted(u.OfAnyMap) {
-		return &u.OfAnyMap
+	} else if !param.IsOmitted(u.OfContentObject) {
+		return &u.OfContentObject
 	} else if !param.IsOmitted(u.OfAnyArray) {
 		return &u.OfAnyArray
 	}
@@ -612,14 +612,14 @@ func (u *AITypesafeV1SystemoneParamsQuestionsScoreInstructionsUnion) asAny() any
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type AITypesafeV1SystemoneParamsStateUnion struct {
-	OfString   param.Opt[string] `json:",omitzero,inline"`
-	OfAnyMap   map[string]any    `json:",omitzero,inline"`
-	OfAnyArray []any             `json:",omitzero,inline"`
+	OfString        param.Opt[string] `json:",omitzero,inline"`
+	OfContentObject map[string]any    `json:",omitzero,inline"`
+	OfAnyArray      []any             `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u AITypesafeV1SystemoneParamsStateUnion) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfString, u.OfAnyMap, u.OfAnyArray)
+	return param.MarshalUnion(u, u.OfString, u.OfContentObject, u.OfAnyArray)
 }
 func (u *AITypesafeV1SystemoneParamsStateUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -628,8 +628,8 @@ func (u *AITypesafeV1SystemoneParamsStateUnion) UnmarshalJSON(data []byte) error
 func (u *AITypesafeV1SystemoneParamsStateUnion) asAny() any {
 	if !param.IsOmitted(u.OfString) {
 		return &u.OfString.Value
-	} else if !param.IsOmitted(u.OfAnyMap) {
-		return &u.OfAnyMap
+	} else if !param.IsOmitted(u.OfContentObject) {
+		return &u.OfContentObject
 	} else if !param.IsOmitted(u.OfAnyArray) {
 		return &u.OfAnyArray
 	}

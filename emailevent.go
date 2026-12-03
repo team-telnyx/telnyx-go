@@ -301,10 +301,10 @@ func (r *EmailEventListResponsePayload) UnmarshalJSON(data []byte) error {
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 //
 // If the underlying value is not a json object, one of the following properties
-// will be valid: OfEmailEventListResponsePayloadBccString]
+// will be valid: OfRedacted]
 type EmailEventListResponsePayloadBccUnion struct {
 	// This field will be present if the value is a [string] instead of an object.
-	OfEmailEventListResponsePayloadBccString string `json:",inline"`
+	OfRedacted string `json:",inline"`
 	// This field is from variant [EmailWebhookRecipient].
 	Email string `json:"email"`
 	// This field is from variant [EmailWebhookRecipient].
@@ -312,11 +312,11 @@ type EmailEventListResponsePayloadBccUnion struct {
 	// This field is from variant [EmailWebhookRecipient].
 	Name string `json:"name"`
 	JSON struct {
-		OfEmailEventListResponsePayloadBccString respjson.Field
-		Email                                    respjson.Field
-		Kind                                     respjson.Field
-		Name                                     respjson.Field
-		raw                                      string
+		OfRedacted respjson.Field
+		Email      respjson.Field
+		Kind       respjson.Field
+		Name       respjson.Field
+		raw        string
 	} `json:"-"`
 }
 
@@ -325,7 +325,7 @@ func (u EmailEventListResponsePayloadBccUnion) AsEmailWebhookRecipient() (v Emai
 	return
 }
 
-func (u EmailEventListResponsePayloadBccUnion) AsEmailEventListResponsePayloadBccString() (v string) {
+func (u EmailEventListResponsePayloadBccUnion) AsRedacted() (v string) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -337,10 +337,10 @@ func (r *EmailEventListResponsePayloadBccUnion) UnmarshalJSON(data []byte) error
 	return apijson.UnmarshalRoot(data, r)
 }
 
-type EmailEventListResponsePayloadBccString string
+type EmailEventListResponsePayloadBccRedacted string
 
 const (
-	EmailEventListResponsePayloadBccStringRedacted EmailEventListResponsePayloadBccString = "redacted"
+	EmailEventListResponsePayloadBccRedactedRedacted EmailEventListResponsePayloadBccRedacted = "redacted"
 )
 
 // EmailEventListResponsePayloadCcUnion contains all possible properties and values

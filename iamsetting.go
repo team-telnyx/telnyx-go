@@ -73,23 +73,7 @@ func (r *IamSettingService) PatchAll(ctx context.Context, body IamSettingPatchAl
 	return res, err
 }
 
-type IamSettingsResponse struct {
-	Data IamSettingsResponseData `json:"data" api:"required"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		Data        respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r IamSettingsResponse) RawJSON() string { return r.JSON.raw }
-func (r *IamSettingsResponse) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type IamSettingsResponseData struct {
+type IamSettings struct {
 	// Whether IAM is enabled, so that granted roles decide what the organization's
 	// users and service accounts may do.
 	Enabled bool `json:"enabled" api:"required"`
@@ -98,7 +82,7 @@ type IamSettingsResponseData struct {
 	// Identifies the type of the resource.
 	//
 	// Any of "iam_settings".
-	RecordType string `json:"record_type" api:"required"`
+	RecordType IamSettingsRecordType `json:"record_type" api:"required"`
 	// When the settings were last changed. `null` until they are first changed.
 	UpdatedAt time.Time `json:"updated_at" api:"required" format:"date-time"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -113,8 +97,31 @@ type IamSettingsResponseData struct {
 }
 
 // Returns the unmodified JSON received from the API
-func (r IamSettingsResponseData) RawJSON() string { return r.JSON.raw }
-func (r *IamSettingsResponseData) UnmarshalJSON(data []byte) error {
+func (r IamSettings) RawJSON() string { return r.JSON.raw }
+func (r *IamSettings) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Identifies the type of the resource.
+type IamSettingsRecordType string
+
+const (
+	IamSettingsRecordTypeIamSettings IamSettingsRecordType = "iam_settings"
+)
+
+type IamSettingsResponse struct {
+	Data IamSettings `json:"data" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Data        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r IamSettingsResponse) RawJSON() string { return r.JSON.raw }
+func (r *IamSettingsResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

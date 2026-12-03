@@ -10991,7 +10991,7 @@ func (r *UnsafeUnwrapWebhookEventUnionDataPayloadResult) UnmarshalJSON(data []by
 // [UnsafeUnwrapWebhookEventUnion].
 //
 // If the underlying value is not a json object, one of the following properties
-// will be valid: OfString OfOutboundMessagePayloadToArray OfUnionMember0]
+// will be valid: OfString OfOutboundMessagePayloadToArray OfRecipientList]
 type UnsafeUnwrapWebhookEventUnionDataPayloadTo struct {
 	// This field will be present if the value is a [string] instead of an object.
 	OfString string `json:",inline"`
@@ -10999,12 +10999,12 @@ type UnsafeUnwrapWebhookEventUnionDataPayloadTo struct {
 	// instead of an object.
 	OfOutboundMessagePayloadToArray []OutboundMessagePayloadTo `json:",inline"`
 	// This field will be present if the value is a
-	// [[]MessagingInboundMessagePayloadToUnionMember0Item] instead of an object.
-	OfUnionMember0 []MessagingInboundMessagePayloadToUnionMember0Item `json:",inline"`
-	JSON           struct {
+	// [[]MessagingInboundMessagePayloadToRecipientListItem] instead of an object.
+	OfRecipientList []MessagingInboundMessagePayloadToRecipientListItem `json:",inline"`
+	JSON            struct {
 		OfString                        respjson.Field
 		OfOutboundMessagePayloadToArray respjson.Field
-		OfUnionMember0                  respjson.Field
+		OfRecipientList                 respjson.Field
 		raw                             string
 	} `json:"-"`
 }
@@ -12669,7 +12669,7 @@ func (r *UnwrapWebhookEventUnionDataPayloadResult) UnmarshalJSON(data []byte) er
 // [UnwrapWebhookEventUnion].
 //
 // If the underlying value is not a json object, one of the following properties
-// will be valid: OfString OfOutboundMessagePayloadToArray OfUnionMember0]
+// will be valid: OfString OfOutboundMessagePayloadToArray OfRecipientList]
 type UnwrapWebhookEventUnionDataPayloadTo struct {
 	// This field will be present if the value is a [string] instead of an object.
 	OfString string `json:",inline"`
@@ -12677,12 +12677,12 @@ type UnwrapWebhookEventUnionDataPayloadTo struct {
 	// instead of an object.
 	OfOutboundMessagePayloadToArray []OutboundMessagePayloadTo `json:",inline"`
 	// This field will be present if the value is a
-	// [[]MessagingInboundMessagePayloadToUnionMember0Item] instead of an object.
-	OfUnionMember0 []MessagingInboundMessagePayloadToUnionMember0Item `json:",inline"`
-	JSON           struct {
+	// [[]MessagingInboundMessagePayloadToRecipientListItem] instead of an object.
+	OfRecipientList []MessagingInboundMessagePayloadToRecipientListItem `json:",inline"`
+	JSON            struct {
 		OfString                        respjson.Field
 		OfOutboundMessagePayloadToArray respjson.Field
-		OfUnionMember0                  respjson.Field
+		OfRecipientList                 respjson.Field
 		raw                             string
 	} `json:"-"`
 }

@@ -246,59 +246,6 @@ func (r *CallRecordingParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// The CNAM listing settings for a phone number.
-type CnamListing struct {
-	// The CNAM listing details for this number. Must be alphanumeric characters or
-	// spaces with a maximum length of 15. Requires cnam_listing_enabled to also be set
-	// to true.
-	CnamListingDetails string `json:"cnam_listing_details"`
-	// Enables CNAM listings for this number. Requires cnam_listing_details to also be
-	// set.
-	CnamListingEnabled bool `json:"cnam_listing_enabled"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		CnamListingDetails respjson.Field
-		CnamListingEnabled respjson.Field
-		ExtraFields        map[string]respjson.Field
-		raw                string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r CnamListing) RawJSON() string { return r.JSON.raw }
-func (r *CnamListing) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// ToParam converts this CnamListing to a CnamListingParam.
-//
-// Warning: the fields of the param type will not be present. ToParam should only
-// be used at the last possible moment before sending a request. Test for this with
-// CnamListingParam.Overrides()
-func (r CnamListing) ToParam() CnamListingParam {
-	return param.Override[CnamListingParam](json.RawMessage(r.RawJSON()))
-}
-
-// The CNAM listing settings for a phone number.
-type CnamListingParam struct {
-	// The CNAM listing details for this number. Must be alphanumeric characters or
-	// spaces with a maximum length of 15. Requires cnam_listing_enabled to also be set
-	// to true.
-	CnamListingDetails param.Opt[string] `json:"cnam_listing_details,omitzero"`
-	// Enables CNAM listings for this number. Requires cnam_listing_details to also be
-	// set.
-	CnamListingEnabled param.Opt[bool] `json:"cnam_listing_enabled,omitzero"`
-	paramObj
-}
-
-func (r CnamListingParam) MarshalJSON() (data []byte, err error) {
-	type shadow CnamListingParam
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *CnamListingParam) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
 // The media features settings for a phone number.
 type MediaFeatures struct {
 	// When enabled, Telnyx will accept RTP packets from any customer-side IP address
@@ -359,6 +306,63 @@ func (r *MediaFeaturesParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// The CNAM listing settings for a phone number. See the
+// [Caller ID & CNAM guide](https://developers.telnyx.com/docs/numbers/phone-numbers/caller-id-cnam)
+// for setup steps and coverage details.
+type NumbersCnamListing struct {
+	// The CNAM listing details for this number. Must be alphanumeric characters or
+	// spaces with a maximum length of 15. Requires cnam_listing_enabled to also be set
+	// to true.
+	CnamListingDetails string `json:"cnam_listing_details"`
+	// Enables CNAM listings for this number. Requires cnam_listing_details to also be
+	// set.
+	CnamListingEnabled bool `json:"cnam_listing_enabled"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		CnamListingDetails respjson.Field
+		CnamListingEnabled respjson.Field
+		ExtraFields        map[string]respjson.Field
+		raw                string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r NumbersCnamListing) RawJSON() string { return r.JSON.raw }
+func (r *NumbersCnamListing) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this NumbersCnamListing to a NumbersCnamListingParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// NumbersCnamListingParam.Overrides()
+func (r NumbersCnamListing) ToParam() NumbersCnamListingParam {
+	return param.Override[NumbersCnamListingParam](json.RawMessage(r.RawJSON()))
+}
+
+// The CNAM listing settings for a phone number. See the
+// [Caller ID & CNAM guide](https://developers.telnyx.com/docs/numbers/phone-numbers/caller-id-cnam)
+// for setup steps and coverage details.
+type NumbersCnamListingParam struct {
+	// The CNAM listing details for this number. Must be alphanumeric characters or
+	// spaces with a maximum length of 15. Requires cnam_listing_enabled to also be set
+	// to true.
+	CnamListingDetails param.Opt[string] `json:"cnam_listing_details,omitzero"`
+	// Enables CNAM listings for this number. Requires cnam_listing_details to also be
+	// set.
+	CnamListingEnabled param.Opt[bool] `json:"cnam_listing_enabled,omitzero"`
+	paramObj
+}
+
+func (r NumbersCnamListingParam) MarshalJSON() (data []byte, err error) {
+	type shadow NumbersCnamListingParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *NumbersCnamListingParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type NumbersUpdatePhoneNumberVoiceSettingsRequestParam struct {
 	// Enables inbound caller name lookup for calls to this phone number. Turning
 	// lookup off retains the saved lookup tier.
@@ -379,8 +383,10 @@ type NumbersUpdatePhoneNumberVoiceSettingsRequestParam struct {
 	//
 	// Any of "standard", "enhanced".
 	CallerIDNameLookupTier NumbersUpdatePhoneNumberVoiceSettingsRequestCallerIDNameLookupTier `json:"caller_id_name_lookup_tier,omitzero"`
-	// The CNAM listing settings for a phone number.
-	CnamListing CnamListingParam `json:"cnam_listing,omitzero"`
+	// The CNAM listing settings for a phone number. See the
+	// [Caller ID & CNAM guide](https://developers.telnyx.com/docs/numbers/phone-numbers/caller-id-cnam)
+	// for setup steps and coverage details.
+	CnamListing NumbersCnamListingParam `json:"cnam_listing,omitzero"`
 	// The inbound_call_screening setting is a phone number configuration option
 	// variable that allows users to configure their settings to block or flag
 	// fraudulent calls. It can be set to disabled, reject_calls, or flag_calls. This

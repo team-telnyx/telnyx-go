@@ -353,35 +353,43 @@ type ModelMetadata struct {
 	//
 	// Any of "default", "priority", "flex".
 	ServiceTiers []string `json:"service_tiers"`
+	// Reasoning-effort values this reasoning model accepts on Chat Completions and
+	// Responses (`reasoning.effort`). Use one of these values as `reasoning_effort`;
+	// any other value is rejected with a `400` error naming the value and the
+	// supported set. This field is omitted for models that do not reason.
+	//
+	// Any of "none", "minimal", "low", "medium", "high", "xhigh", "max".
+	SupportedReasoningEfforts []string `json:"supported_reasoning_efforts"`
 	// Primary task the model is intended for, e.g. `text-generation`,
 	// `audio-text-to-text`, `feature-extraction` (embeddings).
 	Task string `json:"task"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ID                       respjson.Field
-		ContextLength            respjson.Field
-		Created                  respjson.Field
-		Languages                respjson.Field
-		License                  respjson.Field
-		Organization             respjson.Field
-		OwnedBy                  respjson.Field
-		Parameters               respjson.Field
-		Tier                     respjson.Field
-		BaseModel                respjson.Field
-		Beta                     respjson.Field
-		Description              respjson.Field
-		IsFineTunable            respjson.Field
-		IsVisionSupported        respjson.Field
-		MaxCompletionTokens      respjson.Field
-		Object                   respjson.Field
-		ParametersStr            respjson.Field
-		Pricing                  respjson.Field
-		RecommendedForAssistants respjson.Field
-		Regions                  respjson.Field
-		ServiceTiers             respjson.Field
-		Task                     respjson.Field
-		ExtraFields              map[string]respjson.Field
-		raw                      string
+		ID                        respjson.Field
+		ContextLength             respjson.Field
+		Created                   respjson.Field
+		Languages                 respjson.Field
+		License                   respjson.Field
+		Organization              respjson.Field
+		OwnedBy                   respjson.Field
+		Parameters                respjson.Field
+		Tier                      respjson.Field
+		BaseModel                 respjson.Field
+		Beta                      respjson.Field
+		Description               respjson.Field
+		IsFineTunable             respjson.Field
+		IsVisionSupported         respjson.Field
+		MaxCompletionTokens       respjson.Field
+		Object                    respjson.Field
+		ParametersStr             respjson.Field
+		Pricing                   respjson.Field
+		RecommendedForAssistants  respjson.Field
+		Regions                   respjson.Field
+		ServiceTiers              respjson.Field
+		SupportedReasoningEfforts respjson.Field
+		Task                      respjson.Field
+		ExtraFields               map[string]respjson.Field
+		raw                       string
 	} `json:"-"`
 }
 
