@@ -83,42 +83,6 @@ func TestMessageGetGroupMessages(t *testing.T) {
 	}
 }
 
-func TestMessageScheduleWithOptionalParams(t *testing.T) {
-	t.Skip("Mock server tests are disabled")
-	baseURL := "http://localhost:4010"
-	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
-		baseURL = envURL
-	}
-	if !testutil.CheckTestServer(t, baseURL) {
-		return
-	}
-	client := telnyx.NewClient(
-		option.WithBaseURL(baseURL),
-		option.WithAPIKey("My API Key"),
-	)
-	_, err := client.Messages.Schedule(context.TODO(), telnyx.MessageScheduleParams{
-		To:                 "+18445550001",
-		AutoDetect:         telnyx.Bool(true),
-		From:               telnyx.String("+18445550001"),
-		MediaURLs:          []string{"string"},
-		MessagingProfileID: telnyx.String("abc85f64-5717-4562-b3fc-2c9600000000"),
-		SendAt:             telnyx.Time(time.Now()),
-		Subject:            telnyx.String("From Telnyx!"),
-		Text:               telnyx.String("Hello, World!"),
-		Type:               telnyx.MessageScheduleParamsTypeSMS,
-		UseProfileWebhooks: telnyx.Bool(true),
-		WebhookFailoverURL: telnyx.String("https://backup.example.com/hooks"),
-		WebhookURL:         telnyx.String("http://example.com/webhooks"),
-	})
-	if err != nil {
-		var apierr *telnyx.Error
-		if errors.As(err, &apierr) {
-			t.Log(string(apierr.DumpRequest(true)))
-		}
-		t.Fatalf("err should be nil: %s", err.Error())
-	}
-}
-
 func TestMessageSendWithOptionalParams(t *testing.T) {
 	t.Skip("Mock server tests are disabled")
 	baseURL := "http://localhost:4010"

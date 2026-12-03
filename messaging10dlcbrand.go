@@ -165,21 +165,6 @@ func (r *Messaging10dlcBrandService) GetSMSOtpByReference(ctx context.Context, r
 	return res, err
 }
 
-// Requests a new two-factor authentication email for the specified 10DLC brand.
-// Complete verification through the link delivered to the brand contact before
-// continuing registration.
-func (r *Messaging10dlcBrandService) Resend2faEmail(ctx context.Context, brandID string, opts ...option.RequestOption) (err error) {
-	opts = slices.Concat(r.Options, opts)
-	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)
-	if brandID == "" {
-		err = errors.New("missing required brandId parameter")
-		return err
-	}
-	path := fmt.Sprintf("10dlc/brand/%s/2faEmail", url.PathEscape(brandID))
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, nil, nil, opts...)
-	return err
-}
-
 // Query the status of an SMS OTP (One-Time Password) for Sole Proprietor brand
 // verification using the Brand ID.
 //

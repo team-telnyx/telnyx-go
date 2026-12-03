@@ -105,8 +105,6 @@ type Client struct {
 	// Global IPs
 	GlobalIPAllowedPorts GlobalIPAllowedPortService
 	// Global IPs
-	GlobalIPAssignmentHealth GlobalIPAssignmentHealthService
-	// Global IPs
 	GlobalIPAssignments GlobalIPAssignmentService
 	// Global IPs
 	GlobalIPAssignmentsUsage GlobalIPAssignmentsUsageService
@@ -118,8 +116,6 @@ type Client struct {
 	GlobalIPLatency GlobalIPLatencyService
 	// Global IPs
 	GlobalIPProtocols GlobalIPProtocolService
-	// Global IPs
-	GlobalIPUsage GlobalIPUsageService
 	// Global IPs
 	GlobalIPs GlobalIPService
 	// Voice Channels
@@ -543,14 +539,12 @@ func NewClient(opts ...option.RequestOption) (r Client) {
 	r.FqdnConnections = NewFqdnConnectionService(opts...)
 	r.Fqdns = NewFqdnService(opts...)
 	r.GlobalIPAllowedPorts = NewGlobalIPAllowedPortService(opts...)
-	r.GlobalIPAssignmentHealth = NewGlobalIPAssignmentHealthService(opts...)
 	r.GlobalIPAssignments = NewGlobalIPAssignmentService(opts...)
 	r.GlobalIPAssignmentsUsage = NewGlobalIPAssignmentsUsageService(opts...)
 	r.GlobalIPHealthCheckTypes = NewGlobalIPHealthCheckTypeService(opts...)
 	r.GlobalIPHealthChecks = NewGlobalIPHealthCheckService(opts...)
 	r.GlobalIPLatency = NewGlobalIPLatencyService(opts...)
 	r.GlobalIPProtocols = NewGlobalIPProtocolService(opts...)
-	r.GlobalIPUsage = NewGlobalIPUsageService(opts...)
 	r.GlobalIPs = NewGlobalIPService(opts...)
 	r.InboundChannels = NewInboundChannelService(opts...)
 	r.IntegrationSecrets = NewIntegrationSecretService(opts...)

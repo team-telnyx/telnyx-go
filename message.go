@@ -80,19 +80,6 @@ func (r *MessageService) GetGroupMessages(ctx context.Context, messageID string,
 	return res, err
 }
 
-// Schedule a message with a Phone Number, Alphanumeric Sender ID, Short Code or
-// Number Pool.
-//
-// This endpoint allows you to schedule a message with any messaging resource.
-// Current messaging resources include: long-code, short-code, number-pool, and
-// alphanumeric-sender-id.
-func (r *MessageService) Schedule(ctx context.Context, body MessageScheduleParams, opts ...option.RequestOption) (res *MessageScheduleResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
-	path := "messages/schedule"
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
-	return res, err
-}
-
 // Send a message with a Phone Number, Alphanumeric Sender ID, Short Code or Number
 // Pool.
 //
@@ -3649,22 +3636,6 @@ func (r *MessageGetGroupMessagesResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-type MessageScheduleResponse struct {
-	Data OutboundMessagePayload `json:"data"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		Data        respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r MessageScheduleResponse) RawJSON() string { return r.JSON.raw }
-func (r *MessageScheduleResponse) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
 type MessageSendResponse struct {
 	Data OutboundMessagePayload `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -3847,70 +3818,6 @@ func (r MessageWhatsappResponseDataFrom) RawJSON() string { return r.JSON.raw }
 func (r *MessageWhatsappResponseDataFrom) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
-
-type MessageScheduleParams struct {
-	// Receiving address (+E.164 formatted phone number or short code).
-	To string `json:"to" api:"required"`
-	// When `true`, rejects the request with error `40328` if `text` is longer than 765
-	// characters and can be encoded as GSM-7, or longer than 670 characters otherwise.
-	// This is a character limit on `text` as submitted, before smart encoding is
-	// applied, not a count of the parts the message is sent in. Not applied to MMS or
-	// to messages sent from an alphanumeric sender ID.
-	AutoDetect param.Opt[bool] `json:"auto_detect,omitzero"`
-	// Sending address (+E.164 formatted phone number, alphanumeric sender ID, or short
-	// code).
-	//
-	// **Required if sending with a phone number, short code, or alphanumeric sender
-	// ID.**
-	From param.Opt[string] `json:"from,omitzero"`
-	// Unique identifier for a messaging profile.
-	//
-	// **Required if sending via number pool or with an alphanumeric sender ID.**
-	MessagingProfileID param.Opt[string] `json:"messaging_profile_id,omitzero"`
-	// ISO 8601 formatted date indicating when to send the message - accurate up till a
-	// minute.
-	SendAt param.Opt[time.Time] `json:"send_at,omitzero" format:"date-time"`
-	// Subject of multimedia message
-	Subject param.Opt[string] `json:"subject,omitzero"`
-	// Message body (i.e., content) as a non-empty string.
-	//
-	// **Required for SMS**
-	Text param.Opt[string] `json:"text,omitzero"`
-	// If the profile this number is associated with has webhooks, use them for
-	// delivery notifications. If webhooks are also specified on the message itself,
-	// they will be attempted first, then those on the profile.
-	UseProfileWebhooks param.Opt[bool] `json:"use_profile_webhooks,omitzero"`
-	// The failover URL where webhooks related to this message will be sent if sending
-	// to the primary URL fails.
-	WebhookFailoverURL param.Opt[string] `json:"webhook_failover_url,omitzero" format:"url"`
-	// The URL where webhooks related to this message will be sent.
-	WebhookURL param.Opt[string] `json:"webhook_url,omitzero" format:"url"`
-	// A list of media URLs. The total media size must be less than 1 MB.
-	//
-	// **Required for MMS**
-	MediaURLs []string `json:"media_urls,omitzero" format:"url"`
-	// The protocol for sending the message, either SMS or MMS.
-	//
-	// Any of "SMS", "MMS".
-	Type MessageScheduleParamsType `json:"type,omitzero"`
-	paramObj
-}
-
-func (r MessageScheduleParams) MarshalJSON() (data []byte, err error) {
-	type shadow MessageScheduleParams
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageScheduleParams) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// The protocol for sending the message, either SMS or MMS.
-type MessageScheduleParamsType string
-
-const (
-	MessageScheduleParamsTypeSMS MessageScheduleParamsType = "SMS"
-	MessageScheduleParamsTypeMms MessageScheduleParamsType = "MMS"
-)
 
 type MessageSendParams struct {
 	// Receiving address (+E.164 formatted phone number or short code).

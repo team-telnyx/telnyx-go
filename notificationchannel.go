@@ -64,18 +64,6 @@ func (r *NotificationChannelService) Get(ctx context.Context, id string, opts ..
 	return res, err
 }
 
-// Updates the specified notification channel and returns the updated channel.
-func (r *NotificationChannelService) Update(ctx context.Context, notificationChannelID string, body NotificationChannelUpdateParams, opts ...option.RequestOption) (res *NotificationChannelUpdateResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
-	if notificationChannelID == "" {
-		err = errors.New("missing required notification_channel_id parameter")
-		return nil, err
-	}
-	path := fmt.Sprintf("notification_channels/%s", notificationChannelID)
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPatch, path, body, &res, opts...)
-	return res, err
-}
-
 // Returns a paginated list of your notification channels, the destinations that
 // receive notifications.
 func (r *NotificationChannelService) List(ctx context.Context, query NotificationChannelListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[NotificationChannel], err error) {
@@ -223,23 +211,6 @@ func (r *NotificationChannelGetResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-type NotificationChannelUpdateResponse struct {
-	// A Notification Channel
-	Data NotificationChannel `json:"data"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		Data        respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r NotificationChannelUpdateResponse) RawJSON() string { return r.JSON.raw }
-func (r *NotificationChannelUpdateResponse) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
 type NotificationChannelDeleteResponse struct {
 	// A Notification Channel
 	Data NotificationChannel `json:"data"`
@@ -267,19 +238,6 @@ func (r NotificationChannelNewParams) MarshalJSON() (data []byte, err error) {
 	return shimjson.Marshal(r.NotificationChannel)
 }
 func (r *NotificationChannelNewParams) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type NotificationChannelUpdateParams struct {
-	// A Notification Channel
-	NotificationChannel NotificationChannelParam
-	paramObj
-}
-
-func (r NotificationChannelUpdateParams) MarshalJSON() (data []byte, err error) {
-	return shimjson.Marshal(r.NotificationChannel)
-}
-func (r *NotificationChannelUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

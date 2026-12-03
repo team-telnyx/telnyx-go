@@ -119,21 +119,6 @@ func (r *MessagingTollfreeVerificationRequestService) Delete(ctx context.Context
 	return err
 }
 
-// Get the history of status changes for a verification request.
-//
-// Returns a paginated list of historical status changes including the reason for
-// each change and when it occurred.
-func (r *MessagingTollfreeVerificationRequestService) GetStatusHistory(ctx context.Context, id string, query MessagingTollfreeVerificationRequestGetStatusHistoryParams, opts ...option.RequestOption) (res *MessagingTollfreeVerificationRequestGetStatusHistoryResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
-	if id == "" {
-		err = errors.New("missing required id parameter")
-		return nil, err
-	}
-	path := fmt.Sprintf("messaging_tollfree/verification/requests/%s/status_history", id)
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, &res, opts...)
-	return res, err
-}
-
 // Business entity classification
 type MessagingTollFreeVerificationEntityType string
 
@@ -784,58 +769,6 @@ func (r *MessagingTollfreeVerificationRequestGetResponse) UnmarshalJSON(data []b
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// A paginated response
-type MessagingTollfreeVerificationRequestGetStatusHistoryResponse struct {
-	// The records yielded by this request
-	Records []MessagingTollfreeVerificationRequestGetStatusHistoryResponseRecord `json:"records" api:"required"`
-	// The total amount of records for these query parameters
-	TotalRecords int64 `json:"total_records" api:"required"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		Records      respjson.Field
-		TotalRecords respjson.Field
-		ExtraFields  map[string]respjson.Field
-		raw          string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r MessagingTollfreeVerificationRequestGetStatusHistoryResponse) RawJSON() string {
-	return r.JSON.raw
-}
-func (r *MessagingTollfreeVerificationRequestGetStatusHistoryResponse) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// A single entry in the verification request status history
-type MessagingTollfreeVerificationRequestGetStatusHistoryResponseRecord struct {
-	// The timestamp at which this status change occurred
-	UpdatedAt time.Time `json:"updatedAt" api:"required" format:"date-time"`
-	// Tollfree verification status
-	//
-	// Any of "Verified", "Rejected", "Waiting For Vendor", "Waiting For Customer",
-	// "Waiting For Telnyx", "In Progress".
-	VerificationStatus TfVerificationStatus `json:"verificationStatus" api:"required"`
-	// An explanation of why this request has its current status.
-	Reason string `json:"reason" api:"nullable"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		UpdatedAt          respjson.Field
-		VerificationStatus respjson.Field
-		Reason             respjson.Field
-		ExtraFields        map[string]respjson.Field
-		raw                string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r MessagingTollfreeVerificationRequestGetStatusHistoryResponseRecord) RawJSON() string {
-	return r.JSON.raw
-}
-func (r *MessagingTollfreeVerificationRequestGetStatusHistoryResponseRecord) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
 type MessagingTollfreeVerificationRequestNewParams struct {
 	// The body of a tollfree verification request
 	MessagingTollFreeVerificationTfVerificationRequest MessagingTollFreeVerificationTfVerificationRequestParam
@@ -888,24 +821,6 @@ type MessagingTollfreeVerificationRequestListParams struct {
 // URLQuery serializes [MessagingTollfreeVerificationRequestListParams]'s query
 // parameters as `url.Values`.
 func (r MessagingTollfreeVerificationRequestListParams) URLQuery() (v url.Values, err error) {
-	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
-		ArrayFormat:  apiquery.ArrayQueryFormatComma,
-		NestedFormat: apiquery.NestedQueryFormatBrackets,
-	})
-}
-
-type MessagingTollfreeVerificationRequestGetStatusHistoryParams struct {
-	// Page number to retrieve (1-based).
-	PageNumber int64 `query:"page[number]" api:"required" json:"-"`
-	// Number of items to return per page.
-	PageSize int64 `query:"page[size]" api:"required" json:"-"`
-	paramObj
-}
-
-// URLQuery serializes
-// [MessagingTollfreeVerificationRequestGetStatusHistoryParams]'s query parameters
-// as `url.Values`.
-func (r MessagingTollfreeVerificationRequestGetStatusHistoryParams) URLQuery() (v url.Values, err error) {
 	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
 		ArrayFormat:  apiquery.ArrayQueryFormatComma,
 		NestedFormat: apiquery.NestedQueryFormatBrackets,
