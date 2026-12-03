@@ -70,6 +70,7 @@ func TestMobilePhoneNumberUpdateWithOptionalParams(t *testing.T) {
 			},
 			ConnectionID:      telnyx.String("connection_id"),
 			CustomerReference: telnyx.String("customer_reference"),
+			HDVoiceEnabled:    telnyx.Bool(true),
 			Inbound: telnyx.MobilePhoneNumberUpdateParamsInbound{
 				InterceptionAppID: telnyx.String("interception_app_id"),
 			},

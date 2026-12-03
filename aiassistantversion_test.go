@@ -80,9 +80,10 @@ func TestAIAssistantVersionUpdateWithOptionalParams(t *testing.T) {
 					TimeoutMs:      telnyx.Int(30000),
 				}},
 				AvatarSettings: telnyx.AvatarSettingsRequestParam{
-					AvatarID:     "elena",
-					BackgroundID: telnyx.AvatarSettingsRequestBackgroundIDOffice,
-					Model:        telnyx.AvatarSettingsRequestModelFoxtrot1,
+					AvatarID:        "elena",
+					Model:           telnyx.AvatarSettingsRequestModelFoxtrot1,
+					BackgroundColor: telnyx.String("#1F1F1F"),
+					BackgroundID:    telnyx.AvatarSettingsRequestBackgroundIDOffice,
 				},
 				ConversationFlow: telnyx.ConversationFlowReqParam{
 					Nodes: []telnyx.ConversationFlowReqNodesUnionParam{{

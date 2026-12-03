@@ -53,7 +53,7 @@ func (r *SimCardActionService) Get(ctx context.Context, id string, opts ...optio
 
 // This API lists a paginated collection of SIM card actions. It enables exploring
 // a collection of existing asynchronous operations using specific filters.
-func (r *SimCardActionService) List(ctx context.Context, query SimCardActionListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[WirelessSimCardAction], err error) {
+func (r *SimCardActionService) List(ctx context.Context, query SimCardActionListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[SimCardAction], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
@@ -72,7 +72,7 @@ func (r *SimCardActionService) List(ctx context.Context, query SimCardActionList
 
 // This API lists a paginated collection of SIM card actions. It enables exploring
 // a collection of existing asynchronous operations using specific filters.
-func (r *SimCardActionService) ListAutoPaging(ctx context.Context, query SimCardActionListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[WirelessSimCardAction] {
+func (r *SimCardActionService) ListAutoPaging(ctx context.Context, query SimCardActionListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[SimCardAction] {
 	return pagination.NewDefaultFlatPaginationAutoPager(r.List(ctx, query, opts...))
 }
 
@@ -312,7 +312,7 @@ const (
 
 // This object represents a SIM card action. It allows tracking the current status
 // of an operation that impacts the SIM card.
-type WirelessSimCardAction struct {
+type SimCardAction struct {
 	// Identifies the resource.
 	ID string `json:"id" format:"uuid"`
 	// The operation type. It can be one of the following: <br/>
@@ -329,15 +329,15 @@ type WirelessSimCardAction struct {
 	//
 	// Any of "enable", "enable_standby_sim_card", "disable", "set_standby",
 	// "enable_voice", "disable_voice".
-	ActionType WirelessSimCardActionActionType `json:"action_type"`
+	ActionType SimCardActionActionType `json:"action_type"`
 	// ISO 8601 formatted date-time indicating when the resource was created.
 	CreatedAt  string `json:"created_at"`
 	RecordType string `json:"record_type"`
 	// A JSON object representation of the action params.
 	Settings map[string]any `json:"settings" api:"nullable"`
 	// The related SIM card identifier.
-	SimCardID string                      `json:"sim_card_id" format:"uuid"`
-	Status    WirelessSimCardActionStatus `json:"status"`
+	SimCardID string              `json:"sim_card_id" format:"uuid"`
+	Status    SimCardActionStatus `json:"status"`
 	// ISO 8601 formatted date-time indicating when the resource was updated.
 	UpdatedAt string `json:"updated_at"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -356,8 +356,8 @@ type WirelessSimCardAction struct {
 }
 
 // Returns the unmodified JSON received from the API
-func (r WirelessSimCardAction) RawJSON() string { return r.JSON.raw }
-func (r *WirelessSimCardAction) UnmarshalJSON(data []byte) error {
+func (r SimCardAction) RawJSON() string { return r.JSON.raw }
+func (r *SimCardAction) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -372,18 +372,18 @@ func (r *WirelessSimCardAction) UnmarshalJSON(data []byte) error {
 //	<li><code>enable_voice</code> - enable voice calling on the SIM card</li>
 //	<li><code>disable_voice</code> - disable voice calling on the SIM card</li>
 //	</ul>
-type WirelessSimCardActionActionType string
+type SimCardActionActionType string
 
 const (
-	WirelessSimCardActionActionTypeEnable               WirelessSimCardActionActionType = "enable"
-	WirelessSimCardActionActionTypeEnableStandbySimCard WirelessSimCardActionActionType = "enable_standby_sim_card"
-	WirelessSimCardActionActionTypeDisable              WirelessSimCardActionActionType = "disable"
-	WirelessSimCardActionActionTypeSetStandby           WirelessSimCardActionActionType = "set_standby"
-	WirelessSimCardActionActionTypeEnableVoice          WirelessSimCardActionActionType = "enable_voice"
-	WirelessSimCardActionActionTypeDisableVoice         WirelessSimCardActionActionType = "disable_voice"
+	SimCardActionActionTypeEnable               SimCardActionActionType = "enable"
+	SimCardActionActionTypeEnableStandbySimCard SimCardActionActionType = "enable_standby_sim_card"
+	SimCardActionActionTypeDisable              SimCardActionActionType = "disable"
+	SimCardActionActionTypeSetStandby           SimCardActionActionType = "set_standby"
+	SimCardActionActionTypeEnableVoice          SimCardActionActionType = "enable_voice"
+	SimCardActionActionTypeDisableVoice         SimCardActionActionType = "disable_voice"
 )
 
-type WirelessSimCardActionStatus struct {
+type SimCardActionStatus struct {
 	// It describes why the SIM card action is in the current status. This will be
 	// <code>null</code> for self-explanatory statuses, such as
 	// <code>in-progress</code> and <code>completed</code> but will include further
@@ -403,15 +403,15 @@ type WirelessSimCardActionStatus struct {
 }
 
 // Returns the unmodified JSON received from the API
-func (r WirelessSimCardActionStatus) RawJSON() string { return r.JSON.raw }
-func (r *WirelessSimCardActionStatus) UnmarshalJSON(data []byte) error {
+func (r SimCardActionStatus) RawJSON() string { return r.JSON.raw }
+func (r *SimCardActionStatus) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
 type SimCardActionGetResponse struct {
 	// This object represents a SIM card action. It allows tracking the current status
 	// of an operation that impacts the SIM card.
-	Data WirelessSimCardAction `json:"data"`
+	Data SimCardAction `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -483,7 +483,7 @@ func (r *SimCardActionBulkSetPublicIPsResponse) UnmarshalJSON(data []byte) error
 type SimCardActionDisableResponse struct {
 	// This object represents a SIM card action. It allows tracking the current status
 	// of an operation that impacts the SIM card.
-	Data WirelessSimCardAction `json:"data"`
+	Data SimCardAction `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -501,7 +501,7 @@ func (r *SimCardActionDisableResponse) UnmarshalJSON(data []byte) error {
 type SimCardActionDisableVoiceResponse struct {
 	// This object represents a SIM card action. It allows tracking the current status
 	// of an operation that impacts the SIM card.
-	Data WirelessSimCardAction `json:"data"`
+	Data SimCardAction `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -519,7 +519,7 @@ func (r *SimCardActionDisableVoiceResponse) UnmarshalJSON(data []byte) error {
 type SimCardActionEnableResponse struct {
 	// This object represents a SIM card action. It allows tracking the current status
 	// of an operation that impacts the SIM card.
-	Data WirelessSimCardAction `json:"data"`
+	Data SimCardAction `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -537,7 +537,7 @@ func (r *SimCardActionEnableResponse) UnmarshalJSON(data []byte) error {
 type SimCardActionEnableVoiceResponse struct {
 	// This object represents a SIM card action. It allows tracking the current status
 	// of an operation that impacts the SIM card.
-	Data WirelessSimCardAction `json:"data"`
+	Data SimCardAction `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -555,7 +555,7 @@ func (r *SimCardActionEnableVoiceResponse) UnmarshalJSON(data []byte) error {
 type SimCardActionRemovePublicIPResponse struct {
 	// This object represents a SIM card action. It allows tracking the current status
 	// of an operation that impacts the SIM card.
-	Data WirelessSimCardAction `json:"data"`
+	Data SimCardAction `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -573,7 +573,7 @@ func (r *SimCardActionRemovePublicIPResponse) UnmarshalJSON(data []byte) error {
 type SimCardActionSetPublicIPResponse struct {
 	// This object represents a SIM card action. It allows tracking the current status
 	// of an operation that impacts the SIM card.
-	Data WirelessSimCardAction `json:"data"`
+	Data SimCardAction `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -591,7 +591,7 @@ func (r *SimCardActionSetPublicIPResponse) UnmarshalJSON(data []byte) error {
 type SimCardActionSetStandbyResponse struct {
 	// This object represents a SIM card action. It allows tracking the current status
 	// of an operation that impacts the SIM card.
-	Data WirelessSimCardAction `json:"data"`
+	Data SimCardAction `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field

@@ -235,7 +235,7 @@ func TestCallDialWithOptionalParams(t *testing.T) {
 		LinkTo:               telnyx.String("ilditnZK_eVysupV21KzmzN_sM29ygfauQojpm4BgFtfX5hXAcjotg=="),
 		MediaEncryption:      telnyx.CallDialParamsMediaEncryptionSrtp,
 		MediaName:            telnyx.String("my_media_uploaded_to_media_storage_api"),
-		ParkAfterUnbridge:    telnyx.String("self"),
+		ParkAfterUnbridge:    telnyx.CallDialParamsParkAfterUnbridgeSelf,
 		PreferredCodecs:      telnyx.String("G722,PCMU,PCMA,G729,OPUS,VP8,H264"),
 		PreventDoubleBridge:  telnyx.Bool(true),
 		Privacy:              telnyx.CallDialParamsPrivacyID,

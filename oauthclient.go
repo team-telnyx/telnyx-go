@@ -69,7 +69,7 @@ func (r *OAuthClientService) Update(ctx context.Context, id string, body OAuthCl
 		return nil, err
 	}
 	path := fmt.Sprintf("oauth_clients/%s", id)
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPut, path, body, &res, opts...)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPatch, path, body, &res, opts...)
 	return res, err
 }
 
@@ -192,20 +192,20 @@ const (
 	OAuthClientRecordTypeOAuthClient OAuthClientRecordType = "oauth_client"
 )
 
-type OAuthOAuthPaginationMeta struct {
+type PaginationMetaOAuth struct {
 	// Current page number
-	PageNumber int64 `json:"page_number"`
+	PageNumber int64 `json:"page_number" api:"required"`
+	// Total number of pages
+	TotalPages int64 `json:"total_pages" api:"required"`
 	// Number of items per page
 	PageSize int64 `json:"page_size"`
-	// Total number of pages
-	TotalPages int64 `json:"total_pages"`
 	// Total number of results
 	TotalResults int64 `json:"total_results"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		PageNumber   respjson.Field
-		PageSize     respjson.Field
 		TotalPages   respjson.Field
+		PageSize     respjson.Field
 		TotalResults respjson.Field
 		ExtraFields  map[string]respjson.Field
 		raw          string
@@ -213,8 +213,8 @@ type OAuthOAuthPaginationMeta struct {
 }
 
 // Returns the unmodified JSON received from the API
-func (r OAuthOAuthPaginationMeta) RawJSON() string { return r.JSON.raw }
-func (r *OAuthOAuthPaginationMeta) UnmarshalJSON(data []byte) error {
+func (r PaginationMetaOAuth) RawJSON() string { return r.JSON.raw }
+func (r *PaginationMetaOAuth) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

@@ -83,7 +83,7 @@ func (r *MessagingProfileService) Update(ctx context.Context, messagingProfileID
 
 // Lists messaging profiles owned by the authenticated account. Apply the
 // documented filters and pagination parameters to narrow the result set.
-func (r *MessagingProfileService) List(ctx context.Context, query MessagingProfileListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[MessagingMessagingProfile], err error) {
+func (r *MessagingProfileService) List(ctx context.Context, query MessagingProfileListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[MessagingProfile], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
@@ -102,7 +102,7 @@ func (r *MessagingProfileService) List(ctx context.Context, query MessagingProfi
 
 // Lists messaging profiles owned by the authenticated account. Apply the
 // documented filters and pagination parameters to narrow the result set.
-func (r *MessagingProfileService) ListAutoPaging(ctx context.Context, query MessagingProfileListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[MessagingMessagingProfile] {
+func (r *MessagingProfileService) ListAutoPaging(ctx context.Context, query MessagingProfileListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[MessagingProfile] {
 	return pagination.NewDefaultFlatPaginationAutoPager(r.List(ctx, query, opts...))
 }
 
@@ -217,7 +217,7 @@ func (r *MessagingProfileService) GetMetrics(ctx context.Context, id string, que
 	return res, err
 }
 
-type MessagingMessagingProfile struct {
+type MessagingProfile struct {
 	// Identifies the type of resource.
 	ID string `json:"id" format:"uuid"`
 	// The AI assistant ID associated with this messaging profile.
@@ -261,7 +261,7 @@ type MessagingMessagingProfile struct {
 	// Identifies the type of the resource.
 	//
 	// Any of "messaging_profile".
-	RecordType MessagingMessagingProfileRecordType `json:"record_type"`
+	RecordType MessagingProfileRecordType `json:"record_type"`
 	// Indicates whether message content redaction is enabled for this profile. When
 	// enabled, message text, MMS media, and the counterparty phone number are redacted
 	// in message records and reporting. Requires organization activation — contact
@@ -295,7 +295,7 @@ type MessagingMessagingProfile struct {
 	// 2010-04-01 format.
 	//
 	// Any of "1", "2", "2010-04-01".
-	WebhookAPIVersion MessagingMessagingProfileWebhookAPIVersion `json:"webhook_api_version"`
+	WebhookAPIVersion MessagingProfileWebhookAPIVersion `json:"webhook_api_version"`
 	// The failover URL where webhooks related to this messaging profile will be sent
 	// if sending to the primary URL fails.
 	WebhookFailoverURL string `json:"webhook_failover_url" api:"nullable" format:"url"`
@@ -341,26 +341,26 @@ type MessagingMessagingProfile struct {
 }
 
 // Returns the unmodified JSON received from the API
-func (r MessagingMessagingProfile) RawJSON() string { return r.JSON.raw }
-func (r *MessagingMessagingProfile) UnmarshalJSON(data []byte) error {
+func (r MessagingProfile) RawJSON() string { return r.JSON.raw }
+func (r *MessagingProfile) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
 // Identifies the type of the resource.
-type MessagingMessagingProfileRecordType string
+type MessagingProfileRecordType string
 
 const (
-	MessagingMessagingProfileRecordTypeMessagingProfile MessagingMessagingProfileRecordType = "messaging_profile"
+	MessagingProfileRecordTypeMessagingProfile MessagingProfileRecordType = "messaging_profile"
 )
 
 // Determines which webhook format will be used, Telnyx API v1, v2, or a legacy
 // 2010-04-01 format.
-type MessagingMessagingProfileWebhookAPIVersion string
+type MessagingProfileWebhookAPIVersion string
 
 const (
-	MessagingMessagingProfileWebhookAPIVersionV1          MessagingMessagingProfileWebhookAPIVersion = "1"
-	MessagingMessagingProfileWebhookAPIVersionV2          MessagingMessagingProfileWebhookAPIVersion = "2"
-	MessagingMessagingProfileWebhookAPIVersionV2010_04_01 MessagingMessagingProfileWebhookAPIVersion = "2010-04-01"
+	MessagingProfileWebhookAPIVersionV1          MessagingProfileWebhookAPIVersion = "1"
+	MessagingProfileWebhookAPIVersionV2          MessagingProfileWebhookAPIVersion = "2"
+	MessagingProfileWebhookAPIVersionV2010_04_01 MessagingProfileWebhookAPIVersion = "2010-04-01"
 )
 
 // Telnyx product features the messaging customer can enable on the messaging
@@ -603,6 +603,9 @@ type URLShortenerSettings struct {
 	// Optional prefix that can be used to identify your brand, and will appear in the
 	// Telnyx generated URLs after the domain name.
 	Prefix string `json:"prefix"`
+	// When true, preserves the original message body if URL replacement would increase
+	// the number of SMS message parts (segments).
+	PreventAdditionalSegments bool `json:"prevent_additional_segments"`
 	// Use the link replacement tool only for links that are specifically blacklisted
 	// by Telnyx.
 	ReplaceBlacklistOnly bool `json:"replace_blacklist_only"`
@@ -611,12 +614,13 @@ type URLShortenerSettings struct {
 	SendWebhooks bool `json:"send_webhooks"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		Domain               respjson.Field
-		Prefix               respjson.Field
-		ReplaceBlacklistOnly respjson.Field
-		SendWebhooks         respjson.Field
-		ExtraFields          map[string]respjson.Field
-		raw                  string
+		Domain                    respjson.Field
+		Prefix                    respjson.Field
+		PreventAdditionalSegments respjson.Field
+		ReplaceBlacklistOnly      respjson.Field
+		SendWebhooks              respjson.Field
+		ExtraFields               map[string]respjson.Field
+		raw                       string
 	} `json:"-"`
 }
 
@@ -650,6 +654,9 @@ type URLShortenerSettingsParam struct {
 	// Optional prefix that can be used to identify your brand, and will appear in the
 	// Telnyx generated URLs after the domain name.
 	Prefix param.Opt[string] `json:"prefix,omitzero"`
+	// When true, preserves the original message body if URL replacement would increase
+	// the number of SMS message parts (segments).
+	PreventAdditionalSegments param.Opt[bool] `json:"prevent_additional_segments,omitzero"`
 	// Use the link replacement tool only for links that are specifically blacklisted
 	// by Telnyx.
 	ReplaceBlacklistOnly param.Opt[bool] `json:"replace_blacklist_only,omitzero"`
@@ -668,7 +675,7 @@ func (r *URLShortenerSettingsParam) UnmarshalJSON(data []byte) error {
 }
 
 type MessagingProfileNewResponse struct {
-	Data MessagingMessagingProfile `json:"data"`
+	Data MessagingProfile `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -684,7 +691,7 @@ func (r *MessagingProfileNewResponse) UnmarshalJSON(data []byte) error {
 }
 
 type MessagingProfileGetResponse struct {
-	Data MessagingMessagingProfile `json:"data"`
+	Data MessagingProfile `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -700,7 +707,7 @@ func (r *MessagingProfileGetResponse) UnmarshalJSON(data []byte) error {
 }
 
 type MessagingProfileUpdateResponse struct {
-	Data MessagingMessagingProfile `json:"data"`
+	Data MessagingProfile `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -716,7 +723,7 @@ func (r *MessagingProfileUpdateResponse) UnmarshalJSON(data []byte) error {
 }
 
 type MessagingProfileDeleteResponse struct {
-	Data MessagingMessagingProfile `json:"data"`
+	Data MessagingProfile `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -782,6 +789,16 @@ type MessagingProfileNewParams struct {
 	MmsTranscoding param.Opt[bool] `json:"mms_transcoding,omitzero"`
 	// Send messages only to mobile phone numbers.
 	MobileOnly param.Opt[bool] `json:"mobile_only,omitzero"`
+	// Enables message content redaction for allowlisted organizations. Contact support
+	// to enable access. For organizations not on the allowlist, creation uses
+	// redaction_enabled=false and redaction_level=2.
+	RedactionEnabled param.Opt[bool] `json:"redaction_enabled,omitzero"`
+	// Applies when redaction_enabled is true. Level 1 redacts message records and
+	// reporting, but not inbound webhook payloads. Level 2 (default) also redacts
+	// message body, media, and source phone number in inbound webhook payloads.
+	// Available only to allowlisted organizations. For organizations not on the
+	// allowlist, creation uses redaction_enabled=false and redaction_level=2.
+	RedactionLevel param.Opt[int64] `json:"redaction_level,omitzero"`
 	// Enables automatic character encoding optimization for SMS messages. When
 	// enabled, the system automatically selects the most efficient encoding (GSM-7 or
 	// UCS-2) based on message content to maximize character limits and minimize costs.
@@ -858,14 +875,15 @@ type MessagingProfileUpdateParams struct {
 	MobileOnly param.Opt[bool] `json:"mobile_only,omitzero"`
 	// A user friendly name for the messaging profile.
 	Name param.Opt[string] `json:"name,omitzero"`
-	// Set to true to enable message content redaction on this profile, or false to
-	// disable it. Ignored if the organization is not on the redaction allowlist. See
-	// the [Message Redaction guide](/docs/messaging/messages/message-redaction) for
-	// what is redacted.
+	// Enables message content redaction for allowlisted organizations. Contact support
+	// to enable access. Updates to these fields are ignored for organizations not on
+	// the allowlist.
 	RedactionEnabled param.Opt[bool] `json:"redaction_enabled,omitzero"`
-	// The redaction level to apply when redaction is enabled. 1: redact message
-	// records and reporting only. 2 (default): also redact inbound webhook payloads.
-	// See the [Message Redaction guide](/docs/messaging/messages/message-redaction).
+	// Applies when redaction_enabled is true. Level 1 redacts message records and
+	// reporting, but not inbound webhook payloads. Level 2 (default) also redacts
+	// message body, media, and source phone number in inbound webhook payloads.
+	// Available only to allowlisted organizations. Updates to these fields are ignored
+	// for organizations not on the allowlist.
 	RedactionLevel param.Opt[int64] `json:"redaction_level,omitzero"`
 	// Enables automatic character encoding optimization for SMS messages. When
 	// enabled, the system automatically selects the most efficient encoding (GSM-7 or

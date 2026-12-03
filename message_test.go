@@ -105,9 +105,11 @@ func TestMessageSendWithOptionalParams(t *testing.T) {
 		MessagingProfileID: telnyx.String("abc85f64-5717-4562-b3fc-2c9600000000"),
 		SendAt:             telnyx.Time(time.Now()),
 		Subject:            telnyx.String("From Telnyx!"),
+		Tags:               []string{"string"},
 		Text:               telnyx.String("Hello, World!"),
 		Type:               telnyx.MessageSendParamsTypeMms,
 		UseProfileWebhooks: telnyx.Bool(true),
+		ValidityPeriodSecs: telnyx.Float(0),
 		WebhookFailoverURL: telnyx.String("https://backup.example.com/hooks"),
 		WebhookURL:         telnyx.String("http://example.com/webhooks"),
 		IdempotencyKey:     telnyx.String("8e03978e-40d5-43e8-bc93-6894a57f9326"),
@@ -139,8 +141,10 @@ func TestMessageSendGroupMmsWithOptionalParams(t *testing.T) {
 		To:                 []string{"+18655551234", "+14155551234"},
 		MediaURLs:          []string{"http://example.com"},
 		Subject:            telnyx.String("From Telnyx!"),
+		Tags:               []string{"string"},
 		Text:               telnyx.String("Hello, World!"),
 		UseProfileWebhooks: telnyx.Bool(true),
+		ValidityPeriodSecs: telnyx.Float(0),
 		WebhookFailoverURL: telnyx.String("https://backup.example.com/hooks"),
 		WebhookURL:         telnyx.String("http://example.com/webhooks"),
 		IdempotencyKey:     telnyx.String("8e03978e-40d5-43e8-bc93-6894a57f9326"),
@@ -174,9 +178,11 @@ func TestMessageSendLongCodeWithOptionalParams(t *testing.T) {
 		Encoding:           telnyx.MessageSendLongCodeParamsEncodingAuto,
 		MediaURLs:          []string{"http://example.com"},
 		Subject:            telnyx.String("From Telnyx!"),
+		Tags:               []string{"string"},
 		Text:               telnyx.String("Hello, World!"),
 		Type:               telnyx.MessageSendLongCodeParamsTypeMms,
 		UseProfileWebhooks: telnyx.Bool(true),
+		ValidityPeriodSecs: telnyx.Float(0),
 		WebhookFailoverURL: telnyx.String("https://backup.example.com/hooks"),
 		WebhookURL:         telnyx.String("http://example.com/webhooks"),
 		IdempotencyKey:     telnyx.String("8e03978e-40d5-43e8-bc93-6894a57f9326"),
@@ -210,9 +216,11 @@ func TestMessageSendNumberPoolWithOptionalParams(t *testing.T) {
 		Encoding:           telnyx.MessageSendNumberPoolParamsEncodingAuto,
 		MediaURLs:          []string{"http://example.com"},
 		Subject:            telnyx.String("From Telnyx!"),
+		Tags:               []string{"string"},
 		Text:               telnyx.String("Hello, World!"),
 		Type:               telnyx.MessageSendNumberPoolParamsTypeMms,
 		UseProfileWebhooks: telnyx.Bool(true),
+		ValidityPeriodSecs: telnyx.Float(0),
 		WebhookFailoverURL: telnyx.String("https://backup.example.com/hooks"),
 		WebhookURL:         telnyx.String("http://example.com/webhooks"),
 		IdempotencyKey:     telnyx.String("8e03978e-40d5-43e8-bc93-6894a57f9326"),
@@ -246,9 +254,11 @@ func TestMessageSendShortCodeWithOptionalParams(t *testing.T) {
 		Encoding:           telnyx.MessageSendShortCodeParamsEncodingAuto,
 		MediaURLs:          []string{"http://example.com"},
 		Subject:            telnyx.String("From Telnyx!"),
+		Tags:               []string{"string"},
 		Text:               telnyx.String("Hello, World!"),
 		Type:               telnyx.MessageSendShortCodeParamsTypeMms,
 		UseProfileWebhooks: telnyx.Bool(true),
+		ValidityPeriodSecs: telnyx.Float(0),
 		WebhookFailoverURL: telnyx.String("https://backup.example.com/hooks"),
 		WebhookURL:         telnyx.String("http://example.com/webhooks"),
 		IdempotencyKey:     telnyx.String("8e03978e-40d5-43e8-bc93-6894a57f9326"),
@@ -280,7 +290,9 @@ func TestMessageSendWithAlphanumericSenderWithOptionalParams(t *testing.T) {
 		MessagingProfileID: "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
 		Text:               "text",
 		To:                 "+E.164",
+		Tags:               []string{"string"},
 		UseProfileWebhooks: telnyx.Bool(true),
+		ValidityPeriodSecs: telnyx.Float(0),
 		WebhookFailoverURL: telnyx.String("webhook_failover_url"),
 		WebhookURL:         telnyx.String("webhook_url"),
 		IdempotencyKey:     telnyx.String("8e03978e-40d5-43e8-bc93-6894a57f9326"),
@@ -310,7 +322,7 @@ func TestMessageWhatsappWithOptionalParams(t *testing.T) {
 	_, err := client.Messages.Whatsapp(context.TODO(), telnyx.MessageWhatsappParams{
 		From: "+13125551234",
 		To:   "+13125551234",
-		WhatsappMessage: telnyx.MessageWhatsappParamsWhatsappMessage{
+		WhatsappMessage: telnyx.WhatsappMessageContentParam{
 			Audio: telnyx.WhatsappMediaParam{
 				Caption:  telnyx.String("caption"),
 				Filename: telnyx.String("filename"),
@@ -318,8 +330,8 @@ func TestMessageWhatsappWithOptionalParams(t *testing.T) {
 				Voice:    telnyx.Bool(true),
 			},
 			BizOpaqueCallbackData: telnyx.String("biz_opaque_callback_data"),
-			Contacts: []telnyx.MessageWhatsappParamsWhatsappMessageContact{{
-				Addresses: []telnyx.MessageWhatsappParamsWhatsappMessageContactsAddress{{
+			Contacts: []telnyx.WhatsappContactParam{{
+				Addresses: []telnyx.WhatsappContactAddressParam{{
 					City:        telnyx.String("city"),
 					Country:     telnyx.String("country"),
 					CountryCode: telnyx.String("country_code"),
@@ -329,11 +341,11 @@ func TestMessageWhatsappWithOptionalParams(t *testing.T) {
 					Zip:         telnyx.String("zip"),
 				}},
 				Birthday: telnyx.String("birthday"),
-				Emails: []telnyx.MessageWhatsappParamsWhatsappMessageContactsEmail{{
+				Emails: []telnyx.WhatsappContactEmailParam{{
 					Email: telnyx.String("email"),
 					Type:  telnyx.String("type"),
 				}},
-				Name: telnyx.MessageWhatsappParamsWhatsappMessageContactsName{
+				Name: telnyx.WhatsappContactNameParam{
 					FormattedName: "formatted_name",
 					FirstName:     telnyx.String("first_name"),
 					LastName:      telnyx.String("last_name"),
@@ -341,17 +353,17 @@ func TestMessageWhatsappWithOptionalParams(t *testing.T) {
 					Prefix:        telnyx.String("prefix"),
 					Suffix:        telnyx.String("suffix"),
 				},
-				Org: telnyx.MessageWhatsappParamsWhatsappMessageContactsOrg{
+				Org: telnyx.WhatsappContactOrgParam{
 					Company:    telnyx.String("company"),
 					Department: telnyx.String("department"),
 					Title:      telnyx.String("title"),
 				},
-				Phones: []telnyx.MessageWhatsappParamsWhatsappMessageContactsPhone{{
+				Phones: []telnyx.WhatsappContactPhoneParam{{
 					Phone: telnyx.String("phone"),
 					Type:  telnyx.String("type"),
 					WaID:  telnyx.String("wa_id"),
 				}},
-				URLs: []telnyx.MessageWhatsappParamsWhatsappMessageContactsURL{{
+				URLs: []telnyx.WhatsappContactURLParam{{
 					Type: telnyx.String("type"),
 					URL:  telnyx.String("url"),
 				}},
@@ -368,26 +380,26 @@ func TestMessageWhatsappWithOptionalParams(t *testing.T) {
 				Link:     telnyx.String("http://example.com/media.jpg"),
 				Voice:    telnyx.Bool(true),
 			},
-			Interactive: telnyx.MessageWhatsappParamsWhatsappMessageInteractive{
-				Action: telnyx.MessageWhatsappParamsWhatsappMessageInteractiveAction{
+			Interactive: telnyx.WhatsappInteractiveParam{
+				Action: telnyx.WhatsappInteractiveActionParam{
 					Button: telnyx.String("button"),
-					Buttons: []telnyx.MessageWhatsappParamsWhatsappMessageInteractiveActionButton{{
-						Reply: telnyx.MessageWhatsappParamsWhatsappMessageInteractiveActionButtonsReply{
+					Buttons: []telnyx.WhatsappInteractiveActionButtonParam{{
+						Reply: telnyx.WhatsappInteractiveActionButtonsReplyParam{
 							ID:    telnyx.String("id"),
 							Title: telnyx.String("title"),
 						},
 						Type: "reply",
 					}},
-					Cards: []telnyx.MessageWhatsappParamsWhatsappMessageInteractiveActionCard{{
-						Action: telnyx.MessageWhatsappParamsWhatsappMessageInteractiveActionCardsAction{
+					Cards: []telnyx.WhatsappInteractiveActionCardParam{{
+						Action: telnyx.WhatsappInteractiveActionCardsActionParam{
 							CatalogID:         telnyx.String("catalog_id"),
 							ProductRetailerID: telnyx.String("product_retailer_id"),
 						},
-						Body: telnyx.MessageWhatsappParamsWhatsappMessageInteractiveActionCardsBody{
+						Body: telnyx.WhatsappInteractiveActionCardsBodyParam{
 							Text: telnyx.String("text"),
 						},
 						CardIndex: telnyx.Int(0),
-						Header: telnyx.MessageWhatsappParamsWhatsappMessageInteractiveActionCardsHeader{
+						Header: telnyx.WhatsappInteractiveActionCardsHeaderParam{
 							Image: telnyx.WhatsappMediaParam{
 								Caption:  telnyx.String("caption"),
 								Filename: telnyx.String("filename"),
@@ -407,10 +419,10 @@ func TestMessageWhatsappWithOptionalParams(t *testing.T) {
 					CatalogID: telnyx.String("catalog_id"),
 					Mode:      telnyx.String("mode"),
 					Name:      telnyx.String("name"),
-					Parameters: telnyx.MessageWhatsappParamsWhatsappMessageInteractiveActionParameters{
+					Parameters: telnyx.WhatsappInteractiveActionParametersParam{
 						DisplayText: telnyx.String("display_text"),
 						FlowAction:  "navigate",
-						FlowActionPayload: telnyx.MessageWhatsappParamsWhatsappMessageInteractiveActionParametersFlowActionPayload{
+						FlowActionPayload: telnyx.WhatsappInteractiveActionParametersFlowActionPayloadParam{
 							Data: map[string]any{
 								"foo": "bar",
 							},
@@ -425,11 +437,11 @@ func TestMessageWhatsappWithOptionalParams(t *testing.T) {
 						URL:                telnyx.String("url"),
 					},
 					ProductRetailerID: telnyx.String("product_retailer_id"),
-					Sections: []telnyx.MessageWhatsappParamsWhatsappMessageInteractiveActionSection{{
-						ProductItems: []telnyx.MessageWhatsappParamsWhatsappMessageInteractiveActionSectionsProductItem{{
+					Sections: []telnyx.WhatsappInteractiveActionSectionParam{{
+						ProductItems: []telnyx.WhatsappInteractiveActionSectionsProductItemParam{{
 							ProductRetailerID: telnyx.String("product_retailer_id"),
 						}},
-						Rows: []telnyx.MessageWhatsappParamsWhatsappMessageInteractiveActionSectionsRow{{
+						Rows: []telnyx.WhatsappInteractiveActionSectionsRowParam{{
 							ID:          telnyx.String("id"),
 							Description: telnyx.String("description"),
 							Title:       telnyx.String("title"),
@@ -437,13 +449,13 @@ func TestMessageWhatsappWithOptionalParams(t *testing.T) {
 						Title: telnyx.String("title"),
 					}},
 				},
-				Body: telnyx.MessageWhatsappParamsWhatsappMessageInteractiveBody{
+				Body: telnyx.WhatsappInteractiveBodyParam{
 					Text: telnyx.String("text"),
 				},
-				Footer: telnyx.MessageWhatsappParamsWhatsappMessageInteractiveFooter{
+				Footer: telnyx.WhatsappInteractiveFooterParam{
 					Text: telnyx.String("text"),
 				},
-				Header: telnyx.MessageWhatsappParamsWhatsappMessageInteractiveHeader{
+				Header: telnyx.WhatsappInteractiveHeaderParam{
 					Type: "document",
 					Document: telnyx.WhatsappMediaParam{
 						Caption:  telnyx.String("caption"),
@@ -466,7 +478,7 @@ func TestMessageWhatsappWithOptionalParams(t *testing.T) {
 						Voice:    telnyx.Bool(true),
 					},
 				},
-				Type: "cta_url",
+				Type: telnyx.WhatsappInteractiveTypeCtaURL,
 			},
 			Location: telnyx.WhatsappLocationParam{
 				Address:   telnyx.String("address"),
@@ -484,11 +496,11 @@ func TestMessageWhatsappWithOptionalParams(t *testing.T) {
 				Link:     telnyx.String("http://example.com/media.jpg"),
 				Voice:    telnyx.Bool(true),
 			},
-			Template: telnyx.MessageWhatsappParamsWhatsappMessageTemplate{
-				Components: []telnyx.MessageWhatsappParamsWhatsappMessageTemplateComponent{{
+			Template: telnyx.WhatsappMessageContentTemplateParam{
+				Components: []telnyx.WhatsappMessageContentTemplateComponentParam{{
 					Index: telnyx.Int(0),
-					Parameters: []telnyx.MessageWhatsappParamsWhatsappMessageTemplateComponentsParameter{{
-						Action: telnyx.MessageWhatsappParamsWhatsappMessageTemplateComponentsParametersAction{
+					Parameters: []telnyx.WhatsappMessageContentTemplateComponentsParameterParam{{
+						Action: telnyx.WhatsappMessageContentTemplateComponentsParametersActionParam{
 							FlowActionData: map[string]any{
 								"foo": "bar",
 							},
@@ -500,18 +512,18 @@ func TestMessageWhatsappWithOptionalParams(t *testing.T) {
 					SubType: "quick_reply",
 					Type:    "header",
 				}},
-				Language: telnyx.MessageWhatsappParamsWhatsappMessageTemplateLanguage{
+				Language: telnyx.WhatsappMessageContentTemplateLanguageParam{
 					Code:   "en_US",
 					Policy: telnyx.String("deterministic"),
 				},
 				Name:       telnyx.String("order_confirmation"),
 				TemplateID: telnyx.String("019cd44b-3a1c-781b-956e-bd33e9fd2ac6"),
 			},
-			Text: telnyx.MessageWhatsappParamsWhatsappMessageText{
+			Text: telnyx.WhatsappMessageContentTextParam{
 				Body:       "Hello from Telnyx!",
 				PreviewURL: telnyx.Bool(true),
 			},
-			Type: "audio",
+			Type: telnyx.WhatsappMessageContentTypeAudio,
 			Video: telnyx.WhatsappMediaParam{
 				Caption:  telnyx.String("caption"),
 				Filename: telnyx.String("filename"),
@@ -521,6 +533,7 @@ func TestMessageWhatsappWithOptionalParams(t *testing.T) {
 		},
 		MessagingProfileID: telnyx.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
 		Type:               telnyx.MessageWhatsappParamsTypeWhatsapp,
+		WebhookFailoverURL: telnyx.String("webhook_failover_url"),
 		WebhookURL:         telnyx.String("webhook_url"),
 		IdempotencyKey:     telnyx.String("8e03978e-40d5-43e8-bc93-6894a57f9326"),
 	})

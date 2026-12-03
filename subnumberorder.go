@@ -17,6 +17,7 @@ import (
 	"github.com/team-telnyx/telnyx-go/v4/option"
 	"github.com/team-telnyx/telnyx-go/v4/packages/param"
 	"github.com/team-telnyx/telnyx-go/v4/packages/respjson"
+	"github.com/team-telnyx/telnyx-go/v4/shared"
 )
 
 // SubNumberOrderService contains methods and other services that help with
@@ -97,7 +98,7 @@ func (r *SubNumberOrderService) UpdateRequirementGroup(ctx context.Context, id s
 	return res, err
 }
 
-type NumbersSubNumberOrder struct {
+type SubNumberOrder struct {
 	ID          string `json:"id" format:"uuid"`
 	CountryCode string `json:"country_code"`
 	// An ISO 8901 datetime string denoting when the number order was created.
@@ -108,11 +109,11 @@ type NumbersSubNumberOrder struct {
 	IsBlockSubNumberOrder bool   `json:"is_block_sub_number_order"`
 	OrderRequestID        string `json:"order_request_id" format:"uuid"`
 	// Any of "local", "toll_free", "mobile", "national", "shared_cost", "landline".
-	PhoneNumberType NumbersSubNumberOrderPhoneNumberType `json:"phone_number_type"`
+	PhoneNumberType SubNumberOrderPhoneNumberType `json:"phone_number_type"`
 	// The first 50 phone numbers in the sub number order, including their per-number
 	// regulatory requirement statuses. Only present when
 	// filter[include_phone_numbers]=true is used.
-	PhoneNumbers []NumbersSubNumberOrderPhoneNumber `json:"phone_numbers"`
+	PhoneNumbers []SubNumberOrderPhoneNumber `json:"phone_numbers"`
 	// The count of phone numbers in the number order.
 	PhoneNumbersCount      int64                                 `json:"phone_numbers_count"`
 	RecordType             string                                `json:"record_type"`
@@ -122,7 +123,7 @@ type NumbersSubNumberOrder struct {
 	// The status of the order.
 	//
 	// Any of "pending", "success", "failure".
-	Status NumbersSubNumberOrderStatus `json:"status"`
+	Status SubNumberOrderStatus `json:"status"`
 	// An ISO 8901 datetime string for when the number order was updated.
 	UpdatedAt time.Time `json:"updated_at" format:"date-time"`
 	UserID    string    `json:"user_id" format:"uuid"`
@@ -149,33 +150,42 @@ type NumbersSubNumberOrder struct {
 }
 
 // Returns the unmodified JSON received from the API
-func (r NumbersSubNumberOrder) RawJSON() string { return r.JSON.raw }
-func (r *NumbersSubNumberOrder) UnmarshalJSON(data []byte) error {
+func (r SubNumberOrder) RawJSON() string { return r.JSON.raw }
+func (r *SubNumberOrder) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-type NumbersSubNumberOrderPhoneNumberType string
+type SubNumberOrderPhoneNumberType string
 
 const (
-	NumbersSubNumberOrderPhoneNumberTypeLocal      NumbersSubNumberOrderPhoneNumberType = "local"
-	NumbersSubNumberOrderPhoneNumberTypeTollFree   NumbersSubNumberOrderPhoneNumberType = "toll_free"
-	NumbersSubNumberOrderPhoneNumberTypeMobile     NumbersSubNumberOrderPhoneNumberType = "mobile"
-	NumbersSubNumberOrderPhoneNumberTypeNational   NumbersSubNumberOrderPhoneNumberType = "national"
-	NumbersSubNumberOrderPhoneNumberTypeSharedCost NumbersSubNumberOrderPhoneNumberType = "shared_cost"
-	NumbersSubNumberOrderPhoneNumberTypeLandline   NumbersSubNumberOrderPhoneNumberType = "landline"
+	SubNumberOrderPhoneNumberTypeLocal      SubNumberOrderPhoneNumberType = "local"
+	SubNumberOrderPhoneNumberTypeTollFree   SubNumberOrderPhoneNumberType = "toll_free"
+	SubNumberOrderPhoneNumberTypeMobile     SubNumberOrderPhoneNumberType = "mobile"
+	SubNumberOrderPhoneNumberTypeNational   SubNumberOrderPhoneNumberType = "national"
+	SubNumberOrderPhoneNumberTypeSharedCost SubNumberOrderPhoneNumberType = "shared_cost"
+	SubNumberOrderPhoneNumberTypeLandline   SubNumberOrderPhoneNumberType = "landline"
 )
 
-type NumbersSubNumberOrderPhoneNumber struct {
-	ID                     string                                                   `json:"id" format:"uuid"`
-	BundleID               string                                                   `json:"bundle_id" api:"nullable" format:"uuid"`
-	CountryCode            string                                                   `json:"country_code"`
-	PhoneNumber            string                                                   `json:"phone_number"`
-	PhoneNumberType        string                                                   `json:"phone_number_type"`
-	RecordType             string                                                   `json:"record_type"`
-	RegulatoryRequirements []NumbersSubNumberOrderPhoneNumbersRegulatoryRequirement `json:"regulatory_requirements"`
-	RequirementsMet        bool                                                     `json:"requirements_met"`
-	RequirementsStatus     string                                                   `json:"requirements_status"`
-	Status                 string                                                   `json:"status"`
+// The status of the order.
+type SubNumberOrderStatus string
+
+const (
+	SubNumberOrderStatusPending SubNumberOrderStatus = "pending"
+	SubNumberOrderStatusSuccess SubNumberOrderStatus = "success"
+	SubNumberOrderStatusFailure SubNumberOrderStatus = "failure"
+)
+
+type SubNumberOrderPhoneNumber struct {
+	ID                     string                                                `json:"id" format:"uuid"`
+	BundleID               string                                                `json:"bundle_id" api:"nullable" format:"uuid"`
+	CountryCode            string                                                `json:"country_code"`
+	PhoneNumber            string                                                `json:"phone_number"`
+	PhoneNumberType        string                                                `json:"phone_number_type"`
+	RecordType             string                                                `json:"record_type"`
+	RegulatoryRequirements []shared.SubNumberOrderRegulatoryRequirementWithValue `json:"regulatory_requirements"`
+	RequirementsMet        bool                                                  `json:"requirements_met"`
+	RequirementsStatus     string                                                `json:"requirements_status"`
+	Status                 string                                                `json:"status"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID                     respjson.Field
@@ -194,50 +204,10 @@ type NumbersSubNumberOrderPhoneNumber struct {
 }
 
 // Returns the unmodified JSON received from the API
-func (r NumbersSubNumberOrderPhoneNumber) RawJSON() string { return r.JSON.raw }
-func (r *NumbersSubNumberOrderPhoneNumber) UnmarshalJSON(data []byte) error {
+func (r SubNumberOrderPhoneNumber) RawJSON() string { return r.JSON.raw }
+func (r *SubNumberOrderPhoneNumber) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
-
-type NumbersSubNumberOrderPhoneNumbersRegulatoryRequirement struct {
-	// Any of "textual", "datetime", "address", "document".
-	FieldType string `json:"field_type"`
-	// The value of the requirement, this could be an id to a resource or a string
-	// value.
-	FieldValue string `json:"field_value"`
-	RecordType string `json:"record_type"`
-	// Unique id for a requirement.
-	RequirementID string `json:"requirement_id" format:"uuid"`
-	// The status of the regulatory requirement for this phone number.
-	//
-	// Any of "approved", "declined", "awaiting-value", "pending-approval".
-	Status string `json:"status"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		FieldType     respjson.Field
-		FieldValue    respjson.Field
-		RecordType    respjson.Field
-		RequirementID respjson.Field
-		Status        respjson.Field
-		ExtraFields   map[string]respjson.Field
-		raw           string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r NumbersSubNumberOrderPhoneNumbersRegulatoryRequirement) RawJSON() string { return r.JSON.raw }
-func (r *NumbersSubNumberOrderPhoneNumbersRegulatoryRequirement) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// The status of the order.
-type NumbersSubNumberOrderStatus string
-
-const (
-	NumbersSubNumberOrderStatusPending NumbersSubNumberOrderStatus = "pending"
-	NumbersSubNumberOrderStatusSuccess NumbersSubNumberOrderStatus = "success"
-	NumbersSubNumberOrderStatusFailure NumbersSubNumberOrderStatus = "failure"
-)
 
 type SubNumberOrderRegulatoryRequirement struct {
 	// Any of "textual", "datetime", "address", "document".
@@ -271,7 +241,7 @@ const (
 )
 
 type SubNumberOrderGetResponse struct {
-	Data NumbersSubNumberOrder `json:"data"`
+	Data SubNumberOrder `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -287,7 +257,7 @@ func (r *SubNumberOrderGetResponse) UnmarshalJSON(data []byte) error {
 }
 
 type SubNumberOrderUpdateResponse struct {
-	Data NumbersSubNumberOrder `json:"data"`
+	Data SubNumberOrder `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -303,8 +273,8 @@ func (r *SubNumberOrderUpdateResponse) UnmarshalJSON(data []byte) error {
 }
 
 type SubNumberOrderListResponse struct {
-	Data []NumbersSubNumberOrder `json:"data"`
-	Meta PaginationMeta          `json:"meta"`
+	Data []SubNumberOrder `json:"data"`
+	Meta PaginationMeta   `json:"meta"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -321,7 +291,7 @@ func (r *SubNumberOrderListResponse) UnmarshalJSON(data []byte) error {
 }
 
 type SubNumberOrderCancelResponse struct {
-	Data NumbersSubNumberOrder `json:"data"`
+	Data SubNumberOrder `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -360,7 +330,7 @@ type SubNumberOrderUpdateRequirementGroupResponseData struct {
 	IsBlockSubNumberOrder  bool                                                                    `json:"is_block_sub_number_order"`
 	OrderRequestID         string                                                                  `json:"order_request_id" format:"uuid"`
 	PhoneNumberType        string                                                                  `json:"phone_number_type"`
-	PhoneNumbers           []SubNumberOrderUpdateRequirementGroupResponseDataPhoneNumber           `json:"phone_numbers"`
+	PhoneNumbers           []SubNumberOrderPhoneNumber                                             `json:"phone_numbers"`
 	PhoneNumbersCount      int64                                                                   `json:"phone_numbers_count"`
 	RecordType             string                                                                  `json:"record_type"`
 	RegulatoryRequirements []SubNumberOrderUpdateRequirementGroupResponseDataRegulatoryRequirement `json:"regulatory_requirements"`
@@ -391,66 +361,6 @@ type SubNumberOrderUpdateRequirementGroupResponseData struct {
 // Returns the unmodified JSON received from the API
 func (r SubNumberOrderUpdateRequirementGroupResponseData) RawJSON() string { return r.JSON.raw }
 func (r *SubNumberOrderUpdateRequirementGroupResponseData) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type SubNumberOrderUpdateRequirementGroupResponseDataPhoneNumber struct {
-	ID                     string                                                                              `json:"id" format:"uuid"`
-	BundleID               string                                                                              `json:"bundle_id" api:"nullable" format:"uuid"`
-	CountryCode            string                                                                              `json:"country_code"`
-	PhoneNumber            string                                                                              `json:"phone_number"`
-	PhoneNumberType        string                                                                              `json:"phone_number_type"`
-	RecordType             string                                                                              `json:"record_type"`
-	RegulatoryRequirements []SubNumberOrderUpdateRequirementGroupResponseDataPhoneNumbersRegulatoryRequirement `json:"regulatory_requirements"`
-	RequirementsMet        bool                                                                                `json:"requirements_met"`
-	RequirementsStatus     string                                                                              `json:"requirements_status"`
-	Status                 string                                                                              `json:"status"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		ID                     respjson.Field
-		BundleID               respjson.Field
-		CountryCode            respjson.Field
-		PhoneNumber            respjson.Field
-		PhoneNumberType        respjson.Field
-		RecordType             respjson.Field
-		RegulatoryRequirements respjson.Field
-		RequirementsMet        respjson.Field
-		RequirementsStatus     respjson.Field
-		Status                 respjson.Field
-		ExtraFields            map[string]respjson.Field
-		raw                    string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r SubNumberOrderUpdateRequirementGroupResponseDataPhoneNumber) RawJSON() string {
-	return r.JSON.raw
-}
-func (r *SubNumberOrderUpdateRequirementGroupResponseDataPhoneNumber) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type SubNumberOrderUpdateRequirementGroupResponseDataPhoneNumbersRegulatoryRequirement struct {
-	FieldType     string `json:"field_type"`
-	FieldValue    string `json:"field_value"`
-	RequirementID string `json:"requirement_id" format:"uuid"`
-	Status        string `json:"status"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		FieldType     respjson.Field
-		FieldValue    respjson.Field
-		RequirementID respjson.Field
-		Status        respjson.Field
-		ExtraFields   map[string]respjson.Field
-		raw           string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r SubNumberOrderUpdateRequirementGroupResponseDataPhoneNumbersRegulatoryRequirement) RawJSON() string {
-	return r.JSON.raw
-}
-func (r *SubNumberOrderUpdateRequirementGroupResponseDataPhoneNumbersRegulatoryRequirement) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

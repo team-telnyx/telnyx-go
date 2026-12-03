@@ -30,10 +30,10 @@ func TestMessagingProfileAutorespConfigNewWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		"profile_id",
 		telnyx.MessagingProfileAutorespConfigNewParams{
-			MessagingAutoRespConfigCreateSchema: telnyx.MessagingAutoRespConfigCreateSchemaParam{
+			AutoRespConfigCreate: telnyx.AutoRespConfigCreateParam{
 				CountryCode: "US",
 				Keywords:    []string{"keyword1", "keyword2"},
-				Op:          telnyx.MessagingAutoRespConfigCreateSchemaOpStart,
+				Op:          telnyx.AutoRespConfigCreateOpStart,
 				RespText:    telnyx.String("Thank you for your message"),
 			},
 		},
@@ -94,10 +94,10 @@ func TestMessagingProfileAutorespConfigUpdateWithOptionalParams(t *testing.T) {
 		"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
 		telnyx.MessagingProfileAutorespConfigUpdateParams{
 			ProfileID: "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
-			MessagingAutoRespConfigCreateSchema: telnyx.MessagingAutoRespConfigCreateSchemaParam{
+			AutoRespConfigCreate: telnyx.AutoRespConfigCreateParam{
 				CountryCode: "US",
 				Keywords:    []string{"keyword1", "keyword2"},
-				Op:          telnyx.MessagingAutoRespConfigCreateSchemaOpStart,
+				Op:          telnyx.AutoRespConfigCreateOpStart,
 				RespText:    telnyx.String("Thank you for your message"),
 			},
 		},

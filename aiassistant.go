@@ -3713,21 +3713,40 @@ const (
 // Configuration for the Telnyx open-source avatar provider. Use a stock avatar or
 // an organization-owned custom avatar returned by the Avatars API. Discover the
 // available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock;
-// follow meta.total_pages to load every page.
+// follow meta.total_pages to load every page. Set exactly one non-null background
+// selector: `background_id` for a preset, or `background_color` for a solid color.
+// Omit the unused selector or set it to null. Both set, neither set, or an invalid
+// color returns HTTP 400. Saved configurations return only the selected background
+// field. The selected background is composited behind the avatar across the full
+// video frame before video encoding; it applies when a new avatar session starts.
+// Updating the saved configuration does not change an active session.
 //
-// The properties AvatarID, BackgroundID, Model, Provider are required.
+// The properties AvatarID, Model, Provider are required.
 type AvatarSettingsRequestParam struct {
 	// The Telnyx stock avatar or organization-owned custom avatar to render.
 	AvatarID AvatarIDParam `json:"avatar_id" api:"required"`
-	// The background to render.
-	//
-	// Any of "office", "studio", "reception", "illustrated_workspace".
-	BackgroundID AvatarSettingsRequestBackgroundID `json:"background_id,omitzero" api:"required"`
 	// Required avatar model identifier, separate from `avatar_id`. The supported value
 	// is `foxtrot-1`. Omission, null, and unsupported model identifiers are rejected.
 	//
 	// Any of "foxtrot-1".
 	Model AvatarSettingsRequestModel `json:"model,omitzero" api:"required"`
+	// Solid background color to render behind the avatar, as an opaque sRGB value in
+	// `#RRGGBB` format such as `#1F1F1F`. Set either `background_color` or
+	// `background_id`, never both: use this field for a solid color, or
+	// `background_id` for a preset scene. Required when `background_id` is omitted or
+	// null. Omit this field or set it to null when `background_id` is set. Accepts
+	// uppercase or lowercase hexadecimal digits and returns the saved value in
+	// uppercase. Shorthand hex, alpha channels, color names, CSS functions,
+	// whitespace, and empty strings are not accepted.
+	BackgroundColor param.Opt[string] `json:"background_color,omitzero"`
+	// Preset background scene to render behind the avatar. Set either `background_id`
+	// or `background_color`, never both: use this field for a preset scene, or
+	// `background_color` for a solid color. Required when `background_color` is
+	// omitted or null. Omit this field or set it to null when `background_color` is
+	// set.
+	//
+	// Any of "office", "studio", "reception", "illustrated_workspace".
+	BackgroundID AvatarSettingsRequestBackgroundID `json:"background_id,omitzero"`
 	// Selects the Telnyx open-source avatar provider.
 	//
 	// This field can be elided, and will marshal its zero value as "telnyx".
@@ -3743,7 +3762,19 @@ func (r *AvatarSettingsRequestParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// The background to render.
+// Required avatar model identifier, separate from `avatar_id`. The supported value
+// is `foxtrot-1`. Omission, null, and unsupported model identifiers are rejected.
+type AvatarSettingsRequestModel string
+
+const (
+	AvatarSettingsRequestModelFoxtrot1 AvatarSettingsRequestModel = "foxtrot-1"
+)
+
+// Preset background scene to render behind the avatar. Set either `background_id`
+// or `background_color`, never both: use this field for a preset scene, or
+// `background_color` for a solid color. Required when `background_color` is
+// omitted or null. Omit this field or set it to null when `background_color` is
+// set.
 type AvatarSettingsRequestBackgroundID string
 
 const (
@@ -3751,14 +3782,6 @@ const (
 	AvatarSettingsRequestBackgroundIDStudio               AvatarSettingsRequestBackgroundID = "studio"
 	AvatarSettingsRequestBackgroundIDReception            AvatarSettingsRequestBackgroundID = "reception"
 	AvatarSettingsRequestBackgroundIDIllustratedWorkspace AvatarSettingsRequestBackgroundID = "illustrated_workspace"
-)
-
-// Required avatar model identifier, separate from `avatar_id`. The supported value
-// is `foxtrot-1`. Omission, null, and unsupported model identifiers are rejected.
-type AvatarSettingsRequestModel string
-
-const (
-	AvatarSettingsRequestModelFoxtrot1 AvatarSettingsRequestModel = "foxtrot-1"
 )
 
 // Conversation flow as returned by the API.
@@ -5473,7 +5496,13 @@ type InferenceEmbedding struct {
 	// Configuration for the Telnyx open-source avatar provider. Use a stock avatar or
 	// an organization-owned custom avatar returned by the Avatars API. Discover the
 	// available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock;
-	// follow meta.total_pages to load every page.
+	// follow meta.total_pages to load every page. Set exactly one non-null background
+	// selector: `background_id` for a preset, or `background_color` for a solid color.
+	// Omit the unused selector or set it to null. Both set, neither set, or an invalid
+	// color returns HTTP 400. Saved configurations return only the selected background
+	// field. The selected background is composited behind the avatar across the full
+	// video frame before video encoding; it applies when a new avatar session starts.
+	// Updating the saved configuration does not change an active session.
 	AvatarSettings TelnyxAvatarSettings `json:"avatar_settings" api:"nullable"`
 	// Conversation flow as returned by the API.
 	ConversationFlow ConversationFlow `json:"conversation_flow"`
@@ -7526,9 +7555,15 @@ type PrivacySettings struct {
 	// (names, street addresses, phone numbers, email addresses, government identifiers
 	// like SSN and driver's license numbers, credit card and bank account numbers, IP
 	// addresses, dates of birth, and other identifiers unique to a person) is fixed by
-	// Telnyx and cannot be configured or extended per assistant. Assistants with
-	// `redact` cannot be used for SMS/WhatsApp messaging (that combination is rejected
-	// with a 400 error); voice and web chat are unaffected.
+	// Telnyx and cannot be configured or extended per assistant. Redaction applies to
+	// voice conversations only. Web chat and SMS/WhatsApp turns build the model's
+	// context from the stored history, so they are not redacted: web chat turns (the
+	// chat widget's `text-only` mode and the Assistant Chat endpoint) are stored as-is
+	// even when this is `redact`, and the insights generated from them keep the
+	// original values; assistants with `redact` cannot be used for SMS/WhatsApp
+	// messaging (that combination is rejected with a 400 error). Redaction runs only
+	// when a message is stored, so enabling it does not redact conversations stored
+	// earlier.
 	//
 	// Any of "disabled", "redact".
 	PiiRedaction PrivacySettingsPiiRedaction `json:"pii_redaction"`
@@ -7579,9 +7614,15 @@ func (r PrivacySettings) ToParam() PrivacySettingsParam {
 // (names, street addresses, phone numbers, email addresses, government identifiers
 // like SSN and driver's license numbers, credit card and bank account numbers, IP
 // addresses, dates of birth, and other identifiers unique to a person) is fixed by
-// Telnyx and cannot be configured or extended per assistant. Assistants with
-// `redact` cannot be used for SMS/WhatsApp messaging (that combination is rejected
-// with a 400 error); voice and web chat are unaffected.
+// Telnyx and cannot be configured or extended per assistant. Redaction applies to
+// voice conversations only. Web chat and SMS/WhatsApp turns build the model's
+// context from the stored history, so they are not redacted: web chat turns (the
+// chat widget's `text-only` mode and the Assistant Chat endpoint) are stored as-is
+// even when this is `redact`, and the insights generated from them keep the
+// original values; assistants with `redact` cannot be used for SMS/WhatsApp
+// messaging (that combination is rejected with a 400 error). Redaction runs only
+// when a message is stored, so enabling it does not redact conversations stored
+// earlier.
 type PrivacySettingsPiiRedaction string
 
 const (
@@ -7646,9 +7687,15 @@ type PrivacySettingsParam struct {
 	// (names, street addresses, phone numbers, email addresses, government identifiers
 	// like SSN and driver's license numbers, credit card and bank account numbers, IP
 	// addresses, dates of birth, and other identifiers unique to a person) is fixed by
-	// Telnyx and cannot be configured or extended per assistant. Assistants with
-	// `redact` cannot be used for SMS/WhatsApp messaging (that combination is rejected
-	// with a 400 error); voice and web chat are unaffected.
+	// Telnyx and cannot be configured or extended per assistant. Redaction applies to
+	// voice conversations only. Web chat and SMS/WhatsApp turns build the model's
+	// context from the stored history, so they are not redacted: web chat turns (the
+	// chat widget's `text-only` mode and the Assistant Chat endpoint) are stored as-is
+	// even when this is `redact`, and the insights generated from them keep the
+	// original values; assistants with `redact` cannot be used for SMS/WhatsApp
+	// messaging (that combination is rejected with a 400 error). Redaction runs only
+	// when a message is stored, so enabling it does not redact conversations stored
+	// earlier.
 	//
 	// Any of "disabled", "redact".
 	PiiRedaction PrivacySettingsPiiRedaction `json:"pii_redaction,omitzero"`
@@ -8506,14 +8553,16 @@ func init() {
 // Configuration for the Telnyx open-source avatar provider. Use a stock avatar or
 // an organization-owned custom avatar returned by the Avatars API. Discover the
 // available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock;
-// follow meta.total_pages to load every page.
+// follow meta.total_pages to load every page. Set exactly one non-null background
+// selector: `background_id` for a preset, or `background_color` for a solid color.
+// Omit the unused selector or set it to null. Both set, neither set, or an invalid
+// color returns HTTP 400. Saved configurations return only the selected background
+// field. The selected background is composited behind the avatar across the full
+// video frame before video encoding; it applies when a new avatar session starts.
+// Updating the saved configuration does not change an active session.
 type TelnyxAvatarSettings struct {
 	// The Telnyx stock avatar or organization-owned custom avatar to render.
 	AvatarID AvatarID `json:"avatar_id" api:"required"`
-	// The background to render.
-	//
-	// Any of "office", "studio", "reception", "illustrated_workspace".
-	BackgroundID TelnyxAvatarSettingsBackgroundID `json:"background_id" api:"required"`
 	// Required avatar model identifier, separate from `avatar_id`. The supported value
 	// is `foxtrot-1`. Omission, null, and unsupported model identifiers are rejected.
 	//
@@ -8521,14 +8570,32 @@ type TelnyxAvatarSettings struct {
 	Model TelnyxAvatarSettingsModel `json:"model" api:"required"`
 	// Selects the Telnyx open-source avatar provider.
 	Provider constant.Telnyx `json:"provider" default:"telnyx"`
+	// Solid background color to render behind the avatar, as an opaque sRGB value in
+	// `#RRGGBB` format such as `#1F1F1F`. Set either `background_color` or
+	// `background_id`, never both: use this field for a solid color, or
+	// `background_id` for a preset scene. Required when `background_id` is omitted or
+	// null. Omit this field or set it to null when `background_id` is set. Accepts
+	// uppercase or lowercase hexadecimal digits and returns the saved value in
+	// uppercase. Shorthand hex, alpha channels, color names, CSS functions,
+	// whitespace, and empty strings are not accepted.
+	BackgroundColor string `json:"background_color" api:"nullable"`
+	// Preset background scene to render behind the avatar. Set either `background_id`
+	// or `background_color`, never both: use this field for a preset scene, or
+	// `background_color` for a solid color. Required when `background_color` is
+	// omitted or null. Omit this field or set it to null when `background_color` is
+	// set.
+	//
+	// Any of "office", "studio", "reception", "illustrated_workspace".
+	BackgroundID TelnyxAvatarSettingsBackgroundID `json:"background_id" api:"nullable"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		AvatarID     respjson.Field
-		BackgroundID respjson.Field
-		Model        respjson.Field
-		Provider     respjson.Field
-		ExtraFields  map[string]respjson.Field
-		raw          string
+		AvatarID        respjson.Field
+		Model           respjson.Field
+		Provider        respjson.Field
+		BackgroundColor respjson.Field
+		BackgroundID    respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
 	} `json:"-"`
 }
 
@@ -8538,7 +8605,19 @@ func (r *TelnyxAvatarSettings) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// The background to render.
+// Required avatar model identifier, separate from `avatar_id`. The supported value
+// is `foxtrot-1`. Omission, null, and unsupported model identifiers are rejected.
+type TelnyxAvatarSettingsModel string
+
+const (
+	TelnyxAvatarSettingsModelFoxtrot1 TelnyxAvatarSettingsModel = "foxtrot-1"
+)
+
+// Preset background scene to render behind the avatar. Set either `background_id`
+// or `background_color`, never both: use this field for a preset scene, or
+// `background_color` for a solid color. Required when `background_color` is
+// omitted or null. Omit this field or set it to null when `background_color` is
+// set.
 type TelnyxAvatarSettingsBackgroundID string
 
 const (
@@ -8546,14 +8625,6 @@ const (
 	TelnyxAvatarSettingsBackgroundIDStudio               TelnyxAvatarSettingsBackgroundID = "studio"
 	TelnyxAvatarSettingsBackgroundIDReception            TelnyxAvatarSettingsBackgroundID = "reception"
 	TelnyxAvatarSettingsBackgroundIDIllustratedWorkspace TelnyxAvatarSettingsBackgroundID = "illustrated_workspace"
-)
-
-// Required avatar model identifier, separate from `avatar_id`. The supported value
-// is `foxtrot-1`. Omission, null, and unsupported model identifiers are rejected.
-type TelnyxAvatarSettingsModel string
-
-const (
-	TelnyxAvatarSettingsModelFoxtrot1 TelnyxAvatarSettingsModel = "foxtrot-1"
 )
 
 // A standalone tool step in a conversation flow, as returned by the API.
@@ -8680,19 +8751,19 @@ type TranscriptionChallenger struct {
 	// `deepgram/nova-2`, `assemblyai/universal-3-6-pro` or its legacy aliases
 	// `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`,
 	// `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`,
-	// `humain/realtime`, `reson8/turns`) or both non-streaming (`azure/fast`,
-	// `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`, `cohere/ar-stt`,
-	// `distil-whisper/distil-large-v2`, `openai/whisper-large-v3-turbo`,
-	// `telnyx/basira`). It can be the same model as `transcription.model` on a
-	// different `language`.
+	// `humain/realtime`, `reson8/turns`, `fish/transcribe-stream-2`) or both
+	// non-streaming (`azure/fast`, `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`,
+	// `cohere/ar-stt`, `distil-whisper/distil-large-v2`,
+	// `openai/whisper-large-v3-turbo`, `telnyx/basira`). It can be the same model as
+	// `transcription.model` on a different `language`.
 	//
 	// Any of "deepgram/flux", "deepgram/nova-3", "deepgram/nova-2", "azure/fast",
 	// "assemblyai/universal-3-6-pro", "assemblyai/universal-3-5-pro",
 	// "assemblyai/universal-streaming", "xai/grok-stt", "soniox/stt-rt-v4",
 	// "soniox/stt-rt-v5", "soniox/stt-rt-v6", "nvidia/parakeet-v3",
-	// "omi-health/omi-med-stt-v1", "humain/realtime", "reson8/turns", "cohere/ar-stt",
-	// "telnyx/basira", "distil-whisper/distil-large-v2",
-	// "openai/whisper-large-v3-turbo".
+	// "omi-health/omi-med-stt-v1", "humain/realtime", "reson8/turns",
+	// "fish/transcribe-stream-2", "cohere/ar-stt", "telnyx/basira",
+	// "distil-whisper/distil-large-v2", "openai/whisper-large-v3-turbo".
 	Model TranscriptionChallengerModel `json:"model" api:"required"`
 	// The language this model transcribes. Omit it or set it to `null` to use the
 	// language of `transcription.model`. The request is rejected when this model
@@ -8757,11 +8828,11 @@ func (r TranscriptionChallenger) ToParam() TranscriptionChallengerParam {
 // `deepgram/nova-2`, `assemblyai/universal-3-6-pro` or its legacy aliases
 // `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`,
 // `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`,
-// `humain/realtime`, `reson8/turns`) or both non-streaming (`azure/fast`,
-// `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`, `cohere/ar-stt`,
-// `distil-whisper/distil-large-v2`, `openai/whisper-large-v3-turbo`,
-// `telnyx/basira`). It can be the same model as `transcription.model` on a
-// different `language`.
+// `humain/realtime`, `reson8/turns`, `fish/transcribe-stream-2`) or both
+// non-streaming (`azure/fast`, `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`,
+// `cohere/ar-stt`, `distil-whisper/distil-large-v2`,
+// `openai/whisper-large-v3-turbo`, `telnyx/basira`). It can be the same model as
+// `transcription.model` on a different `language`.
 type TranscriptionChallengerModel string
 
 const (
@@ -8780,6 +8851,7 @@ const (
 	TranscriptionChallengerModelOmiHealthOmiMedSttV1         TranscriptionChallengerModel = "omi-health/omi-med-stt-v1"
 	TranscriptionChallengerModelHumainRealtime               TranscriptionChallengerModel = "humain/realtime"
 	TranscriptionChallengerModelReson8Turns                  TranscriptionChallengerModel = "reson8/turns"
+	TranscriptionChallengerModelFishTranscribeStream2        TranscriptionChallengerModel = "fish/transcribe-stream-2"
 	TranscriptionChallengerModelCohereArStt                  TranscriptionChallengerModel = "cohere/ar-stt"
 	TranscriptionChallengerModelTelnyxBasira                 TranscriptionChallengerModel = "telnyx/basira"
 	TranscriptionChallengerModelDistilWhisperDistilLargeV2   TranscriptionChallengerModel = "distil-whisper/distil-large-v2"
@@ -8822,19 +8894,19 @@ type TranscriptionChallengerParam struct {
 	// `deepgram/nova-2`, `assemblyai/universal-3-6-pro` or its legacy aliases
 	// `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`,
 	// `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`,
-	// `humain/realtime`, `reson8/turns`) or both non-streaming (`azure/fast`,
-	// `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`, `cohere/ar-stt`,
-	// `distil-whisper/distil-large-v2`, `openai/whisper-large-v3-turbo`,
-	// `telnyx/basira`). It can be the same model as `transcription.model` on a
-	// different `language`.
+	// `humain/realtime`, `reson8/turns`, `fish/transcribe-stream-2`) or both
+	// non-streaming (`azure/fast`, `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`,
+	// `cohere/ar-stt`, `distil-whisper/distil-large-v2`,
+	// `openai/whisper-large-v3-turbo`, `telnyx/basira`). It can be the same model as
+	// `transcription.model` on a different `language`.
 	//
 	// Any of "deepgram/flux", "deepgram/nova-3", "deepgram/nova-2", "azure/fast",
 	// "assemblyai/universal-3-6-pro", "assemblyai/universal-3-5-pro",
 	// "assemblyai/universal-streaming", "xai/grok-stt", "soniox/stt-rt-v4",
 	// "soniox/stt-rt-v5", "soniox/stt-rt-v6", "nvidia/parakeet-v3",
-	// "omi-health/omi-med-stt-v1", "humain/realtime", "reson8/turns", "cohere/ar-stt",
-	// "telnyx/basira", "distil-whisper/distil-large-v2",
-	// "openai/whisper-large-v3-turbo".
+	// "omi-health/omi-med-stt-v1", "humain/realtime", "reson8/turns",
+	// "fish/transcribe-stream-2", "cohere/ar-stt", "telnyx/basira",
+	// "distil-whisper/distil-large-v2", "openai/whisper-large-v3-turbo".
 	Model TranscriptionChallengerModel `json:"model,omitzero" api:"required"`
 	// The language this model transcribes. Omit it or set it to `null` to use the
 	// language of `transcription.model`. The request is rejected when this model
@@ -8954,12 +9026,14 @@ type TranscriptionFallbackModel struct {
 	// `deepgram/nova-3`, `deepgram/nova-2`, `assemblyai/universal-3-6-pro` (or its
 	// legacy aliases `assemblyai/universal-3-5-pro` and
 	// `assemblyai/universal-streaming`), `xai/grok-stt`, `soniox/stt-rt-v4`,
-	// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, or `reson8/turns`.
+	// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, `reson8/turns`, or
+	// `fish/transcribe-stream-2`.
 	//
 	// Any of "deepgram/flux", "deepgram/nova-3", "deepgram/nova-2",
 	// "assemblyai/universal-3-6-pro", "assemblyai/universal-3-5-pro",
 	// "assemblyai/universal-streaming", "xai/grok-stt", "soniox/stt-rt-v4",
-	// "soniox/stt-rt-v5", "soniox/stt-rt-v6", "humain/realtime", "reson8/turns".
+	// "soniox/stt-rt-v5", "soniox/stt-rt-v6", "humain/realtime", "reson8/turns",
+	// "fish/transcribe-stream-2".
 	Model TranscriptionFallbackModelModel `json:"model" api:"required"`
 	// The language the fallback transcribes. Omit it or set it to `null` to use the
 	// language of `transcription.model`. The request is rejected when the fallback
@@ -9002,7 +9076,8 @@ func (r TranscriptionFallbackModel) ToParam() TranscriptionFallbackModelParam {
 // `deepgram/nova-3`, `deepgram/nova-2`, `assemblyai/universal-3-6-pro` (or its
 // legacy aliases `assemblyai/universal-3-5-pro` and
 // `assemblyai/universal-streaming`), `xai/grok-stt`, `soniox/stt-rt-v4`,
-// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, or `reson8/turns`.
+// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, `reson8/turns`, or
+// `fish/transcribe-stream-2`.
 type TranscriptionFallbackModelModel string
 
 const (
@@ -9018,6 +9093,7 @@ const (
 	TranscriptionFallbackModelModelSonioxSttRtV6                TranscriptionFallbackModelModel = "soniox/stt-rt-v6"
 	TranscriptionFallbackModelModelHumainRealtime               TranscriptionFallbackModelModel = "humain/realtime"
 	TranscriptionFallbackModelModelReson8Turns                  TranscriptionFallbackModelModel = "reson8/turns"
+	TranscriptionFallbackModelModelFishTranscribeStream2        TranscriptionFallbackModelModel = "fish/transcribe-stream-2"
 )
 
 // A streaming speech-to-text model that takes over transcription when the model in
@@ -9030,12 +9106,14 @@ type TranscriptionFallbackModelParam struct {
 	// `deepgram/nova-3`, `deepgram/nova-2`, `assemblyai/universal-3-6-pro` (or its
 	// legacy aliases `assemblyai/universal-3-5-pro` and
 	// `assemblyai/universal-streaming`), `xai/grok-stt`, `soniox/stt-rt-v4`,
-	// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, or `reson8/turns`.
+	// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, `reson8/turns`, or
+	// `fish/transcribe-stream-2`.
 	//
 	// Any of "deepgram/flux", "deepgram/nova-3", "deepgram/nova-2",
 	// "assemblyai/universal-3-6-pro", "assemblyai/universal-3-5-pro",
 	// "assemblyai/universal-streaming", "xai/grok-stt", "soniox/stt-rt-v4",
-	// "soniox/stt-rt-v5", "soniox/stt-rt-v6", "humain/realtime", "reson8/turns".
+	// "soniox/stt-rt-v5", "soniox/stt-rt-v6", "humain/realtime", "reson8/turns",
+	// "fish/transcribe-stream-2".
 	Model TranscriptionFallbackModelModel `json:"model,omitzero" api:"required"`
 	// The language the fallback transcribes. Omit it or set it to `null` to use the
 	// language of `transcription.model`. The request is rejected when the fallback
@@ -9098,7 +9176,11 @@ type TranscriptionSettings struct {
 	// Spanish and English bilingual, and the spelling and script variants `en-US`,
 	// `en-GB`, `en-AU`, `cmn-Hans`, and `cmn-Hant`; `en` alone uses the default
 	// spelling); unset defaults to `en`, while an explicit `auto`, `auto_beta`, or
-	// `multi` is rejected with a 400.
+	// `multi` is rejected with a 400. For `fish/transcribe-stream-2`, supported values
+	// are `auto` (the default) and `ar`, `cs`, `da`, `de`, `el`, `en`, `es`, `fa`,
+	// `fi`, `fr`, `hi`, `hu`, `id`, `it`, `ja`, `ko`, `mk`, `ms`, `nl`, `pl`, `pt`,
+	// `ro`, `ru`, `sv`, `th`, `tl`, `tr`, `vi`, `zh`; Fish Audio detects the language
+	// of each turn, so a code is validated but does not change recognition.
 	Language string `json:"language"`
 	// The speech to text model to be used by the voice assistant. All Deepgram models
 	// are run on-premise.
@@ -9129,6 +9211,8 @@ type TranscriptionSettings struct {
 	//     code-switching support.
 	//   - `reson8/turns` is a turn-based streaming model covering 10 European languages
 	//     with automatic language detection.
+	//   - `fish/transcribe-stream-2` is a vendor-hosted turn-based streaming model that
+	//     detects the language of each turn across 29 languages.
 	//   - `cohere/ar-stt` is a non-streaming Arabic and English transcription model.
 	//   - `telnyx/basira` is a non-streaming Arabic transcription model.
 	//   - Any other `model` is the name of a community STT engine published by another
@@ -9200,6 +9284,8 @@ func (r TranscriptionSettings) ToParam() TranscriptionSettingsParam {
 //     code-switching support.
 //   - `reson8/turns` is a turn-based streaming model covering 10 European languages
 //     with automatic language detection.
+//   - `fish/transcribe-stream-2` is a vendor-hosted turn-based streaming model that
+//     detects the language of each turn across 29 languages.
 //   - `cohere/ar-stt` is a non-streaming Arabic and English transcription model.
 //   - `telnyx/basira` is a non-streaming Arabic transcription model.
 //   - Any other `model` is the name of a community STT engine published by another
@@ -9228,6 +9314,7 @@ const (
 	TranscriptionSettingsModelOmiHealthOmiMedSttV1         TranscriptionSettingsModel = "omi-health/omi-med-stt-v1"
 	TranscriptionSettingsModelHumainRealtime               TranscriptionSettingsModel = "humain/realtime"
 	TranscriptionSettingsModelReson8Turns                  TranscriptionSettingsModel = "reson8/turns"
+	TranscriptionSettingsModelFishTranscribeStream2        TranscriptionSettingsModel = "fish/transcribe-stream-2"
 	TranscriptionSettingsModelCohereArStt                  TranscriptionSettingsModel = "cohere/ar-stt"
 	TranscriptionSettingsModelTelnyxBasira                 TranscriptionSettingsModel = "telnyx/basira"
 	TranscriptionSettingsModelDistilWhisperDistilLargeV2   TranscriptionSettingsModel = "distil-whisper/distil-large-v2"
@@ -9262,7 +9349,11 @@ type TranscriptionSettingsParam struct {
 	// Spanish and English bilingual, and the spelling and script variants `en-US`,
 	// `en-GB`, `en-AU`, `cmn-Hans`, and `cmn-Hant`; `en` alone uses the default
 	// spelling); unset defaults to `en`, while an explicit `auto`, `auto_beta`, or
-	// `multi` is rejected with a 400.
+	// `multi` is rejected with a 400. For `fish/transcribe-stream-2`, supported values
+	// are `auto` (the default) and `ar`, `cs`, `da`, `de`, `el`, `en`, `es`, `fa`,
+	// `fi`, `fr`, `hi`, `hu`, `id`, `it`, `ja`, `ko`, `mk`, `ms`, `nl`, `pl`, `pt`,
+	// `ro`, `ru`, `sv`, `th`, `tl`, `tr`, `vi`, `zh`; Fish Audio detects the language
+	// of each turn, so a code is validated but does not change recognition.
 	Language param.Opt[string] `json:"language,omitzero"`
 	// Region on third party cloud providers (currently Azure) if using one of their
 	// models. Some regions require `api_key_ref`.
@@ -9308,6 +9399,8 @@ type TranscriptionSettingsParam struct {
 	//     code-switching support.
 	//   - `reson8/turns` is a turn-based streaming model covering 10 European languages
 	//     with automatic language detection.
+	//   - `fish/transcribe-stream-2` is a vendor-hosted turn-based streaming model that
+	//     detects the language of each turn across 29 languages.
 	//   - `cohere/ar-stt` is a non-streaming Arabic and English transcription model.
 	//   - `telnyx/basira` is a non-streaming Arabic transcription model.
 	//   - Any other `model` is the name of a community STT engine published by another
@@ -9363,12 +9456,14 @@ type TranscriptionSettingsConfig struct {
 	// transcripts.
 	InterimResults bool `json:"interim_results"`
 	// A comma-separated list of key terms to boost for recognition during
-	// transcription, used by Deepgram, Reson8, Speechmatics Linden 1 and AssemblyAI
-	// models. Helps improve accuracy for domain-specific terminology, proper nouns, or
-	// uncommon words. At most 1000 characters in total. For
-	// assemblyai/universal-3-6-pro (and its legacy aliases
+	// transcription, used by Deepgram, Reson8, Speechmatics Linden 1, AssemblyAI and
+	// Fish Audio fish/transcribe-stream-2 models. Helps improve accuracy for
+	// domain-specific terminology, proper nouns, or uncommon words. At most 1000
+	// characters in total. For assemblyai/universal-3-6-pro (and its legacy aliases
 	// assemblyai/universal-3-5-pro and assemblyai/universal-streaming), also at most
-	// 100 terms of up to 50 characters each. This field may be templated with
+	// 100 terms of up to 50 characters each. For fish/transcribe-stream-2, the first
+	// 100 distinct terms are used, each shortened to 32 characters. This field may be
+	// templated with
 	// [dynamic variables](https://developers.telnyx.com/docs/inference/ai-assistants/dynamic-variables)
 	// using mustache syntax (e.g. `Telnyx,{{customer_name}},VoIP`). Variables are
 	// resolved at call time before the value is sent to the speech-to-text engine.
@@ -9478,12 +9573,14 @@ type TranscriptionSettingsConfigParam struct {
 	// transcripts.
 	InterimResults param.Opt[bool] `json:"interim_results,omitzero"`
 	// A comma-separated list of key terms to boost for recognition during
-	// transcription, used by Deepgram, Reson8, Speechmatics Linden 1 and AssemblyAI
-	// models. Helps improve accuracy for domain-specific terminology, proper nouns, or
-	// uncommon words. At most 1000 characters in total. For
-	// assemblyai/universal-3-6-pro (and its legacy aliases
+	// transcription, used by Deepgram, Reson8, Speechmatics Linden 1, AssemblyAI and
+	// Fish Audio fish/transcribe-stream-2 models. Helps improve accuracy for
+	// domain-specific terminology, proper nouns, or uncommon words. At most 1000
+	// characters in total. For assemblyai/universal-3-6-pro (and its legacy aliases
 	// assemblyai/universal-3-5-pro and assemblyai/universal-streaming), also at most
-	// 100 terms of up to 50 characters each. This field may be templated with
+	// 100 terms of up to 50 characters each. For fish/transcribe-stream-2, the first
+	// 100 distinct terms are used, each shortened to 32 characters. This field may be
+	// templated with
 	// [dynamic variables](https://developers.telnyx.com/docs/inference/ai-assistants/dynamic-variables)
 	// using mustache syntax (e.g. `Telnyx,{{customer_name}},VoIP`). Variables are
 	// resolved at call time before the value is sent to the speech-to-text engine.
@@ -10380,7 +10477,13 @@ type AIAssistantNewParams struct {
 	// Configuration for the Telnyx open-source avatar provider. Use a stock avatar or
 	// an organization-owned custom avatar returned by the Avatars API. Discover the
 	// available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock;
-	// follow meta.total_pages to load every page.
+	// follow meta.total_pages to load every page. Set exactly one non-null background
+	// selector: `background_id` for a preset, or `background_color` for a solid color.
+	// Omit the unused selector or set it to null. Both set, neither set, or an invalid
+	// color returns HTTP 400. Saved configurations return only the selected background
+	// field. The selected background is composited behind the avatar across the full
+	// video frame before video encoding; it applies when a new avatar session starts.
+	// Updating the saved configuration does not change an active session.
 	AvatarSettings AvatarSettingsRequestParam `json:"avatar_settings,omitzero"`
 	// Conversation flow as supplied by API clients (create / update).
 	//
@@ -10537,7 +10640,13 @@ type AIAssistantUpdateParams struct {
 	// Configuration for the Telnyx open-source avatar provider. Use a stock avatar or
 	// an organization-owned custom avatar returned by the Avatars API. Discover the
 	// available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock;
-	// follow meta.total_pages to load every page.
+	// follow meta.total_pages to load every page. Set exactly one non-null background
+	// selector: `background_id` for a preset, or `background_color` for a solid color.
+	// Omit the unused selector or set it to null. Both set, neither set, or an invalid
+	// color returns HTTP 400. Saved configurations return only the selected background
+	// field. The selected background is composited behind the avatar across the full
+	// video frame before video encoding; it applies when a new avatar session starts.
+	// Updating the saved configuration does not change an active session.
 	AvatarSettings AvatarSettingsRequestParam `json:"avatar_settings,omitzero"`
 	// Conversation flow as supplied by API clients (create / update).
 	//

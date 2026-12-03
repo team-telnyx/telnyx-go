@@ -45,6 +45,8 @@ func NewCallService(opts ...option.RequestOption) (r CallService) {
 // include a `call_leg_id` which can be used to correlate the command with
 // subsequent webhooks.
 //
+// Emergency calls are not supported.
+//
 // To place the call with an AI assistant from the start, include `assistant.id`
 // and any per-call overrides in the `assistant` object; Telnyx attempts to warm up
 // the assistant before placing the call and starts it automatically when the
@@ -477,8 +479,8 @@ type ConversationRelayEmbeddedConfigParam struct {
 	//     `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`,
 	//     `Max`, `TTS2`.
 	//   - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
-	//     `VoiceId` is a Fish Voice-Library reference ID.
+	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`,
+	//     `s2-pro`. `VoiceId` is a Fish Voice-Library reference ID.
 	//   - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
 	//     Supported model: `tts-rt-v2`. Browse the catalog via the
 	//     [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -1488,10 +1490,6 @@ type CallDialParams struct {
 	// api.telnyx.com/v2/media by the same user/organization. The file must either be a
 	// WAV or MP3 file.
 	MediaName param.Opt[string] `json:"media_name,omitzero"`
-	// If supplied with the value `self`, the current leg will be parked after
-	// unbridge. If not set, the default behavior is to hang up the leg. When
-	// park_after_unbridge is set, link_to becomes required.
-	ParkAfterUnbridge param.Opt[string] `json:"park_after_unbridge,omitzero"`
 	// The list of comma-separated codecs in a preferred order for the forked media to
 	// be received.
 	PreferredCodecs param.Opt[string] `json:"preferred_codecs,omitzero"`
@@ -1552,8 +1550,8 @@ type CallDialParams struct {
 	// reached, the call will hangup and a `call.hangup` webhook with a `hangup_cause`
 	// of `time_limit` will be sent. For example, by setting a time limit of 120
 	// seconds, a Call Leg will be automatically terminated two minutes after being
-	// answered. The default time limit is 14400 seconds or 4 hours and this is also
-	// the maximum allowed call length.
+	// answered. The default time limit is 14,400 seconds (4 hours). The maximum
+	// allowed call length is 43,200 seconds (12 hours).
 	TimeLimitSecs param.Opt[int64] `json:"time_limit_secs,omitzero"`
 	// The number of seconds that Telnyx will wait for the call to be answered by the
 	// destination to which it is being called. If the timeout is reached before an
@@ -1633,6 +1631,12 @@ type CallDialParams struct {
 	//
 	// Any of "disabled", "SRTP", "DTLS".
 	MediaEncryption CallDialParamsMediaEncryption `json:"media_encryption,omitzero"`
+	// If supplied with the value `self`, the current leg will be parked after
+	// unbridge. If not set, the default behavior is to hang up the leg. When
+	// park_after_unbridge is set, link_to becomes required.
+	//
+	// Any of "self".
+	ParkAfterUnbridge CallDialParamsParkAfterUnbridge `json:"park_after_unbridge,omitzero"`
 	// Indicates the privacy level to be used for the call. When set to `id`, caller ID
 	// information (name and number) will be hidden from the called party. When set to
 	// `none` or omitted, caller ID will be shown normally.
@@ -2009,6 +2013,15 @@ const (
 	CallDialParamsMediaEncryptionDisabled CallDialParamsMediaEncryption = "disabled"
 	CallDialParamsMediaEncryptionSrtp     CallDialParamsMediaEncryption = "SRTP"
 	CallDialParamsMediaEncryptionDtls     CallDialParamsMediaEncryption = "DTLS"
+)
+
+// If supplied with the value `self`, the current leg will be parked after
+// unbridge. If not set, the default behavior is to hang up the leg. When
+// park_after_unbridge is set, link_to becomes required.
+type CallDialParamsParkAfterUnbridge string
+
+const (
+	CallDialParamsParkAfterUnbridgeSelf CallDialParamsParkAfterUnbridge = "self"
 )
 
 // Indicates the privacy level to be used for the call. When set to `id`, caller ID

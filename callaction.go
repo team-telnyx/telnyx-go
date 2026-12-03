@@ -1976,7 +1976,11 @@ type TranscriptionConfigParam struct {
 	// a code from Speechmatics' Realtime language list (see
 	// `SpeechmaticsTranscriptionLanguage`); unset defaults to `en`, while an explicit
 	// `auto`, `auto_beta`, or `multi` is rejected (unlike `speechmatics/standard`,
-	// which defaults to `en`).
+	// which defaults to `en`). For `fish/transcribe-stream-2`, supported values are
+	// `auto` (or unset) and `ar`, `cs`, `da`, `de`, `el`, `en`, `es`, `fa`, `fi`,
+	// `fr`, `hi`, `hu`, `id`, `it`, `ja`, `ko`, `mk`, `ms`, `nl`, `pl`, `pt`, `ro`,
+	// `ru`, `sv`, `th`, `tl`, `tr`, `vi`, `zh`; Fish Audio detects the language of
+	// each turn, so a code is validated but does not change recognition.
 	Language param.Opt[string] `json:"language,omitzero"`
 	// The speech to text model to be used by the voice assistant. Supported models
 	// include:
@@ -2003,6 +2007,8 @@ type TranscriptionConfigParam struct {
 	//     Arabic/English code-switching support.
 	//   - `reson8/turns` for live streaming turn-based transcription of 10 European
 	//     languages with automatic language detection.
+	//   - `fish/transcribe-stream-2` for live streaming turn-based transcription with
+	//     automatic language detection across 29 languages.
 	//   - `cohere/ar-stt` for non-streaming Arabic and English transcription.
 	//   - `azure/fast` and `azure/realtime`; Azure models require `region`, and
 	//     unsupported regions require `api_key_ref`.
@@ -2053,6 +2059,8 @@ func (r *TranscriptionConfigParam) UnmarshalJSON(data []byte) error {
 //     Arabic/English code-switching support.
 //   - `reson8/turns` for live streaming turn-based transcription of 10 European
 //     languages with automatic language detection.
+//   - `fish/transcribe-stream-2` for live streaming turn-based transcription with
+//     automatic language detection across 29 languages.
 //   - `cohere/ar-stt` for non-streaming Arabic and English transcription.
 //   - `azure/fast` and `azure/realtime`; Azure models require `region`, and
 //     unsupported regions require `api_key_ref`.
@@ -2086,6 +2094,7 @@ const (
 	TranscriptionConfigModelOmiHealthOmiMedSttV1         TranscriptionConfigModel = "omi-health/omi-med-stt-v1"
 	TranscriptionConfigModelHumainRealtime               TranscriptionConfigModel = "humain/realtime"
 	TranscriptionConfigModelReson8Turns                  TranscriptionConfigModel = "reson8/turns"
+	TranscriptionConfigModelFishTranscribeStream2        TranscriptionConfigModel = "fish/transcribe-stream-2"
 	TranscriptionConfigModelCohereArStt                  TranscriptionConfigModel = "cohere/ar-stt"
 	TranscriptionConfigModelAzureFast                    TranscriptionConfigModel = "azure/fast"
 	TranscriptionConfigModelAzureRealtime                TranscriptionConfigModel = "azure/realtime"
@@ -2486,6 +2495,55 @@ func (r TranscriptionEngineCommunityConfigParam) MarshalJSON() (data []byte, err
 func (r *TranscriptionEngineCommunityConfigParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+type TranscriptionEngineFishAudioConfigParam struct {
+	// The language of the audio to be transcribed: `auto` (the default, also applied
+	// when `language` is omitted) or one of `ar`, `cs`, `da`, `de`, `el`, `en`, `es`,
+	// `fa`, `fi`, `fr`, `hi`, `hu`, `id`, `it`, `ja`, `ko`, `mk`, `ms`, `nl`, `pl`,
+	// `pt`, `ro`, `ru`, `sv`, `th`, `tl`, `tr`, `vi`, `zh`. A regional tag is reduced
+	// to its base code (`en-US` becomes `en`, `es-ES` becomes `es`), and `fil` or
+	// `fil-PH` becomes `tl`. Any other value returns 422. Fish Audio detects the
+	// language of each turn and takes no language hint, so a code does not change
+	// recognition.
+	Language param.Opt[string] `json:"language,omitzero"`
+	// Key terms to boost during recognition, such as product names or acronyms. At
+	// most 12 terms of at most 32 bytes each (UTF-8); more terms, or a longer term,
+	// return 422.
+	Keyterms []string `json:"keyterms,omitzero"`
+	// Engine identifier for Fish Audio transcription service
+	//
+	// Any of "FishAudio".
+	TranscriptionEngine TranscriptionEngineFishAudioConfigTranscriptionEngine `json:"transcription_engine,omitzero"`
+	// The model to use for transcription. `fish/transcribe-stream-2` is a
+	// vendor-hosted streaming model that delivers transcripts per turn of speech.
+	//
+	// Any of "fish/transcribe-stream-2".
+	TranscriptionModel TranscriptionEngineFishAudioConfigTranscriptionModel `json:"transcription_model,omitzero"`
+	paramObj
+}
+
+func (r TranscriptionEngineFishAudioConfigParam) MarshalJSON() (data []byte, err error) {
+	type shadow TranscriptionEngineFishAudioConfigParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *TranscriptionEngineFishAudioConfigParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Engine identifier for Fish Audio transcription service
+type TranscriptionEngineFishAudioConfigTranscriptionEngine string
+
+const (
+	TranscriptionEngineFishAudioConfigTranscriptionEngineFishAudio TranscriptionEngineFishAudioConfigTranscriptionEngine = "FishAudio"
+)
+
+// The model to use for transcription. `fish/transcribe-stream-2` is a
+// vendor-hosted streaming model that delivers transcripts per turn of speech.
+type TranscriptionEngineFishAudioConfigTranscriptionModel string
+
+const (
+	TranscriptionEngineFishAudioConfigTranscriptionModelFishTranscribeStream2 TranscriptionEngineFishAudioConfigTranscriptionModel = "fish/transcribe-stream-2"
+)
 
 type TranscriptionEngineGoogleConfigParam struct {
 	// Enables speaker diarization.
@@ -3086,6 +3144,7 @@ const (
 	TranscriptionStartRequestTranscriptionEngineHumain       TranscriptionStartRequestTranscriptionEngine = "Humain"
 	TranscriptionStartRequestTranscriptionEngineReson8       TranscriptionStartRequestTranscriptionEngine = "Reson8"
 	TranscriptionStartRequestTranscriptionEngineCohere       TranscriptionStartRequestTranscriptionEngine = "Cohere"
+	TranscriptionStartRequestTranscriptionEngineFishAudio    TranscriptionStartRequestTranscriptionEngine = "FishAudio"
 	TranscriptionStartRequestTranscriptionEngineA            TranscriptionStartRequestTranscriptionEngine = "A"
 	TranscriptionStartRequestTranscriptionEngineB            TranscriptionStartRequestTranscriptionEngine = "B"
 )
@@ -3110,6 +3169,7 @@ type TranscriptionStartRequestTranscriptionEngineConfigUnionParam struct {
 	OfTranscriptionEngineParakeetConfig     *TranscriptionEngineParakeetConfigParam     `json:",omitzero,inline"`
 	OfTranscriptionEngineHumainConfig       *TranscriptionEngineHumainConfigParam       `json:",omitzero,inline"`
 	OfTranscriptionEngineReson8Config       *TranscriptionEngineReson8ConfigParam       `json:",omitzero,inline"`
+	OfTranscriptionEngineFishAudioConfig    *TranscriptionEngineFishAudioConfigParam    `json:",omitzero,inline"`
 	OfTranscriptionEngineCohereConfig       *TranscriptionEngineCohereConfigParam       `json:",omitzero,inline"`
 	OfTranscriptionEngineAConfig            *TranscriptionEngineAConfigParam            `json:",omitzero,inline"`
 	OfTranscriptionEngineBConfig            *TranscriptionEngineBConfigParam            `json:",omitzero,inline"`
@@ -3134,6 +3194,7 @@ func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) MarshalJSO
 		u.OfTranscriptionEngineParakeetConfig,
 		u.OfTranscriptionEngineHumainConfig,
 		u.OfTranscriptionEngineReson8Config,
+		u.OfTranscriptionEngineFishAudioConfig,
 		u.OfTranscriptionEngineCohereConfig,
 		u.OfTranscriptionEngineAConfig,
 		u.OfTranscriptionEngineBConfig,
@@ -3176,6 +3237,8 @@ func (u *TranscriptionStartRequestTranscriptionEngineConfigUnionParam) asAny() a
 		return u.OfTranscriptionEngineHumainConfig
 	} else if !param.IsOmitted(u.OfTranscriptionEngineReson8Config) {
 		return u.OfTranscriptionEngineReson8Config
+	} else if !param.IsOmitted(u.OfTranscriptionEngineFishAudioConfig) {
+		return u.OfTranscriptionEngineFishAudioConfig
 	} else if !param.IsOmitted(u.OfTranscriptionEngineCohereConfig) {
 		return u.OfTranscriptionEngineCohereConfig
 	} else if !param.IsOmitted(u.OfTranscriptionEngineAConfig) {
@@ -3286,6 +3349,8 @@ func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetLanguag
 		return (*string)(&vt.Language)
 	} else if vt := u.OfTranscriptionEngineReson8Config; vt != nil {
 		return (*string)(&vt.Language)
+	} else if vt := u.OfTranscriptionEngineFishAudioConfig; vt != nil && vt.Language.Valid() {
+		return &vt.Language.Value
 	} else if vt := u.OfTranscriptionEngineCohereConfig; vt != nil {
 		return (*string)(&vt.Language)
 	} else if vt := u.OfTranscriptionEngineAConfig; vt != nil {
@@ -3372,6 +3437,8 @@ func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetTranscr
 		return (*string)(&vt.TranscriptionEngine)
 	} else if vt := u.OfTranscriptionEngineReson8Config; vt != nil {
 		return (*string)(&vt.TranscriptionEngine)
+	} else if vt := u.OfTranscriptionEngineFishAudioConfig; vt != nil {
+		return (*string)(&vt.TranscriptionEngine)
 	} else if vt := u.OfTranscriptionEngineCohereConfig; vt != nil {
 		return (*string)(&vt.TranscriptionEngine)
 	} else if vt := u.OfTranscriptionEngineAConfig; vt != nil {
@@ -3421,6 +3488,8 @@ func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetTranscr
 	} else if vt := u.OfTranscriptionEngineHumainConfig; vt != nil {
 		return (*string)(&vt.TranscriptionModel)
 	} else if vt := u.OfTranscriptionEngineReson8Config; vt != nil {
+		return (*string)(&vt.TranscriptionModel)
+	} else if vt := u.OfTranscriptionEngineFishAudioConfig; vt != nil {
 		return (*string)(&vt.TranscriptionModel)
 	} else if vt := u.OfTranscriptionEngineCohereConfig; vt != nil {
 		return (*string)(&vt.TranscriptionModel)
@@ -3538,6 +3607,8 @@ func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetKeyterm
 		return vt.Keyterms
 	} else if vt := u.OfDeepgramFluxMultiConfig; vt != nil {
 		return vt.Keyterms
+	} else if vt := u.OfTranscriptionEngineFishAudioConfig; vt != nil {
+		return vt.Keyterms
 	}
 	return nil
 }
@@ -3561,6 +3632,7 @@ func init() {
 		apijson.Variant[TranscriptionEngineParakeetConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineHumainConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineReson8ConfigParam](gjson.JSON),
+		apijson.Variant[TranscriptionEngineFishAudioConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineCohereConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineAConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineBConfigParam](gjson.JSON),
@@ -4718,7 +4790,7 @@ const (
 type CallActionBridgeParams struct {
 	// The Call Control ID of the call you want to bridge with, can't be used together
 	// with queue parameter or video_room_id parameter.
-	CallControlIDToBridgeWith string `json:"call_control_id" api:"required"`
+	CallControlIDToBridgeWith param.Opt[string] `json:"call_control_id,omitzero"`
 	// Use this field to add state to every subsequent webhook. It must be a valid
 	// Base-64 encoded string.
 	ClientState param.Opt[string] `json:"client_state,omitzero"`
@@ -4728,10 +4800,6 @@ type CallActionBridgeParams struct {
 	// Specifies behavior after the bridge ends. If set to `true`, the current leg will
 	// be put on hold after unbridge instead of being hung up.
 	HoldAfterUnbridge param.Opt[bool] `json:"hold_after_unbridge,omitzero"`
-	// Specifies behavior after the bridge ends (i.e. the opposite leg either hangs up
-	// or is transferred). If supplied with the value `self`, the current leg will be
-	// parked after unbridge. If not set, the default behavior is to hang up the leg.
-	ParkAfterUnbridge param.Opt[string] `json:"park_after_unbridge,omitzero"`
 	// Specifies whether to play a ringtone if the call you want to bridge with has not
 	// yet been answered.
 	PlayRingtone param.Opt[bool] `json:"play_ringtone,omitzero"`
@@ -4770,6 +4838,12 @@ type CallActionBridgeParams struct {
 	//
 	// Any of "none", "both", "self", "opposite".
 	MuteDtmf CallActionBridgeParamsMuteDtmf `json:"mute_dtmf,omitzero"`
+	// Specifies behavior after the bridge ends (i.e. the opposite leg either hangs up
+	// or is transferred). If supplied with the value `self`, the current leg will be
+	// parked after unbridge. If not set, the default behavior is to hang up the leg.
+	//
+	// Any of "self", "both".
+	ParkAfterUnbridge CallActionBridgeParamsParkAfterUnbridge `json:"park_after_unbridge,omitzero"`
 	// Start recording automatically after an event. Disabled by default.
 	//
 	// Any of "record-from-answer".
@@ -4831,6 +4905,16 @@ const (
 	CallActionBridgeParamsMuteDtmfBoth     CallActionBridgeParamsMuteDtmf = "both"
 	CallActionBridgeParamsMuteDtmfSelf     CallActionBridgeParamsMuteDtmf = "self"
 	CallActionBridgeParamsMuteDtmfOpposite CallActionBridgeParamsMuteDtmf = "opposite"
+)
+
+// Specifies behavior after the bridge ends (i.e. the opposite leg either hangs up
+// or is transferred). If supplied with the value `self`, the current leg will be
+// parked after unbridge. If not set, the default behavior is to hang up the leg.
+type CallActionBridgeParamsParkAfterUnbridge string
+
+const (
+	CallActionBridgeParamsParkAfterUnbridgeSelf CallActionBridgeParamsParkAfterUnbridge = "self"
+	CallActionBridgeParamsParkAfterUnbridgeBoth CallActionBridgeParamsParkAfterUnbridge = "both"
 )
 
 // Start recording automatically after an event. Disabled by default.
@@ -5010,6 +5094,8 @@ type CallActionGatherUsingAIParams struct {
 	// played when the gathering starts. The greeting can be text for any voice or SSML
 	// for `AWS.Polly.<voice_id>` voices. There is a 3,000 character limit.
 	Greeting param.Opt[string] `json:"greeting,omitzero"`
+	// The ID of a pronunciation dictionary to use for this gather.
+	PronunciationDictID param.Opt[string] `json:"pronunciation_dict_id,omitzero" format:"uuid"`
 	// Default is `false`. If set to `true`, the voice assistant will send updates to
 	// the message history via the `call.ai_gather.message_history_updated` callback in
 	// real time as the message history is updated.
@@ -5019,6 +5105,8 @@ type CallActionGatherUsingAIParams struct {
 	// individual fields are gathered. If set to `false`, the voice assistant will only
 	// send the final result via the `call.ai_gather.ended` callback.
 	SendPartialResults param.Opt[bool] `json:"send_partial_results,omitzero"`
+	// Override the time to wait for the user response (in milliseconds).
+	TimeoutMillis param.Opt[int64] `json:"timeout_millis,omitzero"`
 	// The maximum time in milliseconds to wait for user response before timing out.
 	UserResponseTimeoutMs param.Opt[int64] `json:"user_response_timeout_ms,omitzero"`
 	// The voice to be used by the voice assistant. Currently we support ElevenLabs,
@@ -5047,8 +5135,8 @@ type CallActionGatherUsingAIParams struct {
 	//     `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`,
 	//     `Max`, `TTS2`.
 	//   - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
-	//     `VoiceId` is a Fish Voice-Library reference ID.
+	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`,
+	//     `s2-pro`. `VoiceId` is a Fish Voice-Library reference ID.
 	//   - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
 	//     Supported model: `tts-rt-v2`. Browse the catalog via the
 	//     [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -5401,8 +5489,8 @@ type CallActionGatherUsingSpeakParams struct {
 	//     `Max`, `TTS2`. Use `voice_settings` to configure `delivery_mode` (`STABLE`,
 	//     `BALANCED`, `CREATIVE`), supported by `TTS2` only.
 	//   - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
-	//     `VoiceId` is a Fish Voice-Library reference ID.
+	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`,
+	//     `s2-pro`. `VoiceId` is a Fish Voice-Library reference ID.
 	//   - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
 	//     Supported model: `tts-rt-v2`. Browse the catalog via the
 	//     [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -6205,8 +6293,8 @@ type CallActionSpeakParams struct {
 	//     `Max`, `TTS2`. Use `voice_settings` to configure `delivery_mode` (`STABLE`,
 	//     `BALANCED`, `CREATIVE`), supported by `TTS2` only.
 	//   - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
-	//     `VoiceId` is a Fish Voice-Library reference ID.
+	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`,
+	//     `s2-pro`. `VoiceId` is a Fish Voice-Library reference ID.
 	//   - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
 	//     Supported model: `tts-rt-v2`. Browse the catalog via the
 	//     [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -6772,8 +6860,8 @@ type CallActionStartConversationRelayParams struct {
 	//     `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`,
 	//     `Max`, `TTS2`.
 	//   - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
-	//     `VoiceId` is a Fish Voice-Library reference ID.
+	//     `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`,
+	//     `s2-pro`. `VoiceId` is a Fish Voice-Library reference ID.
 	//   - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
 	//     Supported model: `tts-rt-v2`. Browse the catalog via the
 	//     [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -7405,7 +7493,7 @@ type CallActionStartRecordingParams struct {
 	// Telnyx will still add a Unix timestamp suffix.
 	CustomFileName param.Opt[string] `json:"custom_file_name,omitzero"`
 	// Defines the maximum length for the recording in seconds. The minimum value is 0.
-	// The maximum value is 14400. The default value is 0 (infinite)
+	// The maximum value is 43,200. The default value is 0 (infinite)
 	MaxLength param.Opt[int64] `json:"max_length,omitzero"`
 	// If enabled, a beep sound will be played at the start of a recording.
 	PlayBeep param.Opt[bool] `json:"play_beep,omitzero"`
@@ -7438,6 +7526,9 @@ type CallActionStartRecordingParams struct {
 	// as medications, doses and conditions). Redaction works on English speech only.
 	// Redacted recordings are charged at the Deepgram speech-to-text rate.
 	//
+	// Note: when redaction is enabled, transcription is forced on and requires a
+	// Deepgram transcription engine with an English transcription language.
+	//
 	// Any of "pci", "pii", "phi".
 	Redaction []string `json:"redaction,omitzero"`
 	// Engine to use for speech recognition. `A` - `Google`, `B` - `Telnyx`,
@@ -7445,7 +7536,8 @@ type CallActionStartRecordingParams struct {
 	// `en` and `en-{Region}` languages. When `redaction` is set, leave this out or set
 	// a Deepgram engine.
 	//
-	// Any of "A", "B", "deepgram/nova-3".
+	// Any of "A", "B", "deepgram", "Deepgram", "deepgram/nova-2", "deepgram/nova-3",
+	// "speechmatics/standard".
 	TranscriptionEngine CallActionStartRecordingParamsTranscriptionEngine `json:"transcription_engine,omitzero"`
 	// Language code for transcription. Note: Not all languages are supported by all
 	// transcription engines (google, telnyx, deepgram). See engine-specific
@@ -7475,7 +7567,7 @@ type CallActionStartRecordingParams struct {
 	// "sw", "sw-KE", "sw-TZ", "ta", "ta-IN", "ta-LK", "ta-MY", "ta-SG", "te", "te-IN",
 	// "tg", "th", "th-TH", "tk", "tl", "tn-latn-za", "tr", "tr-TR", "ts-ZA", "tt",
 	// "uk", "uk-UA", "ur", "ur-IN", "ur-PK", "uz", "uz-UZ", "ve-ZA", "vi", "vi-VN",
-	// "xh-ZA", "yi", "yo", "yue-Hant-HK", "zh", "zh-TW", "zu-ZA".
+	// "xh-ZA", "yi", "yo", "yue-Hant-HK", "zh", "zh-TW", "zu-ZA", "multi".
 	TranscriptionLanguage CallActionStartRecordingParamsTranscriptionLanguage `json:"transcription_language,omitzero"`
 	// When set to `trim-silence`, silence will be removed from the beginning and end
 	// of the recording.
@@ -7529,9 +7621,13 @@ const (
 type CallActionStartRecordingParamsTranscriptionEngine string
 
 const (
-	CallActionStartRecordingParamsTranscriptionEngineA             CallActionStartRecordingParamsTranscriptionEngine = "A"
-	CallActionStartRecordingParamsTranscriptionEngineB             CallActionStartRecordingParamsTranscriptionEngine = "B"
-	CallActionStartRecordingParamsTranscriptionEngineDeepgramNova3 CallActionStartRecordingParamsTranscriptionEngine = "deepgram/nova-3"
+	CallActionStartRecordingParamsTranscriptionEngineA                    CallActionStartRecordingParamsTranscriptionEngine = "A"
+	CallActionStartRecordingParamsTranscriptionEngineB                    CallActionStartRecordingParamsTranscriptionEngine = "B"
+	CallActionStartRecordingParamsTranscriptionEngineDeepgramLowercase    CallActionStartRecordingParamsTranscriptionEngine = "deepgram"
+	CallActionStartRecordingParamsTranscriptionEngineDeepgramCapitalized  CallActionStartRecordingParamsTranscriptionEngine = "Deepgram"
+	CallActionStartRecordingParamsTranscriptionEngineDeepgramNova2        CallActionStartRecordingParamsTranscriptionEngine = "deepgram/nova-2"
+	CallActionStartRecordingParamsTranscriptionEngineDeepgramNova3        CallActionStartRecordingParamsTranscriptionEngine = "deepgram/nova-3"
+	CallActionStartRecordingParamsTranscriptionEngineSpeechmaticsStandard CallActionStartRecordingParamsTranscriptionEngine = "speechmatics/standard"
 )
 
 // Language code for transcription. Note: Not all languages are supported by all
@@ -7785,6 +7881,7 @@ const (
 	CallActionStartRecordingParamsTranscriptionLanguageZh         CallActionStartRecordingParamsTranscriptionLanguage = "zh"
 	CallActionStartRecordingParamsTranscriptionLanguageZhTw       CallActionStartRecordingParamsTranscriptionLanguage = "zh-TW"
 	CallActionStartRecordingParamsTranscriptionLanguageZuZa       CallActionStartRecordingParamsTranscriptionLanguage = "zu-ZA"
+	CallActionStartRecordingParamsTranscriptionLanguageMulti      CallActionStartRecordingParamsTranscriptionLanguage = "multi"
 )
 
 // When set to `trim-silence`, silence will be removed from the beginning and end
@@ -8221,10 +8318,6 @@ type CallActionTransferParams struct {
 	// uploaded to api.telnyx.com/v2/media by the same user/organization. The file must
 	// either be a WAV or MP3 file.
 	MediaName param.Opt[string] `json:"media_name,omitzero"`
-	// Specifies behavior after the bridge ends (i.e. the opposite leg either hangs up
-	// or is transferred). If supplied with the value `self`, the current leg will be
-	// parked after unbridge. If not set, the default behavior is to hang up the leg.
-	ParkAfterUnbridge param.Opt[string] `json:"park_after_unbridge,omitzero"`
 	// The list of comma-separated codecs in order of preference to be used during the
 	// call. The codecs supported are `G722`, `PCMU`, `PCMA`, `G729`, `OPUS`, `VP8`,
 	// `H264`, `AMR-WB`.
@@ -8242,13 +8335,6 @@ type CallActionTransferParams struct {
 	// silence and the related charge will be applied. The minimum value is 0. The
 	// default value is 0 (infinite).
 	RecordTimeoutSecs param.Opt[int64] `json:"record_timeout_secs,omitzero"`
-	// When set to true, routes the call directly to the mobile device associated with
-	// the destination Telnyx Mobile number, bypassing Inbound Calls Interception
-	// configured in the Telnyx Portal under Mobile Numbers → select the number → Voice
-	// → Call Interception. Use this when transferring an intercepted call to the
-	// mobile device to prevent the call from being intercepted again. Defaults to
-	// false.
-	RouteToMobile param.Opt[bool] `json:"route_to_mobile,omitzero"`
 	// DTMF digits to send automatically after the transfer destination answers. Useful
 	// for reaching an extension behind an IVR (e.g. `"200"` to dial extension 200 once
 	// the called party picks up). Allowed characters: `0-9`, `A-D`, `w` (0.5s pause),
@@ -8268,8 +8354,8 @@ type CallActionTransferParams struct {
 	// reached, the call will hangup and a `call.hangup` webhook with a `hangup_cause`
 	// of `time_limit` will be sent. For example, by setting a time limit of 120
 	// seconds, a Call Leg will be automatically terminated two minutes after being
-	// answered. The default time limit is 14400 seconds or 4 hours and this is also
-	// the maximum allowed call length.
+	// answered. The default time limit is 14,400 seconds (4 hours). The maximum
+	// allowed call length is 43,200 seconds (12 hours).
 	TimeLimitSecs param.Opt[int64] `json:"time_limit_secs,omitzero"`
 	// The number of seconds that Telnyx will wait for the call to be answered by the
 	// destination to which it is being transferred. If the timeout is reached before
@@ -8321,6 +8407,12 @@ type CallActionTransferParams struct {
 	//
 	// Any of "none", "both", "self", "opposite".
 	MuteDtmf CallActionTransferParamsMuteDtmf `json:"mute_dtmf,omitzero"`
+	// Specifies behavior after the bridge ends (i.e. the opposite leg either hangs up
+	// or is transferred). If supplied with the value `self`, the current leg will be
+	// parked after unbridge. If not set, the default behavior is to hang up the leg.
+	//
+	// Any of "self".
+	ParkAfterUnbridge CallActionTransferParamsParkAfterUnbridge `json:"park_after_unbridge,omitzero"`
 	// Indicates the privacy level to be used for the call. When set to `id`, caller ID
 	// information (name and number) will be hidden from the called party. When set to
 	// `none` or omitted, caller ID will be shown normally.
@@ -8534,6 +8626,15 @@ const (
 	CallActionTransferParamsMuteDtmfBoth     CallActionTransferParamsMuteDtmf = "both"
 	CallActionTransferParamsMuteDtmfSelf     CallActionTransferParamsMuteDtmf = "self"
 	CallActionTransferParamsMuteDtmfOpposite CallActionTransferParamsMuteDtmf = "opposite"
+)
+
+// Specifies behavior after the bridge ends (i.e. the opposite leg either hangs up
+// or is transferred). If supplied with the value `self`, the current leg will be
+// parked after unbridge. If not set, the default behavior is to hang up the leg.
+type CallActionTransferParamsParkAfterUnbridge string
+
+const (
+	CallActionTransferParamsParkAfterUnbridgeSelf CallActionTransferParamsParkAfterUnbridge = "self"
 )
 
 // Indicates the privacy level to be used for the call. When set to `id`, caller ID
