@@ -18,6 +18,7 @@ import (
 	"github.com/team-telnyx/telnyx-go/v4/packages/pagination"
 	"github.com/team-telnyx/telnyx-go/v4/packages/param"
 	"github.com/team-telnyx/telnyx-go/v4/packages/respjson"
+	"github.com/tidwall/gjson"
 )
 
 // Configure your phone numbers
@@ -60,6 +61,15 @@ func NewPhoneNumberService(opts ...option.RequestOption) (r PhoneNumberService) 
 
 // Returns the detailed configuration and current state of the phone number
 // identified by `id`.
+//
+// ### Get this number's emergency address
+//
+// If `emergency_address_id` is set, use it with
+// `GET /v2/addresses/{emergency_address_id}` to retrieve the address. The response
+// also includes `emergency_enabled` and `emergency_status`.
+//
+// See
+// [Retrieve an address](https://developers.telnyx.com/api-reference/addresses/retrieve-an-address).
 func (r *PhoneNumberService) Get(ctx context.Context, id string, opts ...option.RequestOption) (res *PhoneNumberGetResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -763,14 +773,15 @@ const (
 )
 
 type PhoneNumberUpdateParams struct {
-	// Identifies the address associated with the phone number.
-	AddressID param.Opt[string] `json:"address_id,omitzero"`
 	// Identifies the billing group associated with the phone number.
 	BillingGroupID param.Opt[string] `json:"billing_group_id,omitzero"`
 	// Identifies the connection associated with the phone number.
 	ConnectionID param.Opt[string] `json:"connection_id,omitzero"`
 	// A customer reference string for customer look ups.
 	CustomerReference param.Opt[string] `json:"customer_reference,omitzero"`
+	// Enables deletion lock for the phone number. The lock can be disabled by setting
+	// this field to false through PATCH /phone_numbers/{id}.
+	DeletionLockEnabled param.Opt[bool] `json:"deletion_lock_enabled,omitzero"`
 	// If someone attempts to port your phone number away from Telnyx and your phone
 	// number has an external PIN set, we will attempt to verify that you provided the
 	// correct external PIN to the winning carrier. Note that not all carriers
@@ -778,6 +789,10 @@ type PhoneNumberUpdateParams struct {
 	ExternalPin param.Opt[string] `json:"external_pin,omitzero"`
 	// Indicates whether HD voice is enabled for this number.
 	HDVoiceEnabled param.Opt[bool] `json:"hd_voice_enabled,omitzero"`
+	// Direction in which noise suppression is applied, or disabled.
+	//
+	// Any of "inbound", "outbound", "both", "disabled".
+	NoiseSuppression PhoneNumberUpdateParamsNoiseSuppression `json:"noise_suppression,omitzero"`
 	// A list of user-assigned tags to help organize phone numbers.
 	Tags []string `json:"tags,omitzero"`
 	paramObj
@@ -790,6 +805,16 @@ func (r PhoneNumberUpdateParams) MarshalJSON() (data []byte, err error) {
 func (r *PhoneNumberUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// Direction in which noise suppression is applied, or disabled.
+type PhoneNumberUpdateParamsNoiseSuppression string
+
+const (
+	PhoneNumberUpdateParamsNoiseSuppressionInbound  PhoneNumberUpdateParamsNoiseSuppression = "inbound"
+	PhoneNumberUpdateParamsNoiseSuppressionOutbound PhoneNumberUpdateParamsNoiseSuppression = "outbound"
+	PhoneNumberUpdateParamsNoiseSuppressionBoth     PhoneNumberUpdateParamsNoiseSuppression = "both"
+	PhoneNumberUpdateParamsNoiseSuppressionDisabled PhoneNumberUpdateParamsNoiseSuppression = "disabled"
+)
 
 type PhoneNumberListParams struct {
 	PageNumber param.Opt[int64] `query:"page[number],omitzero" json:"-"`
@@ -814,7 +839,7 @@ type PhoneNumberListParams struct {
 	// created_at in descending order.
 	//
 	// Any of "purchased_at", "phone_number", "connection_name",
-	// "usage_payment_method".
+	// "usage_payment_method", "tags", "-tags".
 	Sort PhoneNumberListParamsSort `query:"sort,omitzero" json:"-"`
 	paramObj
 }
@@ -838,6 +863,8 @@ type PhoneNumberListParamsFilter struct {
 	// phone numbers that have no billing group associated them, set the value of this
 	// filter to the string 'null'.
 	BillingGroupID param.Opt[string] `query:"billing_group_id,omitzero" json:"-"`
+	// Filter by the bundle the phone number is assigned to.
+	BundleID param.Opt[string] `query:"bundle_id,omitzero" json:"-"`
 	// Filter by connection_id.
 	ConnectionID param.Opt[string] `query:"connection_id,omitzero" json:"-"`
 	// Filter numbers via the customer_reference set.
@@ -846,16 +873,55 @@ type PhoneNumberListParamsFilter struct {
 	// phone numbers that have no emergency address associated with them, set the value
 	// of this filter to the string 'null'.
 	EmergencyAddressID param.Opt[string] `query:"emergency_address_id,omitzero" json:"-"`
+	// Filter by the ID of the inbound interception application.
+	InboundInterceptionAppID param.Opt[string] `query:"inbound.interception_app_id,omitzero" json:"-"`
+	// Filter by the name of the inbound interception application.
+	InboundInterceptionAppName param.Opt[string] `query:"inbound.interception_app_name,omitzero" json:"-"`
+	// Filter by the ID of the outbound interception application.
+	OutboundInterceptionAppID param.Opt[string] `query:"outbound.interception_app_id,omitzero" json:"-"`
+	// Filter by the name of the outbound interception application.
+	OutboundInterceptionAppName param.Opt[string] `query:"outbound.interception_app_name,omitzero" json:"-"`
 	// Filter by phone number. Requires at least three digits. Non-numerical characters
 	// will result in no values being returned.
 	PhoneNumber param.Opt[string] `query:"phone_number,omitzero" json:"-"`
 	// Filter by phone number tags.
 	Tag param.Opt[string] `query:"tag,omitzero" json:"-"`
+	// This parameter has no effect. It does not include deleted or ported-out numbers.
+	//
+	// Any of "true", "false".
+	AllNumbers string `query:"all_numbers,omitzero" json:"-"`
 	// Filter by phone number country ISO alpha-2 code. Can be a single value or an
 	// array of values.
 	CountryISOAlpha2 PhoneNumberListParamsFilterCountryISOAlpha2Union `query:"country_iso_alpha2,omitzero" json:"-"`
+	// Filter by emergency status using a scalar value (filter[emergency_status]) or
+	// nested equality (filter[emergency_status][eq]).
+	EmergencyStatus PhoneNumberListParamsFilterEmergencyStatusUnion `query:"emergency_status,omitzero" json:"-"`
+	// If "true", return only numbers assigned to a bundle. If "false", only numbers
+	// without a bundle.
+	//
+	// Any of "true", "false".
+	HasBundle string `query:"has_bundle,omitzero" json:"-"`
+	// If "true", return only numbers with inbound call interception configured. If
+	// "false", only numbers without.
+	//
+	// Any of "true", "false".
+	InboundCallInterceptionEnabled string `query:"inbound.call_interception_enabled,omitzero" json:"-"`
+	// If "true", return only numbers with mobile voice enabled.
+	//
+	// Any of "true", "false".
+	MobileVoiceEnabled string `query:"mobile_voice_enabled,omitzero" json:"-"`
+	// If "true", return only numbers with no connection set or a connection that only
+	// forwards. Cannot be used with connection filters.
+	//
+	// Any of "true", "false".
+	NoConnectionOrForwardOnly string `query:"no_connection_or_forward_only,omitzero" json:"-"`
 	// Filter phone numbers by phone number type.
 	NumberType PhoneNumberListParamsFilterNumberType `query:"number_type,omitzero" json:"-"`
+	// If "true", return only numbers with outbound call interception configured. If
+	// "false", only numbers without.
+	//
+	// Any of "true", "false".
+	OutboundCallInterceptionEnabled string `query:"outbound.call_interception_enabled,omitzero" json:"-"`
 	// Filter phone numbers by their source. Use 'ported' for numbers ported from other
 	// carriers, or 'purchased' for numbers bought directly from Telnyx.
 	//
@@ -864,16 +930,22 @@ type PhoneNumberListParamsFilter struct {
 	// Filter by phone number status.
 	//
 	// Any of "purchase-pending", "purchase-failed", "port-pending", "active",
-	// "deleted", "port-failed", "emergency-only", "ported-out", "port-out-pending".
+	// "deleted", "port-failed", "emergency-only", "ported-out", "port-out-pending",
+	// "requirement-info-pending", "requirement-info-under-review",
+	// "requirement-info-exception", "provision-pending".
 	Status string `query:"status,omitzero" json:"-"`
+	// If present, filter to numbers that are ("true") or are not ("false") toll-free.
+	//
+	// Any of "true", "false".
+	TollFree string `query:"toll_free,omitzero" json:"-"`
 	// Filter by voice connection name pattern matching.
 	VoiceConnectionName PhoneNumberListParamsFilterVoiceConnectionName `query:"voice.connection_name,omitzero" json:"-"`
 	// Filter by usage_payment_method.
 	//
 	// Any of "pay-per-minute", "channel".
 	VoiceUsagePaymentMethod string `query:"voice.usage_payment_method,omitzero" json:"-"`
-	// When set to 'true', filters for phone numbers that do not have any tags applied.
-	// All other values are ignored.
+	// When true, returns numbers with no tags. When false, no tag filtering is
+	// applied.
 	//
 	// Any of "true", "false".
 	WithoutTags string `query:"without_tags,omitzero" json:"-"`
@@ -905,6 +977,56 @@ func (u *PhoneNumberListParamsFilterCountryISOAlpha2Union) asAny() any {
 		return &u.OfStringArray
 	}
 	return nil
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type PhoneNumberListParamsFilterEmergencyStatusUnion struct {
+	// Check if union is this variant with
+	// !param.IsOmitted(union.OfEmergencyStatusValue)
+	OfEmergencyStatusValue param.Opt[string]                                    `query:",omitzero,inline"`
+	OfOperators            *PhoneNumberListParamsFilterEmergencyStatusOperators `query:",omitzero,inline"`
+	paramUnion
+}
+
+func (u *PhoneNumberListParamsFilterEmergencyStatusUnion) asAny() any {
+	if !param.IsOmitted(u.OfEmergencyStatusValue) {
+		return &u.OfEmergencyStatusValue
+	} else if !param.IsOmitted(u.OfOperators) {
+		return u.OfOperators
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[PhoneNumberListParamsFilterEmergencyStatusUnion]("", apijson.Variant[PhoneNumberListParamsFilterEmergencyStatusOperators](gjson.JSON))
+}
+
+type PhoneNumberListParamsFilterEmergencyStatusEmergencyStatusValue string
+
+const (
+	PhoneNumberListParamsFilterEmergencyStatusEmergencyStatusValueDisabled           PhoneNumberListParamsFilterEmergencyStatusEmergencyStatusValue = "disabled"
+	PhoneNumberListParamsFilterEmergencyStatusEmergencyStatusValueProvisioning       PhoneNumberListParamsFilterEmergencyStatusEmergencyStatusValue = "provisioning"
+	PhoneNumberListParamsFilterEmergencyStatusEmergencyStatusValueActive             PhoneNumberListParamsFilterEmergencyStatusEmergencyStatusValue = "active"
+	PhoneNumberListParamsFilterEmergencyStatusEmergencyStatusValueDeprovisioning     PhoneNumberListParamsFilterEmergencyStatusEmergencyStatusValue = "deprovisioning"
+	PhoneNumberListParamsFilterEmergencyStatusEmergencyStatusValueProvisioningFailed PhoneNumberListParamsFilterEmergencyStatusEmergencyStatusValue = "provisioning-failed"
+)
+
+type PhoneNumberListParamsFilterEmergencyStatusOperators struct {
+	// Any of "disabled", "provisioning", "active", "deprovisioning",
+	// "provisioning-failed".
+	Eq string `query:"eq,omitzero" json:"-"`
+	paramObj
+}
+
+// URLQuery serializes [PhoneNumberListParamsFilterEmergencyStatusOperators]'s
+// query parameters as `url.Values`.
+func (r PhoneNumberListParamsFilterEmergencyStatusOperators) URLQuery() (v url.Values, err error) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatComma,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }
 
 // Filter phone numbers by phone number type.
@@ -969,6 +1091,8 @@ const (
 	PhoneNumberListParamsSortPhoneNumber        PhoneNumberListParamsSort = "phone_number"
 	PhoneNumberListParamsSortConnectionName     PhoneNumberListParamsSort = "connection_name"
 	PhoneNumberListParamsSortUsagePaymentMethod PhoneNumberListParamsSort = "usage_payment_method"
+	PhoneNumberListParamsSortTags               PhoneNumberListParamsSort = "tags"
+	PhoneNumberListParamsSortMinusTags          PhoneNumberListParamsSort = "-tags"
 )
 
 type PhoneNumberSlimListParams struct {
@@ -989,7 +1113,7 @@ type PhoneNumberSlimListParams struct {
 	// created_at in descending order.
 	//
 	// Any of "purchased_at", "phone_number", "connection_name",
-	// "usage_payment_method".
+	// "usage_payment_method", "tags", "-tags".
 	Sort PhoneNumberSlimListParamsSort `query:"sort,omitzero" json:"-"`
 	paramObj
 }
@@ -1014,6 +1138,8 @@ type PhoneNumberSlimListParamsFilter struct {
 	// phone numbers that have no billing group associated them, set the value of this
 	// filter to the string 'null'.
 	BillingGroupID param.Opt[string] `query:"billing_group_id,omitzero" json:"-"`
+	// Filter by the bundle the phone number is assigned to.
+	BundleID param.Opt[string] `query:"bundle_id,omitzero" json:"-"`
 	// Filter by connection_id.
 	ConnectionID param.Opt[string] `query:"connection_id,omitzero" json:"-"`
 	// Filter numbers via the customer_reference set.
@@ -1022,16 +1148,58 @@ type PhoneNumberSlimListParamsFilter struct {
 	// phone numbers that have no emergency address associated with them, set the value
 	// of this filter to the string 'null'.
 	EmergencyAddressID param.Opt[string] `query:"emergency_address_id,omitzero" json:"-"`
+	// Filter by the ID of the inbound interception application.
+	InboundInterceptionAppID param.Opt[string] `query:"inbound.interception_app_id,omitzero" json:"-"`
+	// Filter by the name of the inbound interception application.
+	InboundInterceptionAppName param.Opt[string] `query:"inbound.interception_app_name,omitzero" json:"-"`
+	// Filter by the ID of the outbound interception application.
+	OutboundInterceptionAppID param.Opt[string] `query:"outbound.interception_app_id,omitzero" json:"-"`
+	// Filter by the name of the outbound interception application.
+	OutboundInterceptionAppName param.Opt[string] `query:"outbound.interception_app_name,omitzero" json:"-"`
 	// Filter by phone number. Requires at least three digits. Non-numerical characters
 	// will result in no values being returned.
 	PhoneNumber param.Opt[string] `query:"phone_number,omitzero" json:"-"`
 	// Filter by phone number tags. (This requires the include_tags param)
 	Tag param.Opt[string] `query:"tag,omitzero" json:"-"`
+	// When true, returns numbers with no tags. When false, no tag filtering is
+	// applied.
+	WithoutTags param.Opt[string] `query:"without_tags,omitzero" json:"-"`
+	// This parameter has no effect. It does not include deleted or ported-out numbers.
+	//
+	// Any of "true", "false".
+	AllNumbers string `query:"all_numbers,omitzero" json:"-"`
 	// Filter by phone number country ISO alpha-2 code. Can be a single value or an
 	// array of values.
 	CountryISOAlpha2 PhoneNumberSlimListParamsFilterCountryISOAlpha2Union `query:"country_iso_alpha2,omitzero" json:"-"`
+	// Filter by emergency status using a scalar value (filter[emergency_status]) or
+	// nested equality (filter[emergency_status][eq]).
+	EmergencyStatus PhoneNumberSlimListParamsFilterEmergencyStatusUnion `query:"emergency_status,omitzero" json:"-"`
+	// If "true", return only numbers assigned to a bundle. If "false", only numbers
+	// without a bundle.
+	//
+	// Any of "true", "false".
+	HasBundle string `query:"has_bundle,omitzero" json:"-"`
+	// If "true", return only numbers with inbound call interception configured. If
+	// "false", only numbers without.
+	//
+	// Any of "true", "false".
+	InboundCallInterceptionEnabled string `query:"inbound.call_interception_enabled,omitzero" json:"-"`
+	// If "true", return only numbers with mobile voice enabled.
+	//
+	// Any of "true", "false".
+	MobileVoiceEnabled string `query:"mobile_voice_enabled,omitzero" json:"-"`
+	// If "true", return only numbers with no connection set or a connection that only
+	// forwards. Cannot be used with connection filters.
+	//
+	// Any of "true", "false".
+	NoConnectionOrForwardOnly string `query:"no_connection_or_forward_only,omitzero" json:"-"`
 	// Filter phone numbers by phone number type.
 	NumberType PhoneNumberSlimListParamsFilterNumberType `query:"number_type,omitzero" json:"-"`
+	// If "true", return only numbers with outbound call interception configured. If
+	// "false", only numbers without.
+	//
+	// Any of "true", "false".
+	OutboundCallInterceptionEnabled string `query:"outbound.call_interception_enabled,omitzero" json:"-"`
 	// Filter phone numbers by their source. Use 'ported' for numbers ported from other
 	// carriers, or 'purchased' for numbers bought directly from Telnyx.
 	//
@@ -1039,8 +1207,10 @@ type PhoneNumberSlimListParamsFilter struct {
 	Source string `query:"source,omitzero" json:"-"`
 	// Filter by phone number status.
 	//
-	// Any of "purchase-pending", "purchase-failed", "port_pending", "active",
-	// "deleted", "port-failed", "emergency-only", "ported-out", "port-out-pending".
+	// Any of "purchase-pending", "purchase-failed", "port-pending", "active",
+	// "deleted", "port-failed", "emergency-only", "ported-out", "port-out-pending",
+	// "requirement-info-pending", "requirement-info-under-review",
+	// "requirement-info-exception", "provision-pending".
 	Status string `query:"status,omitzero" json:"-"`
 	// Filter by voice connection name pattern matching (requires include_connection
 	// param).
@@ -1077,6 +1247,56 @@ func (u *PhoneNumberSlimListParamsFilterCountryISOAlpha2Union) asAny() any {
 		return &u.OfStringArray
 	}
 	return nil
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type PhoneNumberSlimListParamsFilterEmergencyStatusUnion struct {
+	// Check if union is this variant with
+	// !param.IsOmitted(union.OfEmergencyStatusValue)
+	OfEmergencyStatusValue param.Opt[string]                                        `query:",omitzero,inline"`
+	OfOperators            *PhoneNumberSlimListParamsFilterEmergencyStatusOperators `query:",omitzero,inline"`
+	paramUnion
+}
+
+func (u *PhoneNumberSlimListParamsFilterEmergencyStatusUnion) asAny() any {
+	if !param.IsOmitted(u.OfEmergencyStatusValue) {
+		return &u.OfEmergencyStatusValue
+	} else if !param.IsOmitted(u.OfOperators) {
+		return u.OfOperators
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[PhoneNumberSlimListParamsFilterEmergencyStatusUnion]("", apijson.Variant[PhoneNumberSlimListParamsFilterEmergencyStatusOperators](gjson.JSON))
+}
+
+type PhoneNumberSlimListParamsFilterEmergencyStatusEmergencyStatusValue string
+
+const (
+	PhoneNumberSlimListParamsFilterEmergencyStatusEmergencyStatusValueDisabled           PhoneNumberSlimListParamsFilterEmergencyStatusEmergencyStatusValue = "disabled"
+	PhoneNumberSlimListParamsFilterEmergencyStatusEmergencyStatusValueProvisioning       PhoneNumberSlimListParamsFilterEmergencyStatusEmergencyStatusValue = "provisioning"
+	PhoneNumberSlimListParamsFilterEmergencyStatusEmergencyStatusValueActive             PhoneNumberSlimListParamsFilterEmergencyStatusEmergencyStatusValue = "active"
+	PhoneNumberSlimListParamsFilterEmergencyStatusEmergencyStatusValueDeprovisioning     PhoneNumberSlimListParamsFilterEmergencyStatusEmergencyStatusValue = "deprovisioning"
+	PhoneNumberSlimListParamsFilterEmergencyStatusEmergencyStatusValueProvisioningFailed PhoneNumberSlimListParamsFilterEmergencyStatusEmergencyStatusValue = "provisioning-failed"
+)
+
+type PhoneNumberSlimListParamsFilterEmergencyStatusOperators struct {
+	// Any of "disabled", "provisioning", "active", "deprovisioning",
+	// "provisioning-failed".
+	Eq string `query:"eq,omitzero" json:"-"`
+	paramObj
+}
+
+// URLQuery serializes [PhoneNumberSlimListParamsFilterEmergencyStatusOperators]'s
+// query parameters as `url.Values`.
+func (r PhoneNumberSlimListParamsFilterEmergencyStatusOperators) URLQuery() (v url.Values, err error) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatComma,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }
 
 // Filter phone numbers by phone number type.
@@ -1132,4 +1352,6 @@ const (
 	PhoneNumberSlimListParamsSortPhoneNumber        PhoneNumberSlimListParamsSort = "phone_number"
 	PhoneNumberSlimListParamsSortConnectionName     PhoneNumberSlimListParamsSort = "connection_name"
 	PhoneNumberSlimListParamsSortUsagePaymentMethod PhoneNumberSlimListParamsSort = "usage_payment_method"
+	PhoneNumberSlimListParamsSortTags               PhoneNumberSlimListParamsSort = "tags"
+	PhoneNumberSlimListParamsSortMinusTags          PhoneNumberSlimListParamsSort = "-tags"
 )

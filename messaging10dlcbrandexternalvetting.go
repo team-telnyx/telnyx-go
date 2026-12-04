@@ -58,7 +58,7 @@ func (r *Messaging10dlcBrandExternalVettingService) List(ctx context.Context, br
 // TCR-approved vetting provider. If the vetting provider confirms validity of the
 // record, it will be saved with the brand and will be considered for future
 // campaign qualification.
-func (r *Messaging10dlcBrandExternalVettingService) Imports(ctx context.Context, brandID string, body Messaging10dlcBrandExternalVettingImportsParams, opts ...option.RequestOption) (res *ExternalVetting10dlc, err error) {
+func (r *Messaging10dlcBrandExternalVettingService) Imports(ctx context.Context, brandID string, body Messaging10dlcBrandExternalVettingImportsParams, opts ...option.RequestOption) (res *ExternalVetting, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if brandID == "" {
 		err = errors.New("missing required brandId parameter")
@@ -74,7 +74,7 @@ func (r *Messaging10dlcBrandExternalVettingService) Imports(ctx context.Context,
 // Duplicate orders for the same `evpId` and `vettingClass` return `400` with code
 // `10012` if a successful vetting exists within the last 180 days, or one is
 // currently being processed. Failed vettings can be retried immediately.
-func (r *Messaging10dlcBrandExternalVettingService) Order(ctx context.Context, brandID string, body Messaging10dlcBrandExternalVettingOrderParams, opts ...option.RequestOption) (res *ExternalVetting10dlc, err error) {
+func (r *Messaging10dlcBrandExternalVettingService) Order(ctx context.Context, brandID string, body Messaging10dlcBrandExternalVettingOrderParams, opts ...option.RequestOption) (res *ExternalVetting, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if brandID == "" {
 		err = errors.New("missing required brandId parameter")
@@ -86,45 +86,6 @@ func (r *Messaging10dlcBrandExternalVettingService) Order(ctx context.Context, b
 }
 
 type ExternalVetting struct {
-	// Vetting submission date. This is the date when the vetting request is generated
-	// in ISO 8601 format.
-	CreateDate string `json:"createDate"`
-	// External vetting provider ID for the brand.
-	EvpID string `json:"evpId"`
-	// Vetting effective date. This is the date when vetting was completed, or the
-	// starting effective date in ISO 8601 format. If this date is missing, then the
-	// vetting was not complete or not valid.
-	VettedDate string `json:"vettedDate"`
-	// Identifies the vetting classification.
-	VettingClass string `json:"vettingClass"`
-	// Unique ID that identifies a vetting transaction performed by a vetting provider.
-	// This ID is provided by the vetting provider at time of vetting.
-	VettingID string `json:"vettingId"`
-	// Vetting score ranging from 0-100.
-	VettingScore int64 `json:"vettingScore"`
-	// Required by some providers for vetting record confirmation.
-	VettingToken string `json:"vettingToken"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		CreateDate   respjson.Field
-		EvpID        respjson.Field
-		VettedDate   respjson.Field
-		VettingClass respjson.Field
-		VettingID    respjson.Field
-		VettingScore respjson.Field
-		VettingToken respjson.Field
-		ExtraFields  map[string]respjson.Field
-		raw          string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r ExternalVetting) RawJSON() string { return r.JSON.raw }
-func (r *ExternalVetting) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type ExternalVetting10dlc struct {
 	// Vetting submission date. This is the date when the vetting request is generated
 	// in ISO 8601 format.
 	CreateDate string `json:"createDate"`
@@ -150,7 +111,7 @@ type ExternalVetting10dlc struct {
 	// Status of the vetting record.
 	//
 	// Any of "PENDING", "UNSCORE", "ACTIVE", "FAILED", "EXPIRED".
-	VettingStatus ExternalVetting10dlcVettingStatus `json:"vettingStatus"`
+	VettingStatus ExternalVettingVettingStatus `json:"vettingStatus"`
 	// Required by some providers for vetting record confirmation.
 	VettingToken string `json:"vettingToken"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -171,20 +132,20 @@ type ExternalVetting10dlc struct {
 }
 
 // Returns the unmodified JSON received from the API
-func (r ExternalVetting10dlc) RawJSON() string { return r.JSON.raw }
-func (r *ExternalVetting10dlc) UnmarshalJSON(data []byte) error {
+func (r ExternalVetting) RawJSON() string { return r.JSON.raw }
+func (r *ExternalVetting) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
 // Status of the vetting record.
-type ExternalVetting10dlcVettingStatus string
+type ExternalVettingVettingStatus string
 
 const (
-	ExternalVetting10dlcVettingStatusPending ExternalVetting10dlcVettingStatus = "PENDING"
-	ExternalVetting10dlcVettingStatusUnscore ExternalVetting10dlcVettingStatus = "UNSCORE"
-	ExternalVetting10dlcVettingStatusActive  ExternalVetting10dlcVettingStatus = "ACTIVE"
-	ExternalVetting10dlcVettingStatusFailed  ExternalVetting10dlcVettingStatus = "FAILED"
-	ExternalVetting10dlcVettingStatusExpired ExternalVetting10dlcVettingStatus = "EXPIRED"
+	ExternalVettingVettingStatusPending ExternalVettingVettingStatus = "PENDING"
+	ExternalVettingVettingStatusUnscore ExternalVettingVettingStatus = "UNSCORE"
+	ExternalVettingVettingStatusActive  ExternalVettingVettingStatus = "ACTIVE"
+	ExternalVettingVettingStatusFailed  ExternalVettingVettingStatus = "FAILED"
+	ExternalVettingVettingStatusExpired ExternalVettingVettingStatus = "EXPIRED"
 )
 
 type Messaging10dlcBrandExternalVettingListParams struct {

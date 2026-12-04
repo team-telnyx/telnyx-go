@@ -5529,6 +5529,209 @@ const (
 	MessagingInboundMessageRecordTypeEvent MessagingInboundMessageRecordType = "event"
 )
 
+type NumberOrderStatusUpdate struct {
+	Data NumberOrderStatusUpdateData `json:"data" api:"required"`
+	Meta NumberOrderStatusUpdateMeta `json:"meta" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Data        respjson.Field
+		Meta        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r NumberOrderStatusUpdate) RawJSON() string { return r.JSON.raw }
+func (r *NumberOrderStatusUpdate) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type NumberOrderStatusUpdateData struct {
+	// Unique identifier for the event
+	ID string `json:"id" api:"required" format:"uuid"`
+	// The type of event being sent
+	//
+	// Any of "number_order.complete".
+	EventType string `json:"event_type" api:"required"`
+	// ISO 8601 timestamp of when the event occurred
+	OccurredAt time.Time `json:"occurred_at" api:"required" format:"date-time"`
+	// Number order data delivered in a webhook. Server-generated fields are valid in
+	// this outbound webhook request.
+	Payload NumberOrderStatusUpdateDataPayload `json:"payload" api:"required"`
+	// Type of record
+	RecordType string `json:"record_type" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		EventType   respjson.Field
+		OccurredAt  respjson.Field
+		Payload     respjson.Field
+		RecordType  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r NumberOrderStatusUpdateData) RawJSON() string { return r.JSON.raw }
+func (r *NumberOrderStatusUpdateData) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Number order data delivered in a webhook. Server-generated fields are valid in
+// this outbound webhook request.
+type NumberOrderStatusUpdateDataPayload struct {
+	ID string `json:"id" format:"uuid"`
+	// Identifies the messaging profile associated with the phone number.
+	BillingGroupID string `json:"billing_group_id"`
+	// Identifies the connection associated with this phone number.
+	ConnectionID string `json:"connection_id"`
+	// An ISO 8901 datetime string denoting when the number order was created.
+	CreatedAt time.Time `json:"created_at" format:"date-time"`
+	// A customer reference string for customer look ups.
+	CustomerReference string `json:"customer_reference"`
+	// Identifies the messaging profile associated with the phone number.
+	MessagingProfileID string                                          `json:"messaging_profile_id"`
+	PhoneNumbers       []NumberOrderStatusUpdateDataPayloadPhoneNumber `json:"phone_numbers"`
+	// The count of phone numbers in the number order.
+	PhoneNumbersCount int64  `json:"phone_numbers_count"`
+	RecordType        string `json:"record_type"`
+	// True if all requirements are met for every phone number, false otherwise.
+	RequirementsMet bool `json:"requirements_met"`
+	// The status of the order.
+	//
+	// Any of "pending", "success", "failure".
+	Status             string   `json:"status"`
+	SubNumberOrdersIDs []string `json:"sub_number_orders_ids"`
+	// An ISO 8901 datetime string for when the number order was updated.
+	UpdatedAt time.Time `json:"updated_at" format:"date-time"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID                 respjson.Field
+		BillingGroupID     respjson.Field
+		ConnectionID       respjson.Field
+		CreatedAt          respjson.Field
+		CustomerReference  respjson.Field
+		MessagingProfileID respjson.Field
+		PhoneNumbers       respjson.Field
+		PhoneNumbersCount  respjson.Field
+		RecordType         respjson.Field
+		RequirementsMet    respjson.Field
+		Status             respjson.Field
+		SubNumberOrdersIDs respjson.Field
+		UpdatedAt          respjson.Field
+		ExtraFields        map[string]respjson.Field
+		raw                string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r NumberOrderStatusUpdateDataPayload) RawJSON() string { return r.JSON.raw }
+func (r *NumberOrderStatusUpdateDataPayload) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The unique phone numbers given as arguments in the job creation.
+type NumberOrderStatusUpdateDataPayloadPhoneNumber struct {
+	ID       string `json:"id" format:"uuid"`
+	BundleID string `json:"bundle_id" format:"uuid"`
+	// Country code of the phone number
+	CountryCode string `json:"country_code"`
+	// The ISO 3166-1 alpha-2 country code of the phone number.
+	CountryISOAlpha2 string `json:"country_iso_alpha2"`
+	PhoneNumber      string `json:"phone_number"`
+	// Phone number type
+	//
+	// Any of "local", "mobile", "national", "shared_cost", "toll_free".
+	PhoneNumberType        string                                                                `json:"phone_number_type"`
+	RecordType             string                                                                `json:"record_type"`
+	RegulatoryRequirements []NumberOrderStatusUpdateDataPayloadPhoneNumbersRegulatoryRequirement `json:"regulatory_requirements"`
+	// True if all requirements are met for a phone number, false otherwise.
+	RequirementsMet bool `json:"requirements_met"`
+	// Status of document requirements (if applicable)
+	//
+	// Any of "pending", "approved", "cancelled", "deleted",
+	// "requirement-info-exception", "requirement-info-pending",
+	// "requirement-info-under-review".
+	RequirementsStatus string `json:"requirements_status"`
+	// The status of the phone number in the order.
+	//
+	// Any of "pending", "success", "failure".
+	Status string `json:"status"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID                     respjson.Field
+		BundleID               respjson.Field
+		CountryCode            respjson.Field
+		CountryISOAlpha2       respjson.Field
+		PhoneNumber            respjson.Field
+		PhoneNumberType        respjson.Field
+		RecordType             respjson.Field
+		RegulatoryRequirements respjson.Field
+		RequirementsMet        respjson.Field
+		RequirementsStatus     respjson.Field
+		Status                 respjson.Field
+		ExtraFields            map[string]respjson.Field
+		raw                    string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r NumberOrderStatusUpdateDataPayloadPhoneNumber) RawJSON() string { return r.JSON.raw }
+func (r *NumberOrderStatusUpdateDataPayloadPhoneNumber) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Regulatory requirement data delivered in a number order webhook.
+type NumberOrderStatusUpdateDataPayloadPhoneNumbersRegulatoryRequirement struct {
+	// Any of "textual", "datetime", "address", "document".
+	FieldType string `json:"field_type"`
+	// The value of the requirement, this could be an id to a resource or a string
+	// value.
+	FieldValue string `json:"field_value"`
+	RecordType string `json:"record_type"`
+	// Unique id for a requirement.
+	RequirementID string `json:"requirement_id" format:"uuid"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		FieldType     respjson.Field
+		FieldValue    respjson.Field
+		RecordType    respjson.Field
+		RequirementID respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r NumberOrderStatusUpdateDataPayloadPhoneNumbersRegulatoryRequirement) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *NumberOrderStatusUpdateDataPayloadPhoneNumbersRegulatoryRequirement) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type NumberOrderStatusUpdateMeta struct {
+	// Webhook delivery attempt number
+	Attempt int64 `json:"attempt" api:"required"`
+	// URL where the webhook was delivered
+	DeliveredTo string `json:"delivered_to" api:"required" format:"uri"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Attempt     respjson.Field
+		DeliveredTo respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r NumberOrderStatusUpdateMeta) RawJSON() string { return r.JSON.raw }
+func (r *NumberOrderStatusUpdateMeta) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type OutboundMessage struct {
 	// Identifies the type of resource.
 	ID string `json:"id" format:"uuid"`
@@ -8598,211 +8801,6 @@ func (r *InboundMessageWebhookEvent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-type NumberOrderStatusUpdateWebhookEvent struct {
-	Data NumberOrderStatusUpdateWebhookEventData `json:"data" api:"required"`
-	Meta NumberOrderStatusUpdateWebhookEventMeta `json:"meta" api:"required"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		Data        respjson.Field
-		Meta        respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r NumberOrderStatusUpdateWebhookEvent) RawJSON() string { return r.JSON.raw }
-func (r *NumberOrderStatusUpdateWebhookEvent) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type NumberOrderStatusUpdateWebhookEventData struct {
-	// Unique identifier for the event
-	ID string `json:"id" api:"required" format:"uuid"`
-	// The type of event being sent
-	//
-	// Any of "number_order.complete".
-	EventType string `json:"event_type" api:"required"`
-	// ISO 8601 timestamp of when the event occurred
-	OccurredAt time.Time `json:"occurred_at" api:"required" format:"date-time"`
-	// Number order data delivered in a webhook. Server-generated fields are valid in
-	// this outbound webhook request.
-	Payload NumberOrderStatusUpdateWebhookEventDataPayload `json:"payload" api:"required"`
-	// Type of record
-	RecordType string `json:"record_type" api:"required"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		ID          respjson.Field
-		EventType   respjson.Field
-		OccurredAt  respjson.Field
-		Payload     respjson.Field
-		RecordType  respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r NumberOrderStatusUpdateWebhookEventData) RawJSON() string { return r.JSON.raw }
-func (r *NumberOrderStatusUpdateWebhookEventData) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// Number order data delivered in a webhook. Server-generated fields are valid in
-// this outbound webhook request.
-type NumberOrderStatusUpdateWebhookEventDataPayload struct {
-	ID string `json:"id" format:"uuid"`
-	// Identifies the messaging profile associated with the phone number.
-	BillingGroupID string `json:"billing_group_id"`
-	// Identifies the connection associated with this phone number.
-	ConnectionID string `json:"connection_id"`
-	// An ISO 8901 datetime string denoting when the number order was created.
-	CreatedAt time.Time `json:"created_at" format:"date-time"`
-	// A customer reference string for customer look ups.
-	CustomerReference string `json:"customer_reference"`
-	// Identifies the messaging profile associated with the phone number.
-	MessagingProfileID string                                                      `json:"messaging_profile_id"`
-	PhoneNumbers       []NumberOrderStatusUpdateWebhookEventDataPayloadPhoneNumber `json:"phone_numbers"`
-	// The count of phone numbers in the number order.
-	PhoneNumbersCount int64  `json:"phone_numbers_count"`
-	RecordType        string `json:"record_type"`
-	// True if all requirements are met for every phone number, false otherwise.
-	RequirementsMet bool `json:"requirements_met"`
-	// The status of the order.
-	//
-	// Any of "pending", "success", "failure".
-	Status             string   `json:"status"`
-	SubNumberOrdersIDs []string `json:"sub_number_orders_ids"`
-	// An ISO 8901 datetime string for when the number order was updated.
-	UpdatedAt time.Time `json:"updated_at" format:"date-time"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		ID                 respjson.Field
-		BillingGroupID     respjson.Field
-		ConnectionID       respjson.Field
-		CreatedAt          respjson.Field
-		CustomerReference  respjson.Field
-		MessagingProfileID respjson.Field
-		PhoneNumbers       respjson.Field
-		PhoneNumbersCount  respjson.Field
-		RecordType         respjson.Field
-		RequirementsMet    respjson.Field
-		Status             respjson.Field
-		SubNumberOrdersIDs respjson.Field
-		UpdatedAt          respjson.Field
-		ExtraFields        map[string]respjson.Field
-		raw                string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r NumberOrderStatusUpdateWebhookEventDataPayload) RawJSON() string { return r.JSON.raw }
-func (r *NumberOrderStatusUpdateWebhookEventDataPayload) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// The unique phone numbers given as arguments in the job creation.
-type NumberOrderStatusUpdateWebhookEventDataPayloadPhoneNumber struct {
-	ID       string `json:"id" format:"uuid"`
-	BundleID string `json:"bundle_id" format:"uuid"`
-	// Country code of the phone number
-	CountryCode string `json:"country_code"`
-	// The ISO 3166-1 alpha-2 country code of the phone number.
-	CountryISOAlpha2 string `json:"country_iso_alpha2"`
-	PhoneNumber      string `json:"phone_number"`
-	// Phone number type
-	//
-	// Any of "local", "mobile", "national", "shared_cost", "toll_free".
-	PhoneNumberType        string                                                                            `json:"phone_number_type"`
-	RecordType             string                                                                            `json:"record_type"`
-	RegulatoryRequirements []NumberOrderStatusUpdateWebhookEventDataPayloadPhoneNumbersRegulatoryRequirement `json:"regulatory_requirements"`
-	// True if all requirements are met for a phone number, false otherwise.
-	RequirementsMet bool `json:"requirements_met"`
-	// Status of document requirements (if applicable)
-	//
-	// Any of "pending", "approved", "cancelled", "deleted",
-	// "requirement-info-exception", "requirement-info-pending",
-	// "requirement-info-under-review".
-	RequirementsStatus string `json:"requirements_status"`
-	// The status of the phone number in the order.
-	//
-	// Any of "pending", "success", "failure".
-	Status string `json:"status"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		ID                     respjson.Field
-		BundleID               respjson.Field
-		CountryCode            respjson.Field
-		CountryISOAlpha2       respjson.Field
-		PhoneNumber            respjson.Field
-		PhoneNumberType        respjson.Field
-		RecordType             respjson.Field
-		RegulatoryRequirements respjson.Field
-		RequirementsMet        respjson.Field
-		RequirementsStatus     respjson.Field
-		Status                 respjson.Field
-		ExtraFields            map[string]respjson.Field
-		raw                    string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r NumberOrderStatusUpdateWebhookEventDataPayloadPhoneNumber) RawJSON() string {
-	return r.JSON.raw
-}
-func (r *NumberOrderStatusUpdateWebhookEventDataPayloadPhoneNumber) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// Regulatory requirement data delivered in a number order webhook.
-type NumberOrderStatusUpdateWebhookEventDataPayloadPhoneNumbersRegulatoryRequirement struct {
-	// Any of "textual", "datetime", "address", "document".
-	FieldType string `json:"field_type"`
-	// The value of the requirement, this could be an id to a resource or a string
-	// value.
-	FieldValue string `json:"field_value"`
-	RecordType string `json:"record_type"`
-	// Unique id for a requirement.
-	RequirementID string `json:"requirement_id" format:"uuid"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		FieldType     respjson.Field
-		FieldValue    respjson.Field
-		RecordType    respjson.Field
-		RequirementID respjson.Field
-		ExtraFields   map[string]respjson.Field
-		raw           string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r NumberOrderStatusUpdateWebhookEventDataPayloadPhoneNumbersRegulatoryRequirement) RawJSON() string {
-	return r.JSON.raw
-}
-func (r *NumberOrderStatusUpdateWebhookEventDataPayloadPhoneNumbersRegulatoryRequirement) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type NumberOrderStatusUpdateWebhookEventMeta struct {
-	// Webhook delivery attempt number
-	Attempt int64 `json:"attempt" api:"required"`
-	// URL where the webhook was delivered
-	DeliveredTo string `json:"delivered_to" api:"required" format:"uri"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		Attempt     respjson.Field
-		DeliveredTo respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r NumberOrderStatusUpdateWebhookEventMeta) RawJSON() string { return r.JSON.raw }
-func (r *NumberOrderStatusUpdateWebhookEventMeta) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
 type NumberReputationExternalVerificationStatusChangedWebhookEvent struct {
 	Data NumberReputationExternalVerificationStatusChangedWebhookEventData `json:"data" api:"required"`
 	Meta NumberReputationExternalVerificationStatusChangedWebhookEventMeta `json:"meta" api:"required"`
@@ -9720,7 +9718,7 @@ func (r *WhatsappWabaAddedWebhookEventDataPayload) UnmarshalJSON(data []byte) er
 // [ConferenceSpeakStartedWebhookEvent], [DeliveryUpdateWebhookEvent],
 // [FaxDelivered], [FaxFailed], [FaxMediaProcessed], [FaxQueued],
 // [FaxSendingStarted], [HostedNumberOrderEventWebhookEvent],
-// [InboundMessageWebhookEvent], [NumberOrderStatusUpdateWebhookEvent],
+// [InboundMessageWebhookEvent], [NumberOrderStatusUpdate],
 // [NumberReputationExternalVerificationStatusChangedWebhookEvent],
 // [NumberReputationNumberFlaggedWebhookEvent],
 // [NumberReputationNumberRemovedWebhookEvent], [RecordingDeletedWebhookEvent],
@@ -9763,7 +9761,7 @@ type UnsafeUnwrapWebhookEventUnion struct {
 	// [OutboundMessage], [FaxDeliveredData], [FaxFailedData], [FaxMediaProcessedData],
 	// [FaxQueuedData], [FaxSendingStartedData],
 	// [HostedNumberOrderEventWebhookEventData], [MessagingInboundMessage],
-	// [NumberOrderStatusUpdateWebhookEventData],
+	// [NumberOrderStatusUpdateData],
 	// [NumberReputationExternalVerificationStatusChangedWebhookEventData],
 	// [NumberReputationNumberFlaggedWebhookEventData],
 	// [NumberReputationNumberRemovedWebhookEventData],
@@ -9802,7 +9800,7 @@ type UnsafeUnwrapWebhookEventUnion struct {
 	RecordType ConferenceFloorChangedRecordType `json:"record_type"`
 	// This field is a union of [DeliveryUpdateWebhookEventMeta], [FaxDeliveredMeta],
 	// [FaxFailedMeta], [FaxMediaProcessedMeta], [FaxQueuedMeta],
-	// [FaxSendingStartedMeta], [NumberOrderStatusUpdateWebhookEventMeta],
+	// [FaxSendingStartedMeta], [NumberOrderStatusUpdateMeta],
 	// [NumberReputationExternalVerificationStatusChangedWebhookEventMeta],
 	// [NumberReputationNumberFlaggedWebhookEventMeta],
 	// [NumberReputationNumberRemovedWebhookEventMeta]
@@ -10189,7 +10187,7 @@ func (u UnsafeUnwrapWebhookEventUnion) AsInboundMessageWebhookEvent() (v Inbound
 	return
 }
 
-func (u UnsafeUnwrapWebhookEventUnion) AsNumberOrderEvent() (v NumberOrderStatusUpdateWebhookEvent) {
+func (u UnsafeUnwrapWebhookEventUnion) AsNumberOrderEvent() (v NumberOrderStatusUpdate) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -10324,8 +10322,7 @@ type UnsafeUnwrapWebhookEventUnionData struct {
 	// [OutboundMessagePayload], [FaxDeliveredDataPayload], [FaxFailedDataPayload],
 	// [FaxMediaProcessedDataPayload], [FaxQueuedDataPayload],
 	// [FaxSendingStartedDataPayload], [HostedNumberOrderEventWebhookEventDataPayload],
-	// [MessagingInboundMessagePayload],
-	// [NumberOrderStatusUpdateWebhookEventDataPayload],
+	// [MessagingInboundMessagePayload], [NumberOrderStatusUpdateDataPayload],
 	// [NumberReputationExternalVerificationStatusChangedWebhookEventDataPayload],
 	// [NumberReputationNumberFlaggedWebhookEventDataPayload],
 	// [NumberReputationNumberRemovedWebhookEventDataPayload], [TranscriptionPayload],
@@ -10661,20 +10658,20 @@ type UnsafeUnwrapWebhookEventUnionDataPayload struct {
 	ProfileID string `json:"profile_id"`
 	// This field is from variant [MessagingInboundMessagePayload].
 	AutoresponseType string `json:"autoresponse_type"`
-	// This field is from variant [NumberOrderStatusUpdateWebhookEventDataPayload].
+	// This field is from variant [NumberOrderStatusUpdateDataPayload].
 	CreatedAt time.Time `json:"created_at"`
-	// This field is from variant [NumberOrderStatusUpdateWebhookEventDataPayload].
+	// This field is from variant [NumberOrderStatusUpdateDataPayload].
 	CustomerReference string `json:"customer_reference"`
-	// This field is a union of
-	// [[]NumberOrderStatusUpdateWebhookEventDataPayloadPhoneNumber], [[]string]
+	// This field is a union of [[]NumberOrderStatusUpdateDataPayloadPhoneNumber],
+	// [[]string]
 	PhoneNumbers UnsafeUnwrapWebhookEventUnionDataPayloadPhoneNumbers `json:"phone_numbers"`
-	// This field is from variant [NumberOrderStatusUpdateWebhookEventDataPayload].
+	// This field is from variant [NumberOrderStatusUpdateDataPayload].
 	PhoneNumbersCount int64 `json:"phone_numbers_count"`
-	// This field is from variant [NumberOrderStatusUpdateWebhookEventDataPayload].
+	// This field is from variant [NumberOrderStatusUpdateDataPayload].
 	RequirementsMet bool `json:"requirements_met"`
-	// This field is from variant [NumberOrderStatusUpdateWebhookEventDataPayload].
+	// This field is from variant [NumberOrderStatusUpdateDataPayload].
 	SubNumberOrdersIDs []string `json:"sub_number_orders_ids"`
-	// This field is from variant [NumberOrderStatusUpdateWebhookEventDataPayload].
+	// This field is from variant [NumberOrderStatusUpdateDataPayload].
 	UpdatedAt    time.Time `json:"updated_at"`
 	EnterpriseID string    `json:"enterprise_id"`
 	// This field is from variant
@@ -11317,19 +11314,17 @@ func (r *UnsafeUnwrapWebhookEventUnionDataPayloadMedia) UnmarshalJSON(data []byt
 // [UnsafeUnwrapWebhookEventUnion].
 //
 // If the underlying value is not a json object, one of the following properties
-// will be valid: OfNumberOrderStatusUpdateWebhookEventDataPayloadPhoneNumbers
-// OfStringArray]
+// will be valid: OfNumberOrderStatusUpdateDataPayloadPhoneNumbers OfStringArray]
 type UnsafeUnwrapWebhookEventUnionDataPayloadPhoneNumbers struct {
 	// This field will be present if the value is a
-	// [[]NumberOrderStatusUpdateWebhookEventDataPayloadPhoneNumber] instead of an
-	// object.
-	OfNumberOrderStatusUpdateWebhookEventDataPayloadPhoneNumbers []NumberOrderStatusUpdateWebhookEventDataPayloadPhoneNumber `json:",inline"`
+	// [[]NumberOrderStatusUpdateDataPayloadPhoneNumber] instead of an object.
+	OfNumberOrderStatusUpdateDataPayloadPhoneNumbers []NumberOrderStatusUpdateDataPayloadPhoneNumber `json:",inline"`
 	// This field will be present if the value is a [[]string] instead of an object.
 	OfStringArray []string `json:",inline"`
 	JSON          struct {
-		OfNumberOrderStatusUpdateWebhookEventDataPayloadPhoneNumbers respjson.Field
-		OfStringArray                                                respjson.Field
-		raw                                                          string
+		OfNumberOrderStatusUpdateDataPayloadPhoneNumbers respjson.Field
+		OfStringArray                                    respjson.Field
+		raw                                              string
 	} `json:"-"`
 }
 
@@ -11399,7 +11394,7 @@ func (r *UnsafeUnwrapWebhookEventUnionMeta) UnmarshalJSON(data []byte) error {
 // [ConferenceSpeakStartedWebhookEvent], [DeliveryUpdateWebhookEvent],
 // [FaxDelivered], [FaxFailed], [FaxMediaProcessed], [FaxQueued],
 // [FaxSendingStarted], [HostedNumberOrderEventWebhookEvent],
-// [InboundMessageWebhookEvent], [NumberOrderStatusUpdateWebhookEvent],
+// [InboundMessageWebhookEvent], [NumberOrderStatusUpdate],
 // [NumberReputationExternalVerificationStatusChangedWebhookEvent],
 // [NumberReputationNumberFlaggedWebhookEvent],
 // [NumberReputationNumberRemovedWebhookEvent], [RecordingDeletedWebhookEvent],
@@ -11442,7 +11437,7 @@ type UnwrapWebhookEventUnion struct {
 	// [OutboundMessage], [FaxDeliveredData], [FaxFailedData], [FaxMediaProcessedData],
 	// [FaxQueuedData], [FaxSendingStartedData],
 	// [HostedNumberOrderEventWebhookEventData], [MessagingInboundMessage],
-	// [NumberOrderStatusUpdateWebhookEventData],
+	// [NumberOrderStatusUpdateData],
 	// [NumberReputationExternalVerificationStatusChangedWebhookEventData],
 	// [NumberReputationNumberFlaggedWebhookEventData],
 	// [NumberReputationNumberRemovedWebhookEventData],
@@ -11481,7 +11476,7 @@ type UnwrapWebhookEventUnion struct {
 	RecordType ConferenceFloorChangedRecordType `json:"record_type"`
 	// This field is a union of [DeliveryUpdateWebhookEventMeta], [FaxDeliveredMeta],
 	// [FaxFailedMeta], [FaxMediaProcessedMeta], [FaxQueuedMeta],
-	// [FaxSendingStartedMeta], [NumberOrderStatusUpdateWebhookEventMeta],
+	// [FaxSendingStartedMeta], [NumberOrderStatusUpdateMeta],
 	// [NumberReputationExternalVerificationStatusChangedWebhookEventMeta],
 	// [NumberReputationNumberFlaggedWebhookEventMeta],
 	// [NumberReputationNumberRemovedWebhookEventMeta]
@@ -11868,7 +11863,7 @@ func (u UnwrapWebhookEventUnion) AsInboundMessageWebhookEvent() (v InboundMessag
 	return
 }
 
-func (u UnwrapWebhookEventUnion) AsNumberOrderEvent() (v NumberOrderStatusUpdateWebhookEvent) {
+func (u UnwrapWebhookEventUnion) AsNumberOrderEvent() (v NumberOrderStatusUpdate) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -12003,8 +11998,7 @@ type UnwrapWebhookEventUnionData struct {
 	// [OutboundMessagePayload], [FaxDeliveredDataPayload], [FaxFailedDataPayload],
 	// [FaxMediaProcessedDataPayload], [FaxQueuedDataPayload],
 	// [FaxSendingStartedDataPayload], [HostedNumberOrderEventWebhookEventDataPayload],
-	// [MessagingInboundMessagePayload],
-	// [NumberOrderStatusUpdateWebhookEventDataPayload],
+	// [MessagingInboundMessagePayload], [NumberOrderStatusUpdateDataPayload],
 	// [NumberReputationExternalVerificationStatusChangedWebhookEventDataPayload],
 	// [NumberReputationNumberFlaggedWebhookEventDataPayload],
 	// [NumberReputationNumberRemovedWebhookEventDataPayload], [TranscriptionPayload],
@@ -12340,20 +12334,20 @@ type UnwrapWebhookEventUnionDataPayload struct {
 	ProfileID string `json:"profile_id"`
 	// This field is from variant [MessagingInboundMessagePayload].
 	AutoresponseType string `json:"autoresponse_type"`
-	// This field is from variant [NumberOrderStatusUpdateWebhookEventDataPayload].
+	// This field is from variant [NumberOrderStatusUpdateDataPayload].
 	CreatedAt time.Time `json:"created_at"`
-	// This field is from variant [NumberOrderStatusUpdateWebhookEventDataPayload].
+	// This field is from variant [NumberOrderStatusUpdateDataPayload].
 	CustomerReference string `json:"customer_reference"`
-	// This field is a union of
-	// [[]NumberOrderStatusUpdateWebhookEventDataPayloadPhoneNumber], [[]string]
+	// This field is a union of [[]NumberOrderStatusUpdateDataPayloadPhoneNumber],
+	// [[]string]
 	PhoneNumbers UnwrapWebhookEventUnionDataPayloadPhoneNumbers `json:"phone_numbers"`
-	// This field is from variant [NumberOrderStatusUpdateWebhookEventDataPayload].
+	// This field is from variant [NumberOrderStatusUpdateDataPayload].
 	PhoneNumbersCount int64 `json:"phone_numbers_count"`
-	// This field is from variant [NumberOrderStatusUpdateWebhookEventDataPayload].
+	// This field is from variant [NumberOrderStatusUpdateDataPayload].
 	RequirementsMet bool `json:"requirements_met"`
-	// This field is from variant [NumberOrderStatusUpdateWebhookEventDataPayload].
+	// This field is from variant [NumberOrderStatusUpdateDataPayload].
 	SubNumberOrdersIDs []string `json:"sub_number_orders_ids"`
-	// This field is from variant [NumberOrderStatusUpdateWebhookEventDataPayload].
+	// This field is from variant [NumberOrderStatusUpdateDataPayload].
 	UpdatedAt    time.Time `json:"updated_at"`
 	EnterpriseID string    `json:"enterprise_id"`
 	// This field is from variant
@@ -12989,19 +12983,17 @@ func (r *UnwrapWebhookEventUnionDataPayloadMedia) UnmarshalJSON(data []byte) err
 // [UnwrapWebhookEventUnion].
 //
 // If the underlying value is not a json object, one of the following properties
-// will be valid: OfNumberOrderStatusUpdateWebhookEventDataPayloadPhoneNumbers
-// OfStringArray]
+// will be valid: OfNumberOrderStatusUpdateDataPayloadPhoneNumbers OfStringArray]
 type UnwrapWebhookEventUnionDataPayloadPhoneNumbers struct {
 	// This field will be present if the value is a
-	// [[]NumberOrderStatusUpdateWebhookEventDataPayloadPhoneNumber] instead of an
-	// object.
-	OfNumberOrderStatusUpdateWebhookEventDataPayloadPhoneNumbers []NumberOrderStatusUpdateWebhookEventDataPayloadPhoneNumber `json:",inline"`
+	// [[]NumberOrderStatusUpdateDataPayloadPhoneNumber] instead of an object.
+	OfNumberOrderStatusUpdateDataPayloadPhoneNumbers []NumberOrderStatusUpdateDataPayloadPhoneNumber `json:",inline"`
 	// This field will be present if the value is a [[]string] instead of an object.
 	OfStringArray []string `json:",inline"`
 	JSON          struct {
-		OfNumberOrderStatusUpdateWebhookEventDataPayloadPhoneNumbers respjson.Field
-		OfStringArray                                                respjson.Field
-		raw                                                          string
+		OfNumberOrderStatusUpdateDataPayloadPhoneNumbers respjson.Field
+		OfStringArray                                    respjson.Field
+		raw                                              string
 	} `json:"-"`
 }
 

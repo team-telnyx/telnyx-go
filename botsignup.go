@@ -58,20 +58,6 @@ func (r *BotSignupService) New(ctx context.Context, body BotSignupNewParams, opt
 	return res, err
 }
 
-// Resends the one-time sign-in (magic) link for an eligible bot signup account.
-// Eligibility (account exists, was registered through bot signup, is active, and
-// has not exceeded the resend limit or rate window) is evaluated server-side; the
-// response is intentionally uniform and does not reveal whether the account exists
-// or whether a link was actually sent. This endpoint is public and
-// unauthenticated, gated by the freemium feature flags and per-country
-// availability.
-func (r *BotSignupService) ResendMagicLink(ctx context.Context, body BotSignupResendMagicLinkParams, opts ...option.RequestOption) (res *SuccessResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
-	path := "bot_signup/resend_magic_link"
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
-	return res, err
-}
-
 // Status envelope used by the signup and magic-link flows.
 type SuccessResponse struct {
 	// Human-readable status message.
@@ -124,19 +110,5 @@ func (r BotSignupNewParams) MarshalJSON() (data []byte, err error) {
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *BotSignupNewParams) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type BotSignupResendMagicLinkParams struct {
-	// Email address of the bot signup account to resend the magic link to.
-	Email string `json:"email" api:"required" format:"email"`
-	paramObj
-}
-
-func (r BotSignupResendMagicLinkParams) MarshalJSON() (data []byte, err error) {
-	type shadow BotSignupResendMagicLinkParams
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *BotSignupResendMagicLinkParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }

@@ -134,20 +134,32 @@ func (r AvailablePhoneNumberListParams) URLQuery() (v url.Values, err error) {
 type AvailablePhoneNumberListParamsFilter struct {
 	// Find numbers in a particular US state or CA province.
 	AdministrativeArea param.Opt[string] `query:"administrative_area,omitzero" json:"-"`
+	// When true, filters available warehouse inventory to numbers whose modified_on
+	// timestamp is at least 120 days old. Reserved or held numbers are not subject to
+	// this age condition; behavior for other inventory providers may differ.
+	AgedNumbers param.Opt[bool] `query:"aged_numbers,omitzero" json:"-"`
 	// Filter to determine if best effort results should be included. Only available in
 	// USA/CANADA.
 	BestEffort param.Opt[bool] `query:"best_effort,omitzero" json:"-"`
+	// Return consecutive blocks of available numbers. Determines the block size for
+	// consecutive number search.
+	Consecutive param.Opt[int64] `query:"consecutive,omitzero" json:"-"`
 	// Filter phone numbers by country.
 	CountryCode param.Opt[string] `query:"country_code,omitzero" json:"-"`
 	// Filter to exclude phone numbers that are currently on hold/reserved for your
 	// account.
 	ExcludeHeldNumbers param.Opt[bool] `query:"exclude_held_numbers,omitzero" json:"-"`
-	// Limits the number of results.
+	// When true, excludes numbers previously owned by the account.
+	ExcludePrevOwnedNumbers param.Opt[bool] `query:"exclude_prev_owned_numbers,omitzero" json:"-"`
+	// Filter to numbers that support international SMS.
+	InternationalSMSCapable param.Opt[bool] `query:"international_sms_capable,omitzero" json:"-"`
+	// Limits the number of results. Defaults to 50. Values above the normal limit of
+	// 500 are clamped; account-specific limits may differ.
 	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Filter phone numbers by city.
 	Locality param.Opt[string] `query:"locality,omitzero" json:"-"`
-	// Filter by the national destination code of the number.
-	NationalDestinationCode param.Opt[string] `query:"national_destination_code,omitzero" json:"-"`
+	// When true, returns only numbers currently reserved for the account.
+	OnlyReservedNumbers param.Opt[bool] `query:"only_reserved_numbers,omitzero" json:"-"`
 	// Filter to exclude phone numbers that need additional time after to purchase to
 	// activate. Only applicable for +1 toll_free numbers.
 	Quickship param.Opt[bool] `query:"quickship,omitzero" json:"-"`
@@ -156,11 +168,17 @@ type AvailablePhoneNumberListParamsFilter struct {
 	RateCenter param.Opt[string] `query:"rate_center,omitzero" json:"-"`
 	// Filter to ensure only numbers that can be reserved are included in the results.
 	Reservable param.Opt[bool] `query:"reservable,omitzero" json:"-"`
+	// When true, filters for numbers eligible for a Telnyx bundle, not numbers already
+	// assigned to a bundle.
+	TelnyxBundle param.Opt[bool] `query:"telnyx_bundle,omitzero" json:"-"`
 	// Filter phone numbers with specific features.
 	//
 	// Any of "sms", "mms", "voice", "fax", "emergency", "hd_voice",
-	// "international_sms", "local_calling".
+	// "international_sms", "local_calling", "sms_in", "sms_out".
 	Features []string `query:"features,omitzero" json:"-"`
+	// Filter by the national destination code (area code) of the number. Accepts a
+	// single value, a comma-separated list, or repeated parameters.
+	NationalDestinationCode []string `query:"national_destination_code,omitzero" json:"-"`
 	// Filter phone numbers by pattern matching.
 	PhoneNumber AvailablePhoneNumberListParamsFilterPhoneNumber `query:"phone_number,omitzero" json:"-"`
 	// Filter phone numbers by number type.

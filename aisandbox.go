@@ -200,16 +200,18 @@ func (r *AISandboxService) GetLogs(ctx context.Context, sandboxID string, params
 	return res, err
 }
 
-// The latest values plus a per-minute series for a time range: CPU, memory, disk
-// and network. The range defaults to the last 60 minutes of the sandbox's life (up
-// to now, or to its end) and spans at most 24 h; the series has one point per 60
-// s, is empty where nothing is stored, and is kept 30 days.
+// The latest values plus a per-minute series for a time range: CPU, memory, disk,
+// network, and each GPU's utilization and memory. The range defaults to the last
+// 60 minutes of the sandbox's life (up to now, or to its end) and spans at most 24
+// h; the series has one point per 60 s, is empty where nothing is stored, and is
+// kept 30 days.
 //
 // CPU, network and disk are measured on the host, outside the sandbox; disk is the
 // bytes used on `/data`, the sandbox's disk, refreshed every one to two minutes,
-// and doesn't include the root filesystem. Memory is reported from inside the
-// sandbox. Memory and disk are for display only. GPU usage isn't reported yet:
-// `gpus` is always `null`. A sandbox's last few seconds, and a sandbox that lives
+// and doesn't include the root filesystem. Memory and GPU numbers are reported
+// from inside the sandbox. Memory, disk and GPU numbers are for display only. GPU
+// numbers are read inside the sandbox with `nvidia-smi` about every 15 s, so they
+// need an image with glibc. A sandbox's last few seconds, and a sandbox that lives
 // less than about 15 s, may not be measured.
 func (r *AISandboxService) GetMetrics(ctx context.Context, sandboxID string, query AISandboxGetMetricsParams, opts ...option.RequestOption) (res *AISandboxGetMetricsResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
@@ -1172,7 +1174,8 @@ type AISandboxGetMetricsResponseDataLatest struct {
 	// one to two minutes; for display only. It doesn't include the root filesystem.
 	// `null` when not measured.
 	DiskBytes int64 `json:"disk_bytes" api:"required"`
-	// Per-GPU usage. Not reported yet: always `null`.
+	// One entry per GPU, ordered by `index`; `null` when not reported for this period
+	// (for example, sandboxes started before GPU metrics, or images without glibc).
 	GPUs []AISandboxGetMetricsResponseDataLatestGPU `json:"gpus" api:"required"`
 	// Guest-reported, display only. Memory used inside the sandbox: its processes,
 	// page cache in active use, and what it keeps in memory, such as files in
@@ -1187,7 +1190,9 @@ type AISandboxGetMetricsResponseDataLatest struct {
 	// (usually about 15 s earlier; for the first, since the sandbox started). `null`
 	// when not reported.
 	NetTxBytes int64 `json:"net_tx_bytes" api:"required"`
-	// When the sample was taken.
+	// When the latest sample was taken. Each value in `latest` is from within a minute
+	// of it, except `disk_bytes`, which is refreshed every one to two minutes and
+	// shown for up to four, and `gpus`; both may be newer than `ts`.
 	Ts time.Time `json:"ts" api:"required" format:"date-time"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1211,13 +1216,15 @@ func (r *AISandboxGetMetricsResponseDataLatest) UnmarshalJSON(data []byte) error
 
 // One GPU in the latest sample.
 type AISandboxGetMetricsResponseDataLatestGPU struct {
-	// GPU index inside the sandbox.
+	// The GPU's number as `nvidia-smi` shows it inside the sandbox.
 	Index int64 `json:"index" api:"required"`
-	// Guest-reported, display only. GPU memory used, bytes. `null` when not reported
-	// for this period.
+	// Guest-reported, display only. GPU memory in use, as `nvidia-smi` reports it (the
+	// driver's own allocations included), bytes, measured in MiB. `null` when not
+	// reported.
 	MemBytes int64 `json:"mem_bytes" api:"required"`
-	// Guest-reported, display only. Utilization, percent. `null` when not reported for
-	// this period.
+	// Guest-reported, display only. Share of time a kernel was running on the GPU,
+	// percent, averaged over the GPU driver's recent samples before the reading; not
+	// how many of the GPU's cores were busy. `null` when not reported.
 	Util float64 `json:"util" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1249,7 +1256,8 @@ type AISandboxGetMetricsResponseDataSeries struct {
 	// Bytes used on `/data` at the minute's last measurement. `null` when not measured
 	// in that minute.
 	DiskBytes int64 `json:"disk_bytes" api:"required"`
-	// Per-GPU usage. Not reported yet: always `null`.
+	// One entry per GPU, ordered by `index`; `null` when not reported for this period
+	// (for example, sandboxes started before GPU metrics, or images without glibc).
 	GPUs []AISandboxGetMetricsResponseDataSeriesGPU `json:"gpus" api:"required"`
 	// Guest-reported, display only. Memory used inside the sandbox: its processes,
 	// page cache in active use, and what it keeps in memory, such as files in
@@ -1296,21 +1304,31 @@ func (r *AISandboxGetMetricsResponseDataSeries) UnmarshalJSON(data []byte) error
 
 // One GPU in a per-minute sample.
 type AISandboxGetMetricsResponseDataSeriesGPU struct {
-	// GPU index inside the sandbox.
+	// The GPU's number as `nvidia-smi` shows it inside the sandbox.
 	Index int64 `json:"index" api:"required"`
-	// Guest-reported, display only. GPU memory used, bytes. `null` when not reported
-	// for this period.
+	// Guest-reported, display only. GPU memory in use, as `nvidia-smi` reports it (the
+	// driver's own allocations included), measured in MiB. Average of the minute's
+	// readings, bytes. `null` when not reported for this period.
 	MemBytes int64 `json:"mem_bytes" api:"required"`
-	// Guest-reported, display only. Average utilization, percent. `null` when not
-	// reported for this period.
+	// Guest-reported, display only. GPU memory in use, as `nvidia-smi` reports it (the
+	// driver's own allocations included), measured in MiB. Highest of the minute's
+	// readings, bytes. `null` when not reported for this period.
+	MemBytesMax int64 `json:"mem_bytes_max" api:"required"`
+	// Guest-reported, display only. Share of time a kernel was running on the GPU,
+	// percent, averaged over the GPU driver's recent samples before each reading; not
+	// how many of the GPU's cores were busy. Average of the minute's readings (about
+	// every 15 s), percent. `null` when not reported for this period.
 	UtilAvg float64 `json:"util_avg" api:"required"`
-	// Guest-reported, display only. Peak utilization, percent. `null` when not
-	// reported for this period.
+	// Guest-reported, display only. Share of time a kernel was running on the GPU,
+	// percent, averaged over the GPU driver's recent samples before each reading; not
+	// how many of the GPU's cores were busy. The minute's busiest reading, percent.
+	// `null` when not reported for this period.
 	UtilMax float64 `json:"util_max" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Index       respjson.Field
 		MemBytes    respjson.Field
+		MemBytesMax respjson.Field
 		UtilAvg     respjson.Field
 		UtilMax     respjson.Field
 		ExtraFields map[string]respjson.Field

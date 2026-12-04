@@ -50,18 +50,30 @@ func NewPronunciationDictService(opts ...option.RequestOption) (r PronunciationD
 // notation).
 //
 // As an alternative to providing items directly as JSON, you can upload a
-// dictionary file (PLS/XML or plain text format, max 1MB) using
+// dictionary file (PLS/XML or plain text format, max 20 MiB) using
 // multipart/form-data. PLS files use the standard W3C Pronunciation Lexicon
 // Specification XML format. Text files use a line-based format: `word=alias` for
 // aliases, `word:/phoneme/` for IPA phonemes.
 //
+// PLS import rules:
+//
+//   - A `<lexeme>` with several `<grapheme>` elements becomes one item per grapheme,
+//     each with the lexeme's alias or phoneme. Graphemes in one lexeme that differ
+//     only by case become one item.
+//   - The item limit counts items after this expansion.
+//   - The same grapheme (ignoring case) in two lexemes returns 422.
+//   - A lexeme with more than one `<alias>`, more than one `<phoneme>`, or both an
+//     alias and a phoneme returns 422.
+//   - An element nested inside `<grapheme>`, `<alias>` or `<phoneme>` returns 422.
+//   - A file with a `DOCTYPE` declaration returns 422.
+//
 // Limits:
 //
-// - Maximum 50 dictionaries per organization
-// - Maximum 100 items per dictionary
-// - Text: max 200 characters
-// - Alias/phoneme value: max 500 characters
-// - File upload: max 1MB (1,048,576 bytes)
+// - Maximum 5,000 dictionaries per organization
+// - Maximum 2,000 items per dictionary
+// - Text: 1-200 characters and at most 1,600 bytes (UTF-8)
+// - Alias/phoneme value: 1-500 characters and at most 4,000 bytes (UTF-8)
+// - File upload: max 20 MiB (20,971,520 bytes)
 func (r *PronunciationDictService) New(ctx context.Context, body PronunciationDictNewParams, opts ...option.RequestOption) (res *PronunciationDictResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "pronunciation_dicts"
@@ -81,9 +93,9 @@ func (r *PronunciationDictService) Get(ctx context.Context, id string, opts ...o
 	return res, err
 }
 
-// Update the name and/or items of an existing pronunciation dictionary. Uses
-// optimistic locking — if the dictionary was modified concurrently, the request
-// returns 409 Conflict.
+// Update the name and/or items of an existing pronunciation dictionary. The item
+// limits are the same as for create (maximum 2,000 items). Uses optimistic locking
+// — if the dictionary was modified concurrently, the request returns 409 Conflict.
 func (r *PronunciationDictService) Update(ctx context.Context, id string, body PronunciationDictUpdateParams, opts ...option.RequestOption) (res *PronunciationDictResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -136,10 +148,15 @@ func (r *PronunciationDictService) Delete(ctx context.Context, id string, opts .
 // An alias pronunciation item. When the `text` value is found in input, it is
 // replaced with the `alias` before speech synthesis.
 type PronunciationDictAliasItem struct {
-	// The replacement text that will be spoken instead.
+	// The replacement text that will be spoken instead: 1-500 characters and at most
+	// 4,000 bytes (UTF-8).
 	Alias string `json:"alias" api:"required"`
-	// The text to match in the input. Case-insensitive matching is used during
-	// synthesis.
+	// The text to match in the input: 1-200 characters and at most 1,600 bytes
+	// (UTF-8). Matching is case-insensitive. Text that starts and ends with a letter,
+	// digit or underscore matches whole words only; other text matches anywhere,
+	// including inside a word, and only its ASCII letters match case-insensitively.
+	// When items overlap, the leftmost match wins, and the longest match wins at the
+	// same position.
 	Text string `json:"text" api:"required"`
 	// The item type.
 	//
@@ -183,10 +200,15 @@ const (
 //
 // The properties Alias, Text, Type are required.
 type PronunciationDictAliasItemParam struct {
-	// The replacement text that will be spoken instead.
+	// The replacement text that will be spoken instead: 1-500 characters and at most
+	// 4,000 bytes (UTF-8).
 	Alias string `json:"alias" api:"required"`
-	// The text to match in the input. Case-insensitive matching is used during
-	// synthesis.
+	// The text to match in the input: 1-200 characters and at most 1,600 bytes
+	// (UTF-8). Matching is case-insensitive. Text that starts and ends with a letter,
+	// digit or underscore matches whole words only; other text matches anywhere,
+	// including inside a word, and only its ASCII letters match case-insensitively.
+	// When items overlap, the leftmost match wins, and the longest match wins at the
+	// same position.
 	Text string `json:"text" api:"required"`
 	// The item type.
 	//
@@ -422,10 +444,15 @@ type PronunciationDictPhonemeItem struct {
 	//
 	// Any of "ipa".
 	Alphabet PronunciationDictPhonemeItemAlphabet `json:"alphabet" api:"required"`
-	// The phoneme notation representing the desired pronunciation.
+	// The phoneme notation representing the desired pronunciation: 1-500 characters
+	// and at most 4,000 bytes (UTF-8).
 	Phoneme string `json:"phoneme" api:"required"`
-	// The text to match in the input. Case-insensitive matching is used during
-	// synthesis.
+	// The text to match in the input: 1-200 characters and at most 1,600 bytes
+	// (UTF-8). Matching is case-insensitive. Text that starts and ends with a letter,
+	// digit or underscore matches whole words only; other text matches anywhere,
+	// including inside a word, and only its ASCII letters match case-insensitively.
+	// When items overlap, the leftmost match wins, and the longest match wins at the
+	// same position.
 	Text string `json:"text" api:"required"`
 	// The item type.
 	//
@@ -481,10 +508,15 @@ type PronunciationDictPhonemeItemParam struct {
 	//
 	// Any of "ipa".
 	Alphabet PronunciationDictPhonemeItemAlphabet `json:"alphabet,omitzero" api:"required"`
-	// The phoneme notation representing the desired pronunciation.
+	// The phoneme notation representing the desired pronunciation: 1-500 characters
+	// and at most 4,000 bytes (UTF-8).
 	Phoneme string `json:"phoneme" api:"required"`
-	// The text to match in the input. Case-insensitive matching is used during
-	// synthesis.
+	// The text to match in the input: 1-200 characters and at most 1,600 bytes
+	// (UTF-8). Matching is case-insensitive. Text that starts and ends with a letter,
+	// digit or underscore matches whole words only; other text matches anywhere,
+	// including inside a word, and only its ASCII letters match case-insensitively.
+	// When items overlap, the leftmost match wins, and the longest match wins at the
+	// same position.
 	Text string `json:"text" api:"required"`
 	// The item type.
 	//
@@ -520,8 +552,8 @@ func (r *PronunciationDictResponse) UnmarshalJSON(data []byte) error {
 }
 
 type PronunciationDictNewParams struct {
-	// List of pronunciation items (alias or phoneme type). At least one item is
-	// required.
+	// List of pronunciation items (alias or phoneme type). 1-2,000 items. Each `text`
+	// must be unique, ignoring case.
 	Items []PronunciationDictItemUnionParam `json:"items,omitzero" api:"required"`
 	// Human-readable name. Must be unique within the organization.
 	Name string `json:"name" api:"required"`
@@ -539,7 +571,8 @@ func (r *PronunciationDictNewParams) UnmarshalJSON(data []byte) error {
 type PronunciationDictUpdateParams struct {
 	// Updated dictionary name.
 	Name param.Opt[string] `json:"name,omitzero"`
-	// Updated list of pronunciation items (alias or phoneme type).
+	// Updated list of pronunciation items (alias or phoneme type). 1-2,000 items. Each
+	// `text` must be unique, ignoring case.
 	Items []PronunciationDictItemUnionParam `json:"items,omitzero"`
 	paramObj
 }

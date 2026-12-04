@@ -152,24 +152,8 @@ const (
 	AutoRespConfigOpInfo  AutoRespConfigOp = "info"
 )
 
-type AutoRespConfigResponse struct {
-	Data AutoRespConfig `json:"data" api:"required"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		Data        respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r AutoRespConfigResponse) RawJSON() string { return r.JSON.raw }
-func (r *AutoRespConfigResponse) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
 // The properties CountryCode, Keywords, Op are required.
-type MessagingAutoRespConfigCreateSchemaParam struct {
+type AutoRespConfigCreateParam struct {
 	// ISO 3166-1 alpha-2 code of the sender's country the rule applies to, or `*` for
 	// every country. A rule for the sender's country takes precedence over a `*` rule,
 	// keyword by keyword. A `*` rule must include its `op`'s default keyword, exactly
@@ -188,30 +172,46 @@ type MessagingAutoRespConfigCreateSchemaParam struct {
 	// `resp_text`.
 	//
 	// Any of "start", "stop", "info".
-	Op MessagingAutoRespConfigCreateSchemaOp `json:"op,omitzero" api:"required"`
+	Op AutoRespConfigCreateOp `json:"op,omitzero" api:"required"`
 	// Reply sent to the sender when the rule matches.
 	RespText param.Opt[string] `json:"resp_text,omitzero"`
 	paramObj
 }
 
-func (r MessagingAutoRespConfigCreateSchemaParam) MarshalJSON() (data []byte, err error) {
-	type shadow MessagingAutoRespConfigCreateSchemaParam
+func (r AutoRespConfigCreateParam) MarshalJSON() (data []byte, err error) {
+	type shadow AutoRespConfigCreateParam
 	return param.MarshalObject(r, (*shadow)(&r))
 }
-func (r *MessagingAutoRespConfigCreateSchemaParam) UnmarshalJSON(data []byte) error {
+func (r *AutoRespConfigCreateParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
 // What a matching inbound message does: `stop` opts the sender out (creates a
 // block rule), `start` opts them back in (removes it), and `info` only sends
 // `resp_text`.
-type MessagingAutoRespConfigCreateSchemaOp string
+type AutoRespConfigCreateOp string
 
 const (
-	MessagingAutoRespConfigCreateSchemaOpStart MessagingAutoRespConfigCreateSchemaOp = "start"
-	MessagingAutoRespConfigCreateSchemaOpStop  MessagingAutoRespConfigCreateSchemaOp = "stop"
-	MessagingAutoRespConfigCreateSchemaOpInfo  MessagingAutoRespConfigCreateSchemaOp = "info"
+	AutoRespConfigCreateOpStart AutoRespConfigCreateOp = "start"
+	AutoRespConfigCreateOpStop  AutoRespConfigCreateOp = "stop"
+	AutoRespConfigCreateOpInfo  AutoRespConfigCreateOp = "info"
 )
+
+type AutoRespConfigResponse struct {
+	Data AutoRespConfig `json:"data" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Data        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r AutoRespConfigResponse) RawJSON() string { return r.JSON.raw }
+func (r *AutoRespConfigResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 // List of Auto-Response Settings
 type MessagingProfileAutorespConfigListResponse struct {
@@ -233,12 +233,12 @@ func (r *MessagingProfileAutorespConfigListResponse) UnmarshalJSON(data []byte) 
 }
 
 type MessagingProfileAutorespConfigNewParams struct {
-	MessagingAutoRespConfigCreateSchema MessagingAutoRespConfigCreateSchemaParam
+	AutoRespConfigCreate AutoRespConfigCreateParam
 	paramObj
 }
 
 func (r MessagingProfileAutorespConfigNewParams) MarshalJSON() (data []byte, err error) {
-	return shimjson.Marshal(r.MessagingAutoRespConfigCreateSchema)
+	return shimjson.Marshal(r.AutoRespConfigCreate)
 }
 func (r *MessagingProfileAutorespConfigNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
@@ -250,13 +250,13 @@ type MessagingProfileAutorespConfigGetParams struct {
 }
 
 type MessagingProfileAutorespConfigUpdateParams struct {
-	ProfileID                           string `path:"profile_id" api:"required" format:"uuid" json:"-"`
-	MessagingAutoRespConfigCreateSchema MessagingAutoRespConfigCreateSchemaParam
+	ProfileID            string `path:"profile_id" api:"required" format:"uuid" json:"-"`
+	AutoRespConfigCreate AutoRespConfigCreateParam
 	paramObj
 }
 
 func (r MessagingProfileAutorespConfigUpdateParams) MarshalJSON() (data []byte, err error) {
-	return shimjson.Marshal(r.MessagingAutoRespConfigCreateSchema)
+	return shimjson.Marshal(r.AutoRespConfigCreate)
 }
 func (r *MessagingProfileAutorespConfigUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)

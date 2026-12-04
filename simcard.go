@@ -866,6 +866,11 @@ type SimCardListParamsFilter struct {
 	Iccid param.Opt[string] `query:"iccid,omitzero" json:"-"`
 	// A search string to match for the SIM card's MSISDN.
 	Msisdn param.Opt[string] `query:"msisdn,omitzero" json:"-"`
+	// When true, returns only SIM cards on the enterprise organization EID whitelist.
+	// When false or omitted, applies no enterprise filtering.
+	//
+	// Any of "true", "false".
+	Enterprise string `query:"enterprise,omitzero" json:"-"`
 	// Filter by a SIM card's status.
 	//
 	// Any of "enabled", "disabled", "standby", "data_limit_exceeded",

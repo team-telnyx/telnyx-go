@@ -47,7 +47,7 @@ func (r *MessagingProfileActionService) RegenerateSecret(ctx context.Context, id
 }
 
 type MessagingProfileActionRegenerateSecretResponse struct {
-	Data MessagingMessagingProfile `json:"data"`
+	Data MessagingProfile `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
