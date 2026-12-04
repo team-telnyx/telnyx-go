@@ -29,13 +29,18 @@ func TestAvailablePhoneNumberListWithOptionalParams(t *testing.T) {
 	_, err := client.AvailablePhoneNumbers.List(context.TODO(), telnyx.AvailablePhoneNumberListParams{
 		Filter: telnyx.AvailablePhoneNumberListParamsFilter{
 			AdministrativeArea:      telnyx.String("administrative_area"),
+			AgedNumbers:             telnyx.Bool(true),
 			BestEffort:              telnyx.Bool(true),
+			Consecutive:             telnyx.Int(3),
 			CountryCode:             telnyx.String("country_code"),
 			ExcludeHeldNumbers:      telnyx.Bool(true),
+			ExcludePrevOwnedNumbers: telnyx.Bool(true),
 			Features:                []string{"sms"},
+			InternationalSMSCapable: telnyx.Bool(true),
 			Limit:                   telnyx.Int(0),
 			Locality:                telnyx.String("locality"),
-			NationalDestinationCode: telnyx.String("national_destination_code"),
+			NationalDestinationCode: []string{"string"},
+			OnlyReservedNumbers:     telnyx.Bool(true),
 			PhoneNumber: telnyx.AvailablePhoneNumberListParamsFilterPhoneNumber{
 				Contains:   telnyx.String("contains"),
 				EndsWith:   telnyx.String("ends_with"),
@@ -45,6 +50,7 @@ func TestAvailablePhoneNumberListWithOptionalParams(t *testing.T) {
 			Quickship:       telnyx.Bool(true),
 			RateCenter:      telnyx.String("rate_center"),
 			Reservable:      telnyx.Bool(true),
+			TelnyxBundle:    telnyx.Bool(true),
 		},
 	})
 	if err != nil {

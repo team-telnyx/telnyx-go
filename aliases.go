@@ -900,6 +900,23 @@ const SubNumberOrderRegulatoryRequirementWithValueFieldTypeAddress = shared.SubN
 // Equals "document"
 const SubNumberOrderRegulatoryRequirementWithValueFieldTypeDocument = shared.SubNumberOrderRegulatoryRequirementWithValueFieldTypeDocument
 
+// The status of the regulatory requirement for this phone number.
+//
+// This is an alias to an internal type.
+type SubNumberOrderRegulatoryRequirementWithValueStatus = shared.SubNumberOrderRegulatoryRequirementWithValueStatus
+
+// Equals "approved"
+const SubNumberOrderRegulatoryRequirementWithValueStatusApproved = shared.SubNumberOrderRegulatoryRequirementWithValueStatusApproved
+
+// Equals "declined"
+const SubNumberOrderRegulatoryRequirementWithValueStatusDeclined = shared.SubNumberOrderRegulatoryRequirementWithValueStatusDeclined
+
+// Equals "awaiting-value"
+const SubNumberOrderRegulatoryRequirementWithValueStatusAwaitingValue = shared.SubNumberOrderRegulatoryRequirementWithValueStatusAwaitingValue
+
+// Equals "pending-approval"
+const SubNumberOrderRegulatoryRequirementWithValueStatusPendingApproval = shared.SubNumberOrderRegulatoryRequirementWithValueStatusPendingApproval
+
 // This is an alias to an internal type.
 type WhatsappTemplateData = shared.WhatsappTemplateData
 

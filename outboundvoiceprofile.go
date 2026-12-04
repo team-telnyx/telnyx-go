@@ -230,13 +230,14 @@ type OutboundVoiceProfile struct {
 	// outbound voice profile in a day before disallowing new calls.
 	DailySpendLimit string `json:"daily_spend_limit"`
 	// Specifies whether to enforce the daily_spend_limit on this outbound voice
-	// profile.
+	// profile. Supported emergency calls can still be placed after the daily spend
+	// limit has been reached.
 	DailySpendLimitEnabled bool `json:"daily_spend_limit_enabled"`
 	// Specifies whether the outbound voice profile can be used. Disabled profiles will
 	// result in outbound calls being blocked for the associated Connections.
 	Enabled bool `json:"enabled"`
 	// Maximum rate (price per minute) for a Destination to be allowed when making
-	// outbound calls.
+	// outbound calls. Supported emergency calls are exempt from this restriction.
 	MaxDestinationRate float64 `json:"max_destination_rate"`
 	// Identifies the type of the resource.
 	RecordType string `json:"record_type"`
@@ -256,7 +257,8 @@ type OutboundVoiceProfile struct {
 	// Any of "rate-deck".
 	UsagePaymentMethod UsagePaymentMethod `json:"usage_payment_method"`
 	// The list of destinations you want to be able to call using this outbound voice
-	// profile formatted in alpha2.
+	// profile formatted in alpha2. Supported emergency calls are exempt from this
+	// restriction.
 	WhitelistedDestinations []string `json:"whitelisted_destinations"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -415,13 +417,14 @@ type OutboundVoiceProfileNewParams struct {
 	// outbound voice profile in a day before disallowing new calls.
 	DailySpendLimit param.Opt[string] `json:"daily_spend_limit,omitzero"`
 	// Specifies whether to enforce the daily_spend_limit on this outbound voice
-	// profile.
+	// profile. Supported emergency calls can still be placed after the daily spend
+	// limit has been reached.
 	DailySpendLimitEnabled param.Opt[bool] `json:"daily_spend_limit_enabled,omitzero"`
 	// Specifies whether the outbound voice profile can be used. Disabled profiles will
 	// result in outbound calls being blocked for the associated Connections.
 	Enabled param.Opt[bool] `json:"enabled,omitzero"`
 	// Maximum rate (price per minute) for a Destination to be allowed when making
-	// outbound calls.
+	// outbound calls. Supported emergency calls are exempt from this restriction.
 	MaxDestinationRate param.Opt[float64]         `json:"max_destination_rate,omitzero"`
 	CallRecording      OutboundCallRecordingParam `json:"call_recording,omitzero"`
 	// Specifies the time window and call limits for calls made using this outbound
@@ -441,7 +444,8 @@ type OutboundVoiceProfileNewParams struct {
 	// Any of "rate-deck".
 	UsagePaymentMethod UsagePaymentMethod `json:"usage_payment_method,omitzero"`
 	// The list of destinations you want to be able to call using this outbound voice
-	// profile formatted in alpha2.
+	// profile formatted in alpha2. Supported emergency calls are exempt from this
+	// restriction.
 	WhitelistedDestinations []string `json:"whitelisted_destinations,omitzero"`
 	paramObj
 }
@@ -489,13 +493,14 @@ type OutboundVoiceProfileUpdateParams struct {
 	// outbound voice profile in a day before disallowing new calls.
 	DailySpendLimit param.Opt[string] `json:"daily_spend_limit,omitzero"`
 	// Specifies whether to enforce the daily_spend_limit on this outbound voice
-	// profile.
+	// profile. Supported emergency calls can still be placed after the daily spend
+	// limit has been reached.
 	DailySpendLimitEnabled param.Opt[bool] `json:"daily_spend_limit_enabled,omitzero"`
 	// Specifies whether the outbound voice profile can be used. Disabled profiles will
 	// result in outbound calls being blocked for the associated Connections.
 	Enabled param.Opt[bool] `json:"enabled,omitzero"`
 	// Maximum rate (price per minute) for a Destination to be allowed when making
-	// outbound calls.
+	// outbound calls. Supported emergency calls are exempt from this restriction.
 	MaxDestinationRate param.Opt[float64]         `json:"max_destination_rate,omitzero"`
 	CallRecording      OutboundCallRecordingParam `json:"call_recording,omitzero"`
 	// Specifies the time window and call limits for calls made using this outbound
@@ -515,7 +520,8 @@ type OutboundVoiceProfileUpdateParams struct {
 	// Any of "rate-deck".
 	UsagePaymentMethod UsagePaymentMethod `json:"usage_payment_method,omitzero"`
 	// The list of destinations you want to be able to call using this outbound voice
-	// profile formatted in alpha2.
+	// profile formatted in alpha2. Supported emergency calls are exempt from this
+	// restriction.
 	WhitelistedDestinations []string `json:"whitelisted_destinations,omitzero"`
 	paramObj
 }

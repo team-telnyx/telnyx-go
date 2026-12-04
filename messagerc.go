@@ -202,6 +202,9 @@ type MessageRcSendParams struct {
 	MessagingProfileID string `json:"messaging_profile_id" api:"required"`
 	// Phone number in +E.164 format
 	To string `json:"to" api:"required"`
+	// The failover URL where webhooks related to this message will be sent if the
+	// primary `webhook_url` is unreachable.
+	WebhookFailoverURL param.Opt[string] `json:"webhook_failover_url,omitzero" format:"url"`
 	// The URL where webhooks related to this message will be sent.
 	WebhookURL     param.Opt[string]              `json:"webhook_url,omitzero" format:"url"`
 	IdempotencyKey param.Opt[string]              `header:"Idempotency-Key,omitzero" json:"-"`

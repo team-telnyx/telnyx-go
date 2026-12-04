@@ -80,19 +80,6 @@ func (r *MessageService) GetGroupMessages(ctx context.Context, messageID string,
 	return res, err
 }
 
-// Schedule a message with a Phone Number, Alphanumeric Sender ID, Short Code or
-// Number Pool.
-//
-// This endpoint allows you to schedule a message with any messaging resource.
-// Current messaging resources include: long-code, short-code, number-pool, and
-// alphanumeric-sender-id.
-func (r *MessageService) Schedule(ctx context.Context, body MessageScheduleParams, opts ...option.RequestOption) (res *MessageScheduleResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
-	path := "messages/schedule"
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
-	return res, err
-}
-
 // Send a message with a Phone Number, Alphanumeric Sender ID, Short Code or Number
 // Pool.
 //
@@ -2083,7 +2070,7 @@ type WhatsappContact struct {
 	Addresses []WhatsappContactAddress `json:"addresses"`
 	Birthday  string                   `json:"birthday"`
 	Emails    []WhatsappContactEmail   `json:"emails"`
-	Name      string                   `json:"name"`
+	Name      WhatsappContactName      `json:"name"`
 	Org       WhatsappContactOrg       `json:"org"`
 	Phones    []WhatsappContactPhone   `json:"phones"`
 	URLs      []WhatsappContactURL     `json:"urls"`
@@ -2105,6 +2092,15 @@ type WhatsappContact struct {
 func (r WhatsappContact) RawJSON() string { return r.JSON.raw }
 func (r *WhatsappContact) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this WhatsappContact to a WhatsappContactParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// WhatsappContactParam.Overrides()
+func (r WhatsappContact) ToParam() WhatsappContactParam {
+	return param.Override[WhatsappContactParam](json.RawMessage(r.RawJSON()))
 }
 
 type WhatsappContactAddress struct {
@@ -2150,6 +2146,33 @@ type WhatsappContactEmail struct {
 // Returns the unmodified JSON received from the API
 func (r WhatsappContactEmail) RawJSON() string { return r.JSON.raw }
 func (r *WhatsappContactEmail) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WhatsappContactName struct {
+	// contact's full name as displayed in the message
+	FormattedName string `json:"formatted_name" api:"required"`
+	FirstName     string `json:"first_name"`
+	LastName      string `json:"last_name"`
+	MiddleName    string `json:"middle_name"`
+	Prefix        string `json:"prefix"`
+	Suffix        string `json:"suffix"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		FormattedName respjson.Field
+		FirstName     respjson.Field
+		LastName      respjson.Field
+		MiddleName    respjson.Field
+		Prefix        respjson.Field
+		Suffix        respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r WhatsappContactName) RawJSON() string { return r.JSON.raw }
+func (r *WhatsappContactName) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -2211,12 +2234,129 @@ func (r *WhatsappContactURL) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+type WhatsappContactParam struct {
+	Birthday  param.Opt[string]             `json:"birthday,omitzero"`
+	Addresses []WhatsappContactAddressParam `json:"addresses,omitzero"`
+	Emails    []WhatsappContactEmailParam   `json:"emails,omitzero"`
+	Name      WhatsappContactNameParam      `json:"name,omitzero"`
+	Org       WhatsappContactOrgParam       `json:"org,omitzero"`
+	Phones    []WhatsappContactPhoneParam   `json:"phones,omitzero"`
+	URLs      []WhatsappContactURLParam     `json:"urls,omitzero"`
+	paramObj
+}
+
+func (r WhatsappContactParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappContactParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappContactParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WhatsappContactAddressParam struct {
+	City        param.Opt[string] `json:"city,omitzero"`
+	Country     param.Opt[string] `json:"country,omitzero"`
+	CountryCode param.Opt[string] `json:"country_code,omitzero"`
+	State       param.Opt[string] `json:"state,omitzero"`
+	Street      param.Opt[string] `json:"street,omitzero"`
+	Type        param.Opt[string] `json:"type,omitzero"`
+	Zip         param.Opt[string] `json:"zip,omitzero"`
+	paramObj
+}
+
+func (r WhatsappContactAddressParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappContactAddressParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappContactAddressParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WhatsappContactEmailParam struct {
+	Email param.Opt[string] `json:"email,omitzero"`
+	Type  param.Opt[string] `json:"type,omitzero"`
+	paramObj
+}
+
+func (r WhatsappContactEmailParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappContactEmailParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappContactEmailParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The property FormattedName is required.
+type WhatsappContactNameParam struct {
+	// contact's full name as displayed in the message
+	FormattedName string            `json:"formatted_name" api:"required"`
+	FirstName     param.Opt[string] `json:"first_name,omitzero"`
+	LastName      param.Opt[string] `json:"last_name,omitzero"`
+	MiddleName    param.Opt[string] `json:"middle_name,omitzero"`
+	Prefix        param.Opt[string] `json:"prefix,omitzero"`
+	Suffix        param.Opt[string] `json:"suffix,omitzero"`
+	paramObj
+}
+
+func (r WhatsappContactNameParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappContactNameParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappContactNameParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WhatsappContactOrgParam struct {
+	Company    param.Opt[string] `json:"company,omitzero"`
+	Department param.Opt[string] `json:"department,omitzero"`
+	Title      param.Opt[string] `json:"title,omitzero"`
+	paramObj
+}
+
+func (r WhatsappContactOrgParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappContactOrgParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappContactOrgParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WhatsappContactPhoneParam struct {
+	Phone param.Opt[string] `json:"phone,omitzero"`
+	Type  param.Opt[string] `json:"type,omitzero"`
+	WaID  param.Opt[string] `json:"wa_id,omitzero"`
+	paramObj
+}
+
+func (r WhatsappContactPhoneParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappContactPhoneParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappContactPhoneParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WhatsappContactURLParam struct {
+	Type param.Opt[string] `json:"type,omitzero"`
+	URL  param.Opt[string] `json:"url,omitzero" format:"url"`
+	paramObj
+}
+
+func (r WhatsappContactURLParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappContactURLParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappContactURLParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type WhatsappInteractive struct {
 	Action WhatsappInteractiveAction `json:"action"`
 	Body   WhatsappInteractiveBody   `json:"body"`
 	Footer WhatsappInteractiveFooter `json:"footer"`
 	Header WhatsappInteractiveHeader `json:"header"`
-	// Any of "cta_url", "list", "carousel", "button", "location_request_message".
+	// Any of "cta_url", "list", "carousel", "button", "location_request_message",
+	// "flow".
 	Type WhatsappInteractiveType `json:"type"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -2234,6 +2374,15 @@ type WhatsappInteractive struct {
 func (r WhatsappInteractive) RawJSON() string { return r.JSON.raw }
 func (r *WhatsappInteractive) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this WhatsappInteractive to a WhatsappInteractiveParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// WhatsappInteractiveParam.Overrides()
+func (r WhatsappInteractive) ToParam() WhatsappInteractiveParam {
+	return param.Override[WhatsappInteractiveParam](json.RawMessage(r.RawJSON()))
 }
 
 type WhatsappInteractiveAction struct {
@@ -2394,20 +2543,75 @@ func (r *WhatsappInteractiveActionCardsHeader) UnmarshalJSON(data []byte) error 
 type WhatsappInteractiveActionParameters struct {
 	// button label text, 20 character maximum
 	DisplayText string `json:"display_text"`
+	// how the flow starts. navigate opens the screen in flow_action_payload;
+	// data_exchange requests the first screen from the business's flow endpoint.
+	// Defaults to navigate
+	//
+	// Any of "navigate", "data_exchange".
+	FlowAction string `json:"flow_action"`
+	// optional initial screen and data. When omitted, the flow opens on its first
+	// entry screen. Must be omitted when flow_action is data_exchange
+	FlowActionPayload WhatsappInteractiveActionParametersFlowActionPayload `json:"flow_action_payload"`
+	// text of the button that opens the flow, 1-20 characters, no emoji. Required for
+	// flow messages
+	FlowCta string `json:"flow_cta"`
+	// ID of the flow to open. Provide exactly one of flow_id or flow_name
+	FlowID string `json:"flow_id"`
+	// flow message version, must be 3. Required for flow messages
+	FlowMessageVersion string `json:"flow_message_version"`
+	// name of the flow to open. Provide exactly one of flow_id or flow_name
+	FlowName string `json:"flow_name"`
+	// business-generated identifier for the flow session. Returned in the flow
+	// response for correlation
+	FlowToken string `json:"flow_token"`
+	// use draft to test an unpublished flow. Defaults to published
+	//
+	// Any of "draft", "published".
+	Mode string `json:"mode"`
 	// button URL to load when tapped by the user
 	URL string `json:"url" format:"url"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		DisplayText respjson.Field
-		URL         respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		DisplayText        respjson.Field
+		FlowAction         respjson.Field
+		FlowActionPayload  respjson.Field
+		FlowCta            respjson.Field
+		FlowID             respjson.Field
+		FlowMessageVersion respjson.Field
+		FlowName           respjson.Field
+		FlowToken          respjson.Field
+		Mode               respjson.Field
+		URL                respjson.Field
+		ExtraFields        map[string]respjson.Field
+		raw                string
 	} `json:"-"`
 }
 
 // Returns the unmodified JSON received from the API
 func (r WhatsappInteractiveActionParameters) RawJSON() string { return r.JSON.raw }
 func (r *WhatsappInteractiveActionParameters) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// optional initial screen and data. When omitted, the flow opens on its first
+// entry screen. Must be omitted when flow_action is data_exchange
+type WhatsappInteractiveActionParametersFlowActionPayload struct {
+	// input data for the first screen. Must be a non-empty object when provided
+	Data map[string]any `json:"data"`
+	// ID of the first screen to show
+	Screen string `json:"screen"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Data        respjson.Field
+		Screen      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r WhatsappInteractiveActionParametersFlowActionPayload) RawJSON() string { return r.JSON.raw }
+func (r *WhatsappInteractiveActionParametersFlowActionPayload) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -2506,6 +2710,11 @@ func (r *WhatsappInteractiveFooter) UnmarshalJSON(data []byte) error {
 }
 
 type WhatsappInteractiveHeader struct {
+	// header type. Required when a header is provided; the matching document, image,
+	// text, or video field must be set
+	//
+	// Any of "document", "image", "text", "video".
+	Type     string        `json:"type" api:"required"`
 	Document WhatsappMedia `json:"document"`
 	Image    WhatsappMedia `json:"image"`
 	SubText  string        `json:"sub_text"`
@@ -2514,6 +2723,7 @@ type WhatsappInteractiveHeader struct {
 	Video WhatsappMedia `json:"video"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		Type        respjson.Field
 		Document    respjson.Field
 		Image       respjson.Field
 		SubText     respjson.Field
@@ -2538,7 +2748,335 @@ const (
 	WhatsappInteractiveTypeCarousel               WhatsappInteractiveType = "carousel"
 	WhatsappInteractiveTypeButton                 WhatsappInteractiveType = "button"
 	WhatsappInteractiveTypeLocationRequestMessage WhatsappInteractiveType = "location_request_message"
+	WhatsappInteractiveTypeFlow                   WhatsappInteractiveType = "flow"
 )
+
+type WhatsappInteractiveParam struct {
+	Action WhatsappInteractiveActionParam `json:"action,omitzero"`
+	Body   WhatsappInteractiveBodyParam   `json:"body,omitzero"`
+	Footer WhatsappInteractiveFooterParam `json:"footer,omitzero"`
+	Header WhatsappInteractiveHeaderParam `json:"header,omitzero"`
+	// Any of "cta_url", "list", "carousel", "button", "location_request_message",
+	// "flow".
+	Type WhatsappInteractiveType `json:"type,omitzero"`
+	paramObj
+}
+
+func (r WhatsappInteractiveParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappInteractiveParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappInteractiveParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WhatsappInteractiveActionParam struct {
+	Button            param.Opt[string]                        `json:"button,omitzero"`
+	CatalogID         param.Opt[string]                        `json:"catalog_id,omitzero"`
+	Mode              param.Opt[string]                        `json:"mode,omitzero"`
+	Name              param.Opt[string]                        `json:"name,omitzero"`
+	ProductRetailerID param.Opt[string]                        `json:"product_retailer_id,omitzero"`
+	Buttons           []WhatsappInteractiveActionButtonParam   `json:"buttons,omitzero"`
+	Cards             []WhatsappInteractiveActionCardParam     `json:"cards,omitzero"`
+	Parameters        WhatsappInteractiveActionParametersParam `json:"parameters,omitzero"`
+	Sections          []WhatsappInteractiveActionSectionParam  `json:"sections,omitzero"`
+	paramObj
+}
+
+func (r WhatsappInteractiveActionParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappInteractiveActionParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappInteractiveActionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WhatsappInteractiveActionButtonParam struct {
+	Reply WhatsappInteractiveActionButtonsReplyParam `json:"reply,omitzero"`
+	// Any of "reply".
+	Type string `json:"type,omitzero"`
+	paramObj
+}
+
+func (r WhatsappInteractiveActionButtonParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappInteractiveActionButtonParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappInteractiveActionButtonParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[WhatsappInteractiveActionButtonParam](
+		"type", "reply",
+	)
+}
+
+type WhatsappInteractiveActionButtonsReplyParam struct {
+	// unique identifier for each button, 256 character maximum
+	ID param.Opt[string] `json:"id,omitzero"`
+	// button label, 20 character maximum
+	Title param.Opt[string] `json:"title,omitzero"`
+	paramObj
+}
+
+func (r WhatsappInteractiveActionButtonsReplyParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappInteractiveActionButtonsReplyParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappInteractiveActionButtonsReplyParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WhatsappInteractiveActionCardParam struct {
+	// unique index for each card (0-9)
+	CardIndex param.Opt[int64]                          `json:"card_index,omitzero"`
+	Action    WhatsappInteractiveActionCardsActionParam `json:"action,omitzero"`
+	Body      WhatsappInteractiveActionCardsBodyParam   `json:"body,omitzero"`
+	Header    WhatsappInteractiveActionCardsHeaderParam `json:"header,omitzero"`
+	// Any of "cta_url".
+	Type string `json:"type,omitzero"`
+	paramObj
+}
+
+func (r WhatsappInteractiveActionCardParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappInteractiveActionCardParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappInteractiveActionCardParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[WhatsappInteractiveActionCardParam](
+		"type", "cta_url",
+	)
+}
+
+type WhatsappInteractiveActionCardsActionParam struct {
+	// the unique ID of the catalog
+	CatalogID param.Opt[string] `json:"catalog_id,omitzero"`
+	// the unique retailer ID of the product
+	ProductRetailerID param.Opt[string] `json:"product_retailer_id,omitzero"`
+	paramObj
+}
+
+func (r WhatsappInteractiveActionCardsActionParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappInteractiveActionCardsActionParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappInteractiveActionCardsActionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WhatsappInteractiveActionCardsBodyParam struct {
+	// 160 character maximum, up to 2 line breaks
+	Text param.Opt[string] `json:"text,omitzero"`
+	paramObj
+}
+
+func (r WhatsappInteractiveActionCardsBodyParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappInteractiveActionCardsBodyParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappInteractiveActionCardsBodyParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WhatsappInteractiveActionCardsHeaderParam struct {
+	Image WhatsappMediaParam `json:"image,omitzero"`
+	// Any of "image", "video".
+	Type  string             `json:"type,omitzero"`
+	Video WhatsappMediaParam `json:"video,omitzero"`
+	paramObj
+}
+
+func (r WhatsappInteractiveActionCardsHeaderParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappInteractiveActionCardsHeaderParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappInteractiveActionCardsHeaderParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[WhatsappInteractiveActionCardsHeaderParam](
+		"type", "image", "video",
+	)
+}
+
+type WhatsappInteractiveActionParametersParam struct {
+	// button label text, 20 character maximum
+	DisplayText param.Opt[string] `json:"display_text,omitzero"`
+	// text of the button that opens the flow, 1-20 characters, no emoji. Required for
+	// flow messages
+	FlowCta param.Opt[string] `json:"flow_cta,omitzero"`
+	// ID of the flow to open. Provide exactly one of flow_id or flow_name
+	FlowID param.Opt[string] `json:"flow_id,omitzero"`
+	// flow message version, must be 3. Required for flow messages
+	FlowMessageVersion param.Opt[string] `json:"flow_message_version,omitzero"`
+	// name of the flow to open. Provide exactly one of flow_id or flow_name
+	FlowName param.Opt[string] `json:"flow_name,omitzero"`
+	// business-generated identifier for the flow session. Returned in the flow
+	// response for correlation
+	FlowToken param.Opt[string] `json:"flow_token,omitzero"`
+	// button URL to load when tapped by the user
+	URL param.Opt[string] `json:"url,omitzero" format:"url"`
+	// how the flow starts. navigate opens the screen in flow_action_payload;
+	// data_exchange requests the first screen from the business's flow endpoint.
+	// Defaults to navigate
+	//
+	// Any of "navigate", "data_exchange".
+	FlowAction string `json:"flow_action,omitzero"`
+	// optional initial screen and data. When omitted, the flow opens on its first
+	// entry screen. Must be omitted when flow_action is data_exchange
+	FlowActionPayload WhatsappInteractiveActionParametersFlowActionPayloadParam `json:"flow_action_payload,omitzero"`
+	// use draft to test an unpublished flow. Defaults to published
+	//
+	// Any of "draft", "published".
+	Mode string `json:"mode,omitzero"`
+	paramObj
+}
+
+func (r WhatsappInteractiveActionParametersParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappInteractiveActionParametersParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappInteractiveActionParametersParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[WhatsappInteractiveActionParametersParam](
+		"flow_action", "navigate", "data_exchange",
+	)
+	apijson.RegisterFieldValidator[WhatsappInteractiveActionParametersParam](
+		"mode", "draft", "published",
+	)
+}
+
+// optional initial screen and data. When omitted, the flow opens on its first
+// entry screen. Must be omitted when flow_action is data_exchange
+type WhatsappInteractiveActionParametersFlowActionPayloadParam struct {
+	// ID of the first screen to show
+	Screen param.Opt[string] `json:"screen,omitzero"`
+	// input data for the first screen. Must be a non-empty object when provided
+	Data map[string]any `json:"data,omitzero"`
+	paramObj
+}
+
+func (r WhatsappInteractiveActionParametersFlowActionPayloadParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappInteractiveActionParametersFlowActionPayloadParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappInteractiveActionParametersFlowActionPayloadParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WhatsappInteractiveActionSectionParam struct {
+	// section title, 24 character maximum
+	Title        param.Opt[string]                                   `json:"title,omitzero"`
+	ProductItems []WhatsappInteractiveActionSectionsProductItemParam `json:"product_items,omitzero"`
+	Rows         []WhatsappInteractiveActionSectionsRowParam         `json:"rows,omitzero"`
+	paramObj
+}
+
+func (r WhatsappInteractiveActionSectionParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappInteractiveActionSectionParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappInteractiveActionSectionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WhatsappInteractiveActionSectionsProductItemParam struct {
+	ProductRetailerID param.Opt[string] `json:"product_retailer_id,omitzero"`
+	paramObj
+}
+
+func (r WhatsappInteractiveActionSectionsProductItemParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappInteractiveActionSectionsProductItemParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappInteractiveActionSectionsProductItemParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WhatsappInteractiveActionSectionsRowParam struct {
+	// arbitrary string identifying the row, 200 character maximum
+	ID param.Opt[string] `json:"id,omitzero"`
+	// row description, 72 character maximum
+	Description param.Opt[string] `json:"description,omitzero"`
+	// row title, 24 character maximum
+	Title param.Opt[string] `json:"title,omitzero"`
+	paramObj
+}
+
+func (r WhatsappInteractiveActionSectionsRowParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappInteractiveActionSectionsRowParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappInteractiveActionSectionsRowParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WhatsappInteractiveBodyParam struct {
+	// body text, 1024 character maximum
+	Text param.Opt[string] `json:"text,omitzero"`
+	paramObj
+}
+
+func (r WhatsappInteractiveBodyParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappInteractiveBodyParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappInteractiveBodyParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WhatsappInteractiveFooterParam struct {
+	// footer text, 60 character maximum
+	Text param.Opt[string] `json:"text,omitzero"`
+	paramObj
+}
+
+func (r WhatsappInteractiveFooterParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappInteractiveFooterParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappInteractiveFooterParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The property Type is required.
+type WhatsappInteractiveHeaderParam struct {
+	// header type. Required when a header is provided; the matching document, image,
+	// text, or video field must be set
+	//
+	// Any of "document", "image", "text", "video".
+	Type    string            `json:"type,omitzero" api:"required"`
+	SubText param.Opt[string] `json:"sub_text,omitzero"`
+	// header text, 60 character maximum
+	Text     param.Opt[string]  `json:"text,omitzero"`
+	Document WhatsappMediaParam `json:"document,omitzero"`
+	Image    WhatsappMediaParam `json:"image,omitzero"`
+	Video    WhatsappMediaParam `json:"video,omitzero"`
+	paramObj
+}
+
+func (r WhatsappInteractiveHeaderParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappInteractiveHeaderParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappInteractiveHeaderParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[WhatsappInteractiveHeaderParam](
+		"type", "document", "image", "text", "video",
+	)
+}
 
 type WhatsappLocation struct {
 	Address   string `json:"address"`
@@ -2688,6 +3226,15 @@ func (r *WhatsappMessageContent) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// ToParam converts this WhatsappMessageContent to a WhatsappMessageContentParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// WhatsappMessageContentParam.Overrides()
+func (r WhatsappMessageContent) ToParam() WhatsappMessageContentParam {
+	return param.Override[WhatsappMessageContentParam](json.RawMessage(r.RawJSON()))
+}
+
 // Template message object. Provide either template_id or name + language to
 // identify the template.
 type WhatsappMessageContentTemplate struct {
@@ -2721,7 +3268,7 @@ type WhatsappMessageContentTemplateComponent struct {
 	// Button index (required for button components)
 	Index      int64                                               `json:"index"`
 	Parameters []WhatsappMessageContentTemplateComponentsParameter `json:"parameters"`
-	// Any of "quick_reply", "url".
+	// Any of "quick_reply", "url", "flow".
 	SubType string `json:"sub_type"`
 	// Any of "header", "body", "button".
 	Type string `json:"type"`
@@ -2743,11 +3290,14 @@ func (r *WhatsappMessageContentTemplateComponent) UnmarshalJSON(data []byte) err
 }
 
 type WhatsappMessageContentTemplateComponentsParameter struct {
-	Text string `json:"text"`
-	// Any of "text", "image", "video", "document", "currency", "date_time".
+	// Flow button parameters. Used with type action on a flow button component
+	Action WhatsappMessageContentTemplateComponentsParametersAction `json:"action"`
+	Text   string                                                   `json:"text"`
+	// Any of "text", "image", "video", "document", "currency", "date_time", "action".
 	Type string `json:"type"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		Action      respjson.Field
 		Text        respjson.Field
 		Type        respjson.Field
 		ExtraFields map[string]respjson.Field
@@ -2758,6 +3308,28 @@ type WhatsappMessageContentTemplateComponentsParameter struct {
 // Returns the unmodified JSON received from the API
 func (r WhatsappMessageContentTemplateComponentsParameter) RawJSON() string { return r.JSON.raw }
 func (r *WhatsappMessageContentTemplateComponentsParameter) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Flow button parameters. Used with type action on a flow button component
+type WhatsappMessageContentTemplateComponentsParametersAction struct {
+	// input data for the first screen of the flow
+	FlowActionData map[string]any `json:"flow_action_data"`
+	// business-generated identifier for the flow session. Returned in the flow
+	// response for correlation
+	FlowToken string `json:"flow_token"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		FlowActionData respjson.Field
+		FlowToken      respjson.Field
+		ExtraFields    map[string]respjson.Field
+		raw            string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r WhatsappMessageContentTemplateComponentsParametersAction) RawJSON() string { return r.JSON.raw }
+func (r *WhatsappMessageContentTemplateComponentsParametersAction) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -2817,6 +3389,166 @@ const (
 	WhatsappMessageContentTypeContacts    WhatsappMessageContentType = "contacts"
 	WhatsappMessageContentTypeText        WhatsappMessageContentType = "text"
 )
+
+type WhatsappMessageContentParam struct {
+	// custom data to return with status update
+	BizOpaqueCallbackData param.Opt[string]        `json:"biz_opaque_callback_data,omitzero"`
+	Audio                 WhatsappMediaParam       `json:"audio,omitzero"`
+	Contacts              []WhatsappContactParam   `json:"contacts,omitzero"`
+	Document              WhatsappMediaParam       `json:"document,omitzero"`
+	Image                 WhatsappMediaParam       `json:"image,omitzero"`
+	Interactive           WhatsappInteractiveParam `json:"interactive,omitzero"`
+	Location              WhatsappLocationParam    `json:"location,omitzero"`
+	Reaction              WhatsappReactionParam    `json:"reaction,omitzero"`
+	Sticker               WhatsappMediaParam       `json:"sticker,omitzero"`
+	// Template message object. Provide either template_id or name + language to
+	// identify the template.
+	Template WhatsappMessageContentTemplateParam `json:"template,omitzero"`
+	// Text message content. Can only be sent within a 24-hour customer service window.
+	Text WhatsappMessageContentTextParam `json:"text,omitzero"`
+	// Any of "audio", "document", "image", "sticker", "video", "interactive",
+	// "location", "template", "reaction", "contacts", "text".
+	Type  WhatsappMessageContentType `json:"type,omitzero"`
+	Video WhatsappMediaParam         `json:"video,omitzero"`
+	paramObj
+}
+
+func (r WhatsappMessageContentParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappMessageContentParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappMessageContentParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Template message object. Provide either template_id or name + language to
+// identify the template.
+type WhatsappMessageContentTemplateParam struct {
+	// Template name as registered with Meta. Required unless template_id is provided.
+	Name param.Opt[string] `json:"name,omitzero"`
+	// Telnyx template ID (the id field from template list/get responses). When
+	// provided, name and language are resolved automatically.
+	TemplateID param.Opt[string] `json:"template_id,omitzero"`
+	// Template parameter values for header, body, and button components.
+	Components []WhatsappMessageContentTemplateComponentParam `json:"components,omitzero"`
+	// Template language. Required unless template_id is provided.
+	Language WhatsappMessageContentTemplateLanguageParam `json:"language,omitzero"`
+	paramObj
+}
+
+func (r WhatsappMessageContentTemplateParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappMessageContentTemplateParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappMessageContentTemplateParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type WhatsappMessageContentTemplateComponentParam struct {
+	// Button index (required for button components)
+	Index      param.Opt[int64]                                         `json:"index,omitzero"`
+	Parameters []WhatsappMessageContentTemplateComponentsParameterParam `json:"parameters,omitzero"`
+	// Any of "quick_reply", "url", "flow".
+	SubType string `json:"sub_type,omitzero"`
+	// Any of "header", "body", "button".
+	Type string `json:"type,omitzero"`
+	paramObj
+}
+
+func (r WhatsappMessageContentTemplateComponentParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappMessageContentTemplateComponentParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappMessageContentTemplateComponentParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[WhatsappMessageContentTemplateComponentParam](
+		"sub_type", "quick_reply", "url", "flow",
+	)
+	apijson.RegisterFieldValidator[WhatsappMessageContentTemplateComponentParam](
+		"type", "header", "body", "button",
+	)
+}
+
+type WhatsappMessageContentTemplateComponentsParameterParam struct {
+	Text param.Opt[string] `json:"text,omitzero"`
+	// Flow button parameters. Used with type action on a flow button component
+	Action WhatsappMessageContentTemplateComponentsParametersActionParam `json:"action,omitzero"`
+	// Any of "text", "image", "video", "document", "currency", "date_time", "action".
+	Type string `json:"type,omitzero"`
+	paramObj
+}
+
+func (r WhatsappMessageContentTemplateComponentsParameterParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappMessageContentTemplateComponentsParameterParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappMessageContentTemplateComponentsParameterParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[WhatsappMessageContentTemplateComponentsParameterParam](
+		"type", "text", "image", "video", "document", "currency", "date_time", "action",
+	)
+}
+
+// Flow button parameters. Used with type action on a flow button component
+type WhatsappMessageContentTemplateComponentsParametersActionParam struct {
+	// business-generated identifier for the flow session. Returned in the flow
+	// response for correlation
+	FlowToken param.Opt[string] `json:"flow_token,omitzero"`
+	// input data for the first screen of the flow
+	FlowActionData map[string]any `json:"flow_action_data,omitzero"`
+	paramObj
+}
+
+func (r WhatsappMessageContentTemplateComponentsParametersActionParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappMessageContentTemplateComponentsParametersActionParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappMessageContentTemplateComponentsParametersActionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Template language. Required unless template_id is provided.
+//
+// The property Code is required.
+type WhatsappMessageContentTemplateLanguageParam struct {
+	// Language code (e.g. en_US)
+	Code   string            `json:"code" api:"required"`
+	Policy param.Opt[string] `json:"policy,omitzero"`
+	paramObj
+}
+
+func (r WhatsappMessageContentTemplateLanguageParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappMessageContentTemplateLanguageParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappMessageContentTemplateLanguageParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Text message content. Can only be sent within a 24-hour customer service window.
+//
+// The property Body is required.
+type WhatsappMessageContentTextParam struct {
+	// The text message body.
+	Body string `json:"body" api:"required"`
+	// Whether to show a URL preview in the message.
+	PreviewURL param.Opt[bool] `json:"preview_url,omitzero"`
+	paramObj
+}
+
+func (r WhatsappMessageContentTextParam) MarshalJSON() (data []byte, err error) {
+	type shadow WhatsappMessageContentTextParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WhatsappMessageContentTextParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 type WhatsappReaction struct {
 	Emoji     string `json:"emoji"`
@@ -3649,22 +4381,6 @@ func (r *MessageGetGroupMessagesResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-type MessageScheduleResponse struct {
-	Data OutboundMessagePayload `json:"data"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		Data        respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r MessageScheduleResponse) RawJSON() string { return r.JSON.raw }
-func (r *MessageScheduleResponse) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
 type MessageSendResponse struct {
 	Data OutboundMessagePayload `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -3848,75 +4564,14 @@ func (r *MessageWhatsappResponseDataFrom) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-type MessageScheduleParams struct {
-	// Receiving address (+E.164 formatted phone number or short code).
-	To string `json:"to" api:"required"`
-	// When `true`, rejects the request with error `40328` if `text` is longer than 765
-	// characters and can be encoded as GSM-7, or longer than 670 characters otherwise.
-	// This is a character limit on `text` as submitted, before smart encoding is
-	// applied, not a count of the parts the message is sent in. Not applied to MMS or
-	// to messages sent from an alphanumeric sender ID.
-	AutoDetect param.Opt[bool] `json:"auto_detect,omitzero"`
-	// Sending address (+E.164 formatted phone number, alphanumeric sender ID, or short
-	// code).
-	//
-	// **Required if sending with a phone number, short code, or alphanumeric sender
-	// ID.**
-	From param.Opt[string] `json:"from,omitzero"`
-	// Unique identifier for a messaging profile.
-	//
-	// **Required if sending via number pool or with an alphanumeric sender ID.**
-	MessagingProfileID param.Opt[string] `json:"messaging_profile_id,omitzero"`
-	// ISO 8601 formatted date indicating when to send the message - accurate up till a
-	// minute.
-	SendAt param.Opt[time.Time] `json:"send_at,omitzero" format:"date-time"`
-	// Subject of multimedia message
-	Subject param.Opt[string] `json:"subject,omitzero"`
-	// Message body (i.e., content) as a non-empty string.
-	//
-	// **Required for SMS**
-	Text param.Opt[string] `json:"text,omitzero"`
-	// If the profile this number is associated with has webhooks, use them for
-	// delivery notifications. If webhooks are also specified on the message itself,
-	// they will be attempted first, then those on the profile.
-	UseProfileWebhooks param.Opt[bool] `json:"use_profile_webhooks,omitzero"`
-	// The failover URL where webhooks related to this message will be sent if sending
-	// to the primary URL fails.
-	WebhookFailoverURL param.Opt[string] `json:"webhook_failover_url,omitzero" format:"url"`
-	// The URL where webhooks related to this message will be sent.
-	WebhookURL param.Opt[string] `json:"webhook_url,omitzero" format:"url"`
-	// A list of media URLs. The total media size must be less than 1 MB.
-	//
-	// **Required for MMS**
-	MediaURLs []string `json:"media_urls,omitzero" format:"url"`
-	// The protocol for sending the message, either SMS or MMS.
-	//
-	// Any of "SMS", "MMS".
-	Type MessageScheduleParamsType `json:"type,omitzero"`
-	paramObj
-}
-
-func (r MessageScheduleParams) MarshalJSON() (data []byte, err error) {
-	type shadow MessageScheduleParams
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageScheduleParams) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// The protocol for sending the message, either SMS or MMS.
-type MessageScheduleParamsType string
-
-const (
-	MessageScheduleParamsTypeSMS MessageScheduleParamsType = "SMS"
-	MessageScheduleParamsTypeMms MessageScheduleParamsType = "MMS"
-)
-
 type MessageSendParams struct {
 	// Receiving address (+E.164 formatted phone number or short code).
 	To string `json:"to" api:"required"`
 	// ISO 8601 formatted date indicating when to send the message - accurate up till a
 	// minute.
+	//
+	// The `send_at` timestamp must be in ISO 8601 format ending in `Z` (UTC), at least
+	// 5 minutes and no more than 5 days in the future.
 	SendAt param.Opt[time.Time] `json:"send_at,omitzero" format:"date-time"`
 	// When `true`, rejects the request with error `40328` if `text` is longer than 765
 	// characters and can be encoded as GSM-7, or longer than 670 characters otherwise.
@@ -3944,6 +4599,10 @@ type MessageSendParams struct {
 	// delivery notifications. If webhooks are also specified on the message itself,
 	// they will be attempted first, then those on the profile.
 	UseProfileWebhooks param.Opt[bool] `json:"use_profile_webhooks,omitzero"`
+	// The number of milliseconds for which the message is valid for delivery. Note:
+	// despite the field name, the value is in **milliseconds**. Defaults to 3600000 (1
+	// hour).
+	ValidityPeriodSecs param.Opt[float64] `json:"validity_period_secs,omitzero"`
 	// The failover URL where webhooks related to this message will be sent if sending
 	// to the primary URL fails.
 	WebhookFailoverURL param.Opt[string] `json:"webhook_failover_url,omitzero" format:"url"`
@@ -3958,10 +4617,13 @@ type MessageSendParams struct {
 	//
 	// Any of "auto", "gsm7", "ucs2".
 	Encoding MessageSendParamsEncoding `json:"encoding,omitzero"`
-	// A list of media URLs. The total media size must be less than 1 MB.
+	// A list of media URLs. The sum of the sizes of all `media_url`s must be no more
+	// than 5 MiB.
 	//
 	// **Required for MMS**
 	MediaURLs []string `json:"media_urls,omitzero" format:"url"`
+	// A list of user-defined tags to help organize and report on messages.
+	Tags []string `json:"tags,omitzero"`
 	// The protocol for sending the message, either SMS or MMS.
 	//
 	// Any of "SMS", "MMS".
@@ -4011,14 +4673,21 @@ type MessageSendGroupMmsParams struct {
 	// delivery notifications. If webhooks are also specified on the message itself,
 	// they will be attempted first, then those on the profile.
 	UseProfileWebhooks param.Opt[bool] `json:"use_profile_webhooks,omitzero"`
+	// The number of milliseconds for which the message is valid for delivery. Note:
+	// despite the field name, the value is in **milliseconds**. Defaults to 3600000 (1
+	// hour).
+	ValidityPeriodSecs param.Opt[float64] `json:"validity_period_secs,omitzero"`
 	// The failover URL where webhooks related to this message will be sent if sending
 	// to the primary URL fails.
 	WebhookFailoverURL param.Opt[string] `json:"webhook_failover_url,omitzero" format:"url"`
 	// The URL where webhooks related to this message will be sent.
 	WebhookURL     param.Opt[string] `json:"webhook_url,omitzero" format:"url"`
 	IdempotencyKey param.Opt[string] `header:"Idempotency-Key,omitzero" json:"-"`
-	// A list of media URLs. The total media size must be less than 1 MB.
+	// A list of media URLs. The sum of the sizes of all `media_url`s must be no more
+	// than 5 MiB.
 	MediaURLs []string `json:"media_urls,omitzero" format:"url"`
+	// A list of user-defined tags to help organize and report on messages.
+	Tags []string `json:"tags,omitzero"`
 	paramObj
 }
 
@@ -4051,6 +4720,10 @@ type MessageSendLongCodeParams struct {
 	// delivery notifications. If webhooks are also specified on the message itself,
 	// they will be attempted first, then those on the profile.
 	UseProfileWebhooks param.Opt[bool] `json:"use_profile_webhooks,omitzero"`
+	// The number of milliseconds for which the message is valid for delivery. Note:
+	// despite the field name, the value is in **milliseconds**. Defaults to 3600000 (1
+	// hour).
+	ValidityPeriodSecs param.Opt[float64] `json:"validity_period_secs,omitzero"`
 	// The failover URL where webhooks related to this message will be sent if sending
 	// to the primary URL fails.
 	WebhookFailoverURL param.Opt[string] `json:"webhook_failover_url,omitzero" format:"url"`
@@ -4065,10 +4738,13 @@ type MessageSendLongCodeParams struct {
 	//
 	// Any of "auto", "gsm7", "ucs2".
 	Encoding MessageSendLongCodeParamsEncoding `json:"encoding,omitzero"`
-	// A list of media URLs. The total media size must be less than 1 MB.
+	// A list of media URLs. The sum of the sizes of all `media_url`s must be no more
+	// than 5 MiB.
 	//
 	// **Required for MMS**
 	MediaURLs []string `json:"media_urls,omitzero" format:"url"`
+	// A list of user-defined tags to help organize and report on messages.
+	Tags []string `json:"tags,omitzero"`
 	// The protocol for sending the message, either SMS or MMS.
 	//
 	// Any of "SMS", "MMS".
@@ -4126,6 +4802,10 @@ type MessageSendNumberPoolParams struct {
 	// delivery notifications. If webhooks are also specified on the message itself,
 	// they will be attempted first, then those on the profile.
 	UseProfileWebhooks param.Opt[bool] `json:"use_profile_webhooks,omitzero"`
+	// The number of milliseconds for which the message is valid for delivery. Note:
+	// despite the field name, the value is in **milliseconds**. Defaults to 3600000 (1
+	// hour).
+	ValidityPeriodSecs param.Opt[float64] `json:"validity_period_secs,omitzero"`
 	// The failover URL where webhooks related to this message will be sent if sending
 	// to the primary URL fails.
 	WebhookFailoverURL param.Opt[string] `json:"webhook_failover_url,omitzero" format:"url"`
@@ -4140,10 +4820,13 @@ type MessageSendNumberPoolParams struct {
 	//
 	// Any of "auto", "gsm7", "ucs2".
 	Encoding MessageSendNumberPoolParamsEncoding `json:"encoding,omitzero"`
-	// A list of media URLs. The total media size must be less than 1 MB.
+	// A list of media URLs. The sum of the sizes of all `media_url`s must be no more
+	// than 5 MiB.
 	//
 	// **Required for MMS**
 	MediaURLs []string `json:"media_urls,omitzero" format:"url"`
+	// A list of user-defined tags to help organize and report on messages.
+	Tags []string `json:"tags,omitzero"`
 	// The protocol for sending the message, either SMS or MMS.
 	//
 	// Any of "SMS", "MMS".
@@ -4201,6 +4884,10 @@ type MessageSendShortCodeParams struct {
 	// delivery notifications. If webhooks are also specified on the message itself,
 	// they will be attempted first, then those on the profile.
 	UseProfileWebhooks param.Opt[bool] `json:"use_profile_webhooks,omitzero"`
+	// The number of milliseconds for which the message is valid for delivery. Note:
+	// despite the field name, the value is in **milliseconds**. Defaults to 3600000 (1
+	// hour).
+	ValidityPeriodSecs param.Opt[float64] `json:"validity_period_secs,omitzero"`
 	// The failover URL where webhooks related to this message will be sent if sending
 	// to the primary URL fails.
 	WebhookFailoverURL param.Opt[string] `json:"webhook_failover_url,omitzero" format:"url"`
@@ -4215,10 +4902,13 @@ type MessageSendShortCodeParams struct {
 	//
 	// Any of "auto", "gsm7", "ucs2".
 	Encoding MessageSendShortCodeParamsEncoding `json:"encoding,omitzero"`
-	// A list of media URLs. The total media size must be less than 1 MB.
+	// A list of media URLs. The sum of the sizes of all `media_url`s must be no more
+	// than 5 MiB.
 	//
 	// **Required for MMS**
 	MediaURLs []string `json:"media_urls,omitzero" format:"url"`
+	// A list of user-defined tags to help organize and report on messages.
+	Tags []string `json:"tags,omitzero"`
 	// The protocol for sending the message, either SMS or MMS.
 	//
 	// Any of "SMS", "MMS".
@@ -4269,8 +4959,14 @@ type MessageSendWithAlphanumericSenderParams struct {
 	// Callback URL for delivery status updates.
 	WebhookURL param.Opt[string] `json:"webhook_url,omitzero" format:"url"`
 	// If true, use the messaging profile's webhook settings.
-	UseProfileWebhooks param.Opt[bool]   `json:"use_profile_webhooks,omitzero"`
-	IdempotencyKey     param.Opt[string] `header:"Idempotency-Key,omitzero" json:"-"`
+	UseProfileWebhooks param.Opt[bool] `json:"use_profile_webhooks,omitzero"`
+	// The number of milliseconds for which the message is valid for delivery. Note:
+	// despite the field name, the value is in **milliseconds**. Defaults to 3600000 (1
+	// hour).
+	ValidityPeriodSecs param.Opt[float64] `json:"validity_period_secs,omitzero"`
+	IdempotencyKey     param.Opt[string]  `header:"Idempotency-Key,omitzero" json:"-"`
+	// A list of user-defined tags to help organize and report on messages.
+	Tags []string `json:"tags,omitzero"`
 	paramObj
 }
 
@@ -4288,10 +4984,13 @@ type MessageWhatsappParams struct {
 	// Recipient phone number in +E.164 format, or the business-scoped user ID (BSUID)
 	// of a WhatsApp user who hides their phone number, for example
 	// `US.13491208655302741918`. Authentication templates cannot be sent to a BSUID.
-	To              string                               `json:"to" api:"required"`
-	WhatsappMessage MessageWhatsappParamsWhatsappMessage `json:"whatsapp_message,omitzero" api:"required"`
+	To              string                      `json:"to" api:"required"`
+	WhatsappMessage WhatsappMessageContentParam `json:"whatsapp_message,omitzero" api:"required"`
 	// Messaging profile ID - required if the 'from' number is not SMS-enabled
 	MessagingProfileID param.Opt[string] `json:"messaging_profile_id,omitzero" format:"uuid"`
+	// The failover URL where webhooks related to this message will be sent if the
+	// primary `webhook_url` is unreachable.
+	WebhookFailoverURL param.Opt[string] `json:"webhook_failover_url,omitzero" format:"url"`
 	// The URL where webhooks related to this message will be sent.
 	WebhookURL     param.Opt[string] `json:"webhook_url,omitzero" format:"url"`
 	IdempotencyKey param.Opt[string] `header:"Idempotency-Key,omitzero" json:"-"`
@@ -4307,621 +5006,6 @@ func (r MessageWhatsappParams) MarshalJSON() (data []byte, err error) {
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *MessageWhatsappParams) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type MessageWhatsappParamsWhatsappMessage struct {
-	// custom data to return with status update
-	BizOpaqueCallbackData param.Opt[string]                               `json:"biz_opaque_callback_data,omitzero"`
-	Audio                 WhatsappMediaParam                              `json:"audio,omitzero"`
-	Contacts              []MessageWhatsappParamsWhatsappMessageContact   `json:"contacts,omitzero"`
-	Document              WhatsappMediaParam                              `json:"document,omitzero"`
-	Image                 WhatsappMediaParam                              `json:"image,omitzero"`
-	Interactive           MessageWhatsappParamsWhatsappMessageInteractive `json:"interactive,omitzero"`
-	Location              WhatsappLocationParam                           `json:"location,omitzero"`
-	Reaction              WhatsappReactionParam                           `json:"reaction,omitzero"`
-	Sticker               WhatsappMediaParam                              `json:"sticker,omitzero"`
-	// Template message object. Provide either template_id or name + language to
-	// identify the template.
-	Template MessageWhatsappParamsWhatsappMessageTemplate `json:"template,omitzero"`
-	// Text message content. Can only be sent within a 24-hour customer service window.
-	Text MessageWhatsappParamsWhatsappMessageText `json:"text,omitzero"`
-	// Any of "audio", "document", "image", "sticker", "video", "interactive",
-	// "location", "template", "reaction", "contacts", "text".
-	Type  string             `json:"type,omitzero"`
-	Video WhatsappMediaParam `json:"video,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessage) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessage
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessage) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-func init() {
-	apijson.RegisterFieldValidator[MessageWhatsappParamsWhatsappMessage](
-		"type", "audio", "document", "image", "sticker", "video", "interactive", "location", "template", "reaction", "contacts", "text",
-	)
-}
-
-type MessageWhatsappParamsWhatsappMessageContact struct {
-	Birthday  param.Opt[string]                                     `json:"birthday,omitzero"`
-	Addresses []MessageWhatsappParamsWhatsappMessageContactsAddress `json:"addresses,omitzero"`
-	Emails    []MessageWhatsappParamsWhatsappMessageContactsEmail   `json:"emails,omitzero"`
-	Name      MessageWhatsappParamsWhatsappMessageContactsName      `json:"name,omitzero"`
-	Org       MessageWhatsappParamsWhatsappMessageContactsOrg       `json:"org,omitzero"`
-	Phones    []MessageWhatsappParamsWhatsappMessageContactsPhone   `json:"phones,omitzero"`
-	URLs      []MessageWhatsappParamsWhatsappMessageContactsURL     `json:"urls,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageContact) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageContact
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageContact) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type MessageWhatsappParamsWhatsappMessageContactsAddress struct {
-	City        param.Opt[string] `json:"city,omitzero"`
-	Country     param.Opt[string] `json:"country,omitzero"`
-	CountryCode param.Opt[string] `json:"country_code,omitzero"`
-	State       param.Opt[string] `json:"state,omitzero"`
-	Street      param.Opt[string] `json:"street,omitzero"`
-	Type        param.Opt[string] `json:"type,omitzero"`
-	Zip         param.Opt[string] `json:"zip,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageContactsAddress) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageContactsAddress
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageContactsAddress) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type MessageWhatsappParamsWhatsappMessageContactsEmail struct {
-	Email param.Opt[string] `json:"email,omitzero"`
-	Type  param.Opt[string] `json:"type,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageContactsEmail) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageContactsEmail
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageContactsEmail) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// The property FormattedName is required.
-type MessageWhatsappParamsWhatsappMessageContactsName struct {
-	// contact's full name as displayed in the message
-	FormattedName string            `json:"formatted_name" api:"required"`
-	FirstName     param.Opt[string] `json:"first_name,omitzero"`
-	LastName      param.Opt[string] `json:"last_name,omitzero"`
-	MiddleName    param.Opt[string] `json:"middle_name,omitzero"`
-	Prefix        param.Opt[string] `json:"prefix,omitzero"`
-	Suffix        param.Opt[string] `json:"suffix,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageContactsName) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageContactsName
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageContactsName) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type MessageWhatsappParamsWhatsappMessageContactsOrg struct {
-	Company    param.Opt[string] `json:"company,omitzero"`
-	Department param.Opt[string] `json:"department,omitzero"`
-	Title      param.Opt[string] `json:"title,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageContactsOrg) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageContactsOrg
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageContactsOrg) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type MessageWhatsappParamsWhatsappMessageContactsPhone struct {
-	Phone param.Opt[string] `json:"phone,omitzero"`
-	Type  param.Opt[string] `json:"type,omitzero"`
-	WaID  param.Opt[string] `json:"wa_id,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageContactsPhone) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageContactsPhone
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageContactsPhone) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type MessageWhatsappParamsWhatsappMessageContactsURL struct {
-	Type param.Opt[string] `json:"type,omitzero"`
-	URL  param.Opt[string] `json:"url,omitzero" format:"url"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageContactsURL) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageContactsURL
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageContactsURL) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type MessageWhatsappParamsWhatsappMessageInteractive struct {
-	Action MessageWhatsappParamsWhatsappMessageInteractiveAction `json:"action,omitzero"`
-	Body   MessageWhatsappParamsWhatsappMessageInteractiveBody   `json:"body,omitzero"`
-	Footer MessageWhatsappParamsWhatsappMessageInteractiveFooter `json:"footer,omitzero"`
-	Header MessageWhatsappParamsWhatsappMessageInteractiveHeader `json:"header,omitzero"`
-	// Any of "cta_url", "list", "carousel", "button", "location_request_message",
-	// "flow".
-	Type string `json:"type,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageInteractive) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageInteractive
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageInteractive) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-func init() {
-	apijson.RegisterFieldValidator[MessageWhatsappParamsWhatsappMessageInteractive](
-		"type", "cta_url", "list", "carousel", "button", "location_request_message", "flow",
-	)
-}
-
-type MessageWhatsappParamsWhatsappMessageInteractiveAction struct {
-	Button            param.Opt[string]                                               `json:"button,omitzero"`
-	CatalogID         param.Opt[string]                                               `json:"catalog_id,omitzero"`
-	Mode              param.Opt[string]                                               `json:"mode,omitzero"`
-	Name              param.Opt[string]                                               `json:"name,omitzero"`
-	ProductRetailerID param.Opt[string]                                               `json:"product_retailer_id,omitzero"`
-	Buttons           []MessageWhatsappParamsWhatsappMessageInteractiveActionButton   `json:"buttons,omitzero"`
-	Cards             []MessageWhatsappParamsWhatsappMessageInteractiveActionCard     `json:"cards,omitzero"`
-	Parameters        MessageWhatsappParamsWhatsappMessageInteractiveActionParameters `json:"parameters,omitzero"`
-	Sections          []MessageWhatsappParamsWhatsappMessageInteractiveActionSection  `json:"sections,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageInteractiveAction) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageInteractiveAction
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageInteractiveAction) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type MessageWhatsappParamsWhatsappMessageInteractiveActionButton struct {
-	Reply MessageWhatsappParamsWhatsappMessageInteractiveActionButtonsReply `json:"reply,omitzero"`
-	// Any of "reply".
-	Type string `json:"type,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageInteractiveActionButton) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageInteractiveActionButton
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageInteractiveActionButton) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-func init() {
-	apijson.RegisterFieldValidator[MessageWhatsappParamsWhatsappMessageInteractiveActionButton](
-		"type", "reply",
-	)
-}
-
-type MessageWhatsappParamsWhatsappMessageInteractiveActionButtonsReply struct {
-	// unique identifier for each button, 256 character maximum
-	ID param.Opt[string] `json:"id,omitzero"`
-	// button label, 20 character maximum
-	Title param.Opt[string] `json:"title,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageInteractiveActionButtonsReply) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageInteractiveActionButtonsReply
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageInteractiveActionButtonsReply) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type MessageWhatsappParamsWhatsappMessageInteractiveActionCard struct {
-	// unique index for each card (0-9)
-	CardIndex param.Opt[int64]                                                 `json:"card_index,omitzero"`
-	Action    MessageWhatsappParamsWhatsappMessageInteractiveActionCardsAction `json:"action,omitzero"`
-	Body      MessageWhatsappParamsWhatsappMessageInteractiveActionCardsBody   `json:"body,omitzero"`
-	Header    MessageWhatsappParamsWhatsappMessageInteractiveActionCardsHeader `json:"header,omitzero"`
-	// Any of "cta_url".
-	Type string `json:"type,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageInteractiveActionCard) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageInteractiveActionCard
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageInteractiveActionCard) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-func init() {
-	apijson.RegisterFieldValidator[MessageWhatsappParamsWhatsappMessageInteractiveActionCard](
-		"type", "cta_url",
-	)
-}
-
-type MessageWhatsappParamsWhatsappMessageInteractiveActionCardsAction struct {
-	// the unique ID of the catalog
-	CatalogID param.Opt[string] `json:"catalog_id,omitzero"`
-	// the unique retailer ID of the product
-	ProductRetailerID param.Opt[string] `json:"product_retailer_id,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageInteractiveActionCardsAction) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageInteractiveActionCardsAction
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageInteractiveActionCardsAction) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type MessageWhatsappParamsWhatsappMessageInteractiveActionCardsBody struct {
-	// 160 character maximum, up to 2 line breaks
-	Text param.Opt[string] `json:"text,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageInteractiveActionCardsBody) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageInteractiveActionCardsBody
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageInteractiveActionCardsBody) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type MessageWhatsappParamsWhatsappMessageInteractiveActionCardsHeader struct {
-	Image WhatsappMediaParam `json:"image,omitzero"`
-	// Any of "image", "video".
-	Type  string             `json:"type,omitzero"`
-	Video WhatsappMediaParam `json:"video,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageInteractiveActionCardsHeader) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageInteractiveActionCardsHeader
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageInteractiveActionCardsHeader) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-func init() {
-	apijson.RegisterFieldValidator[MessageWhatsappParamsWhatsappMessageInteractiveActionCardsHeader](
-		"type", "image", "video",
-	)
-}
-
-type MessageWhatsappParamsWhatsappMessageInteractiveActionParameters struct {
-	// button label text, 20 character maximum
-	DisplayText param.Opt[string] `json:"display_text,omitzero"`
-	// text of the button that opens the flow, 1-20 characters, no emoji. Required for
-	// flow messages
-	FlowCta param.Opt[string] `json:"flow_cta,omitzero"`
-	// ID of the flow to open. Provide exactly one of flow_id or flow_name
-	FlowID param.Opt[string] `json:"flow_id,omitzero"`
-	// flow message version, must be 3. Required for flow messages
-	FlowMessageVersion param.Opt[string] `json:"flow_message_version,omitzero"`
-	// name of the flow to open. Provide exactly one of flow_id or flow_name
-	FlowName param.Opt[string] `json:"flow_name,omitzero"`
-	// business-generated identifier for the flow session. Returned in the flow
-	// response for correlation
-	FlowToken param.Opt[string] `json:"flow_token,omitzero"`
-	// button URL to load when tapped by the user
-	URL param.Opt[string] `json:"url,omitzero" format:"url"`
-	// how the flow starts. navigate opens the screen in flow_action_payload;
-	// data_exchange requests the first screen from the business's flow endpoint.
-	// Defaults to navigate
-	//
-	// Any of "navigate", "data_exchange".
-	FlowAction string `json:"flow_action,omitzero"`
-	// optional initial screen and data. When omitted, the flow opens on its first
-	// entry screen. Must be omitted when flow_action is data_exchange
-	FlowActionPayload MessageWhatsappParamsWhatsappMessageInteractiveActionParametersFlowActionPayload `json:"flow_action_payload,omitzero"`
-	// use draft to test an unpublished flow. Defaults to published
-	//
-	// Any of "draft", "published".
-	Mode string `json:"mode,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageInteractiveActionParameters) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageInteractiveActionParameters
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageInteractiveActionParameters) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-func init() {
-	apijson.RegisterFieldValidator[MessageWhatsappParamsWhatsappMessageInteractiveActionParameters](
-		"flow_action", "navigate", "data_exchange",
-	)
-	apijson.RegisterFieldValidator[MessageWhatsappParamsWhatsappMessageInteractiveActionParameters](
-		"mode", "draft", "published",
-	)
-}
-
-// optional initial screen and data. When omitted, the flow opens on its first
-// entry screen. Must be omitted when flow_action is data_exchange
-type MessageWhatsappParamsWhatsappMessageInteractiveActionParametersFlowActionPayload struct {
-	// ID of the first screen to show
-	Screen param.Opt[string] `json:"screen,omitzero"`
-	// input data for the first screen. Must be a non-empty object when provided
-	Data map[string]any `json:"data,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageInteractiveActionParametersFlowActionPayload) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageInteractiveActionParametersFlowActionPayload
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageInteractiveActionParametersFlowActionPayload) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type MessageWhatsappParamsWhatsappMessageInteractiveActionSection struct {
-	// section title, 24 character maximum
-	Title        param.Opt[string]                                                          `json:"title,omitzero"`
-	ProductItems []MessageWhatsappParamsWhatsappMessageInteractiveActionSectionsProductItem `json:"product_items,omitzero"`
-	Rows         []MessageWhatsappParamsWhatsappMessageInteractiveActionSectionsRow         `json:"rows,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageInteractiveActionSection) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageInteractiveActionSection
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageInteractiveActionSection) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type MessageWhatsappParamsWhatsappMessageInteractiveActionSectionsProductItem struct {
-	ProductRetailerID param.Opt[string] `json:"product_retailer_id,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageInteractiveActionSectionsProductItem) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageInteractiveActionSectionsProductItem
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageInteractiveActionSectionsProductItem) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type MessageWhatsappParamsWhatsappMessageInteractiveActionSectionsRow struct {
-	// arbitrary string identifying the row, 200 character maximum
-	ID param.Opt[string] `json:"id,omitzero"`
-	// row description, 72 character maximum
-	Description param.Opt[string] `json:"description,omitzero"`
-	// row title, 24 character maximum
-	Title param.Opt[string] `json:"title,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageInteractiveActionSectionsRow) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageInteractiveActionSectionsRow
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageInteractiveActionSectionsRow) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type MessageWhatsappParamsWhatsappMessageInteractiveBody struct {
-	// body text, 1024 character maximum
-	Text param.Opt[string] `json:"text,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageInteractiveBody) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageInteractiveBody
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageInteractiveBody) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type MessageWhatsappParamsWhatsappMessageInteractiveFooter struct {
-	// footer text, 60 character maximum
-	Text param.Opt[string] `json:"text,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageInteractiveFooter) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageInteractiveFooter
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageInteractiveFooter) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// The property Type is required.
-type MessageWhatsappParamsWhatsappMessageInteractiveHeader struct {
-	// header type. Required when a header is provided; the matching document, image,
-	// text, or video field must be set
-	//
-	// Any of "document", "image", "text", "video".
-	Type    string            `json:"type,omitzero" api:"required"`
-	SubText param.Opt[string] `json:"sub_text,omitzero"`
-	// header text, 60 character maximum
-	Text     param.Opt[string]  `json:"text,omitzero"`
-	Document WhatsappMediaParam `json:"document,omitzero"`
-	Image    WhatsappMediaParam `json:"image,omitzero"`
-	Video    WhatsappMediaParam `json:"video,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageInteractiveHeader) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageInteractiveHeader
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageInteractiveHeader) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-func init() {
-	apijson.RegisterFieldValidator[MessageWhatsappParamsWhatsappMessageInteractiveHeader](
-		"type", "document", "image", "text", "video",
-	)
-}
-
-// Template message object. Provide either template_id or name + language to
-// identify the template.
-type MessageWhatsappParamsWhatsappMessageTemplate struct {
-	// Template name as registered with Meta. Required unless template_id is provided.
-	Name param.Opt[string] `json:"name,omitzero"`
-	// Telnyx template ID (the id field from template list/get responses). When
-	// provided, name and language are resolved automatically.
-	TemplateID param.Opt[string] `json:"template_id,omitzero"`
-	// Template parameter values for header, body, and button components.
-	Components []MessageWhatsappParamsWhatsappMessageTemplateComponent `json:"components,omitzero"`
-	// Template language. Required unless template_id is provided.
-	Language MessageWhatsappParamsWhatsappMessageTemplateLanguage `json:"language,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageTemplate) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageTemplate
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageTemplate) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type MessageWhatsappParamsWhatsappMessageTemplateComponent struct {
-	// Button index (required for button components)
-	Index      param.Opt[int64]                                                  `json:"index,omitzero"`
-	Parameters []MessageWhatsappParamsWhatsappMessageTemplateComponentsParameter `json:"parameters,omitzero"`
-	// Any of "quick_reply", "url", "flow".
-	SubType string `json:"sub_type,omitzero"`
-	// Any of "header", "body", "button".
-	Type string `json:"type,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageTemplateComponent) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageTemplateComponent
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageTemplateComponent) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-func init() {
-	apijson.RegisterFieldValidator[MessageWhatsappParamsWhatsappMessageTemplateComponent](
-		"sub_type", "quick_reply", "url", "flow",
-	)
-	apijson.RegisterFieldValidator[MessageWhatsappParamsWhatsappMessageTemplateComponent](
-		"type", "header", "body", "button",
-	)
-}
-
-type MessageWhatsappParamsWhatsappMessageTemplateComponentsParameter struct {
-	Text param.Opt[string] `json:"text,omitzero"`
-	// Flow button parameters. Used with type action on a flow button component
-	Action MessageWhatsappParamsWhatsappMessageTemplateComponentsParametersAction `json:"action,omitzero"`
-	// Any of "text", "image", "video", "document", "currency", "date_time", "action".
-	Type string `json:"type,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageTemplateComponentsParameter) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageTemplateComponentsParameter
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageTemplateComponentsParameter) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-func init() {
-	apijson.RegisterFieldValidator[MessageWhatsappParamsWhatsappMessageTemplateComponentsParameter](
-		"type", "text", "image", "video", "document", "currency", "date_time", "action",
-	)
-}
-
-// Flow button parameters. Used with type action on a flow button component
-type MessageWhatsappParamsWhatsappMessageTemplateComponentsParametersAction struct {
-	// business-generated identifier for the flow session. Returned in the flow
-	// response for correlation
-	FlowToken param.Opt[string] `json:"flow_token,omitzero"`
-	// input data for the first screen of the flow
-	FlowActionData map[string]any `json:"flow_action_data,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageTemplateComponentsParametersAction) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageTemplateComponentsParametersAction
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageTemplateComponentsParametersAction) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// Template language. Required unless template_id is provided.
-//
-// The property Code is required.
-type MessageWhatsappParamsWhatsappMessageTemplateLanguage struct {
-	// Language code (e.g. en_US)
-	Code   string            `json:"code" api:"required"`
-	Policy param.Opt[string] `json:"policy,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageTemplateLanguage) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageTemplateLanguage
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageTemplateLanguage) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// Text message content. Can only be sent within a 24-hour customer service window.
-//
-// The property Body is required.
-type MessageWhatsappParamsWhatsappMessageText struct {
-	// The text message body.
-	Body string `json:"body" api:"required"`
-	// Whether to show a URL preview in the message.
-	PreviewURL param.Opt[bool] `json:"preview_url,omitzero"`
-	paramObj
-}
-
-func (r MessageWhatsappParamsWhatsappMessageText) MarshalJSON() (data []byte, err error) {
-	type shadow MessageWhatsappParamsWhatsappMessageText
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *MessageWhatsappParamsWhatsappMessageText) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

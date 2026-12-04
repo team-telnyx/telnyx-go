@@ -74,7 +74,7 @@ func (r *WirelessBlocklistService) Update(ctx context.Context, id string, body W
 }
 
 // Get all Wireless Blocklists belonging to the user.
-func (r *WirelessBlocklistService) List(ctx context.Context, query WirelessBlocklistListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[WirelessWirelessBlocklist], err error) {
+func (r *WirelessBlocklistService) List(ctx context.Context, query WirelessBlocklistListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[WirelessBlocklist], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
@@ -92,7 +92,7 @@ func (r *WirelessBlocklistService) List(ctx context.Context, query WirelessBlock
 }
 
 // Get all Wireless Blocklists belonging to the user.
-func (r *WirelessBlocklistService) ListAutoPaging(ctx context.Context, query WirelessBlocklistListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[WirelessWirelessBlocklist] {
+func (r *WirelessBlocklistService) ListAutoPaging(ctx context.Context, query WirelessBlocklistListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[WirelessBlocklist] {
 	return pagination.NewDefaultFlatPaginationAutoPager(r.List(ctx, query, opts...))
 }
 
@@ -111,7 +111,7 @@ func (r *WirelessBlocklistService) Delete(ctx context.Context, id string, opts .
 	return err
 }
 
-type WirelessWirelessBlocklist struct {
+type WirelessBlocklist struct {
 	// Identifies the resource.
 	ID string `json:"id" format:"uuid"`
 	// ISO 8601 formatted date-time indicating when the resource was created.
@@ -121,7 +121,7 @@ type WirelessWirelessBlocklist struct {
 	// The type of the wireless blocklist.
 	//
 	// Any of "country", "mcc", "plmn".
-	Type WirelessWirelessBlocklistType `json:"type"`
+	Type WirelessBlocklistType `json:"type"`
 	// ISO 8601 formatted date-time indicating when the resource was updated.
 	UpdatedAt string `json:"updated_at"`
 	// Values to block. The values here depend on the `type` of Wireless Blocklist.
@@ -140,22 +140,22 @@ type WirelessWirelessBlocklist struct {
 }
 
 // Returns the unmodified JSON received from the API
-func (r WirelessWirelessBlocklist) RawJSON() string { return r.JSON.raw }
-func (r *WirelessWirelessBlocklist) UnmarshalJSON(data []byte) error {
+func (r WirelessBlocklist) RawJSON() string { return r.JSON.raw }
+func (r *WirelessBlocklist) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
 // The type of the wireless blocklist.
-type WirelessWirelessBlocklistType string
+type WirelessBlocklistType string
 
 const (
-	WirelessWirelessBlocklistTypeCountry WirelessWirelessBlocklistType = "country"
-	WirelessWirelessBlocklistTypeMcc     WirelessWirelessBlocklistType = "mcc"
-	WirelessWirelessBlocklistTypePlmn    WirelessWirelessBlocklistType = "plmn"
+	WirelessBlocklistTypeCountry WirelessBlocklistType = "country"
+	WirelessBlocklistTypeMcc     WirelessBlocklistType = "mcc"
+	WirelessBlocklistTypePlmn    WirelessBlocklistType = "plmn"
 )
 
 type WirelessBlocklistNewResponse struct {
-	Data WirelessWirelessBlocklist `json:"data"`
+	Data WirelessBlocklist `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -171,7 +171,7 @@ func (r *WirelessBlocklistNewResponse) UnmarshalJSON(data []byte) error {
 }
 
 type WirelessBlocklistGetResponse struct {
-	Data WirelessWirelessBlocklist `json:"data"`
+	Data WirelessBlocklist `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -187,7 +187,7 @@ func (r *WirelessBlocklistGetResponse) UnmarshalJSON(data []byte) error {
 }
 
 type WirelessBlocklistUpdateResponse struct {
-	Data WirelessWirelessBlocklist `json:"data"`
+	Data WirelessBlocklist `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field

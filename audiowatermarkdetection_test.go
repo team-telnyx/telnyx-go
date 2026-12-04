@@ -3,8 +3,10 @@
 package telnyx_test
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"io"
 	"os"
 	"testing"
 
@@ -13,7 +15,7 @@ import (
 	"github.com/team-telnyx/telnyx-go/v4/option"
 )
 
-func TestGlobalIPAssignmentHealthGetWithOptionalParams(t *testing.T) {
+func TestAudioWatermarkDetectionNew(t *testing.T) {
 	t.Skip("Mock server tests are disabled")
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
@@ -26,15 +28,8 @@ func TestGlobalIPAssignmentHealthGetWithOptionalParams(t *testing.T) {
 		option.WithBaseURL(baseURL),
 		option.WithAPIKey("My API Key"),
 	)
-	_, err := client.GlobalIPAssignmentHealth.Get(context.TODO(), telnyx.GlobalIPAssignmentHealthGetParams{
-		Filter: telnyx.GlobalIPAssignmentHealthGetParamsFilter{
-			GlobalIPAssignmentID: telnyx.GlobalIPAssignmentHealthGetParamsFilterGlobalIPAssignmentIDUnion{
-				OfString: telnyx.String("string"),
-			},
-			GlobalIPID: telnyx.GlobalIPAssignmentHealthGetParamsFilterGlobalIPIDUnion{
-				OfString: telnyx.String("string"),
-			},
-		},
+	_, err := client.AudioWatermarkDetections.New(context.TODO(), telnyx.AudioWatermarkDetectionNewParams{
+		File: io.Reader(bytes.NewBuffer([]byte("Example data"))),
 	})
 	if err != nil {
 		var apierr *telnyx.Error

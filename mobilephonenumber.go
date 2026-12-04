@@ -336,7 +336,9 @@ type MobilePhoneNumberUpdateParams struct {
 	ConnectionID        param.Opt[string] `json:"connection_id,omitzero"`
 	CustomerReference   param.Opt[string] `json:"customer_reference,omitzero"`
 	CallerIDNameEnabled param.Opt[bool]   `json:"caller_id_name_enabled,omitzero"`
-	NoiseSuppression    param.Opt[bool]   `json:"noise_suppression,omitzero"`
+	// Enable or disable HD voice for the phone number.
+	HDVoiceEnabled   param.Opt[bool] `json:"hd_voice_enabled,omitzero"`
+	NoiseSuppression param.Opt[bool] `json:"noise_suppression,omitzero"`
 	// The call forwarding settings for this mobile phone number. Call forwarding is
 	// the same feature as on SIP trunking phone numbers.
 	CallForwarding MobilePhoneNumberUpdateParamsCallForwarding `json:"call_forwarding,omitzero"`
