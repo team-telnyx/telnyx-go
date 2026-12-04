@@ -451,6 +451,8 @@ type Client struct {
 	// Control or a WebSocket session can transcribe with one, using your own key for
 	// it, instead of a Telnyx-integrated vendor.
 	SttIntegrations SttIntegrationService
+	// Detect the Telnyx text-to-speech watermark in audio.
+	AudioWatermarkDetections AudioWatermarkDetectionService
 }
 
 // DefaultClientOptions read from the environment (TELNYX_API_KEY,
@@ -698,6 +700,7 @@ func NewClient(opts ...option.RequestOption) (r Client) {
 	r.DNSServers = NewDNSServerService(opts...)
 	r.Iam = NewIamService(opts...)
 	r.SttIntegrations = NewSttIntegrationService(opts...)
+	r.AudioWatermarkDetections = NewAudioWatermarkDetectionService(opts...)
 
 	return
 }
