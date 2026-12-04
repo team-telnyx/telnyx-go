@@ -37,6 +37,8 @@ type AIConversationService struct {
 	Messages AIConversationMessageService
 	// Manage historical AI assistant conversations
 	ConversationInsights AIConversationConversationInsightService
+	// Manage historical AI assistant conversations
+	Quality AIConversationQualityService
 }
 
 // NewAIConversationService generates a new service that applies the given options
@@ -49,6 +51,7 @@ func NewAIConversationService(opts ...option.RequestOption) (r AIConversationSer
 	r.Insights = NewAIConversationInsightService(opts...)
 	r.Messages = NewAIConversationMessageService(opts...)
 	r.ConversationInsights = NewAIConversationConversationInsightService(opts...)
+	r.Quality = NewAIConversationQualityService(opts...)
 	return
 }
 
