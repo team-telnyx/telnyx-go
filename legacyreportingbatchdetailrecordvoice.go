@@ -7,12 +7,15 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"slices"
 	"time"
 
 	"github.com/team-telnyx/telnyx-go/v4/internal/apijson"
+	"github.com/team-telnyx/telnyx-go/v4/internal/apiquery"
 	"github.com/team-telnyx/telnyx-go/v4/internal/requestconfig"
 	"github.com/team-telnyx/telnyx-go/v4/option"
+	"github.com/team-telnyx/telnyx-go/v4/packages/pagination"
 	"github.com/team-telnyx/telnyx-go/v4/packages/param"
 	"github.com/team-telnyx/telnyx-go/v4/packages/respjson"
 )
@@ -60,11 +63,26 @@ func (r *LegacyReportingBatchDetailRecordVoiceService) Get(ctx context.Context, 
 }
 
 // Retrieves all CDR report requests for the authenticated user
-func (r *LegacyReportingBatchDetailRecordVoiceService) List(ctx context.Context, opts ...option.RequestOption) (res *LegacyReportingBatchDetailRecordVoiceListResponse, err error) {
+func (r *LegacyReportingBatchDetailRecordVoiceService) List(ctx context.Context, query LegacyReportingBatchDetailRecordVoiceListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[CdrDetailedReqResponse], err error) {
+	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
+	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
 	path := "legacy/reporting/batch_detail_records/voice"
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
-	return res, err
+	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, query, &res, opts...)
+	if err != nil {
+		return nil, err
+	}
+	err = cfg.Execute()
+	if err != nil {
+		return nil, err
+	}
+	res.SetPageConfig(cfg, raw)
+	return res, nil
+}
+
+// Retrieves all CDR report requests for the authenticated user
+func (r *LegacyReportingBatchDetailRecordVoiceService) ListAutoPaging(ctx context.Context, query LegacyReportingBatchDetailRecordVoiceListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[CdrDetailedReqResponse] {
+	return pagination.NewDefaultFlatPaginationAutoPager(r.List(ctx, query, opts...))
 }
 
 // Deletes a specific CDR report request by ID
@@ -187,24 +205,6 @@ func (r *LegacyReportingBatchDetailRecordVoiceGetResponse) UnmarshalJSON(data []
 	return apijson.UnmarshalRoot(data, r)
 }
 
-type LegacyReportingBatchDetailRecordVoiceListResponse struct {
-	Data []CdrDetailedReqResponse         `json:"data"`
-	Meta BatchCsvPaginationMeta705dfa7312 `json:"meta"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		Data        respjson.Field
-		Meta        respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r LegacyReportingBatchDetailRecordVoiceListResponse) RawJSON() string { return r.JSON.raw }
-func (r *LegacyReportingBatchDetailRecordVoiceListResponse) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
 type LegacyReportingBatchDetailRecordVoiceDeleteResponse struct {
 	// Response object for CDR detailed report
 	Data CdrDetailedReqResponse `json:"data"`
@@ -286,4 +286,19 @@ func (r LegacyReportingBatchDetailRecordVoiceNewParams) MarshalJSON() (data []by
 }
 func (r *LegacyReportingBatchDetailRecordVoiceNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+type LegacyReportingBatchDetailRecordVoiceListParams struct {
+	PageNumber param.Opt[int64] `query:"page[number],omitzero" json:"-"`
+	PageSize   param.Opt[int64] `query:"page[size],omitzero" json:"-"`
+	paramObj
+}
+
+// URLQuery serializes [LegacyReportingBatchDetailRecordVoiceListParams]'s query
+// parameters as `url.Values`.
+func (r LegacyReportingBatchDetailRecordVoiceListParams) URLQuery() (v url.Values, err error) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatComma,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }
