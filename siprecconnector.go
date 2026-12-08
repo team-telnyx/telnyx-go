@@ -58,18 +58,6 @@ func (r *SiprecConnectorService) Get(ctx context.Context, connectorName string, 
 	return res, err
 }
 
-// Updates a stored SIPREC connector configuration.
-func (r *SiprecConnectorService) Update(ctx context.Context, connectorName string, body SiprecConnectorUpdateParams, opts ...option.RequestOption) (res *SiprecConnectorResponse, err error) {
-	opts = slices.Concat(r.Options, opts)
-	if connectorName == "" {
-		err = errors.New("missing required connector_name parameter")
-		return nil, err
-	}
-	path := fmt.Sprintf("siprec_connectors/%s", url.PathEscape(connectorName))
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPut, path, body, &res, opts...)
-	return res, err
-}
-
 // Deletes the stored SIPREC connector with the specified connector name.
 func (r *SiprecConnectorService) Delete(ctx context.Context, connectorName string, opts ...option.RequestOption) (err error) {
 	opts = slices.Concat(r.Options, opts)
@@ -150,25 +138,5 @@ func (r SiprecConnectorNewParams) MarshalJSON() (data []byte, err error) {
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *SiprecConnectorNewParams) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-type SiprecConnectorUpdateParams struct {
-	// Hostname/IPv4 address of the SIPREC SRS.
-	Host string `json:"host" api:"required"`
-	// Name for the SIPREC connector resource.
-	Name string `json:"name" api:"required"`
-	// Port for the SIPREC SRS.
-	Port int64 `json:"port" api:"required"`
-	// Subdomain to route the call when using Telnyx SRS (optional for non-Telnyx SRS).
-	AppSubdomain param.Opt[string] `json:"app_subdomain,omitzero"`
-	paramObj
-}
-
-func (r SiprecConnectorUpdateParams) MarshalJSON() (data []byte, err error) {
-	type shadow SiprecConnectorUpdateParams
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *SiprecConnectorUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }

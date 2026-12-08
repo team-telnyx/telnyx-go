@@ -190,31 +190,15 @@ func (r *PortingOrderService) GetLoaTemplate(ctx context.Context, id string, que
 
 // Returns a list of all requirements based on country/number type for this porting
 // order.
-func (r *PortingOrderService) GetRequirements(ctx context.Context, id string, query PortingOrderGetRequirementsParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[PortingOrderGetRequirementsResponse], err error) {
-	var raw *http.Response
+func (r *PortingOrderService) GetRequirements(ctx context.Context, id string, query PortingOrderGetRequirementsParams, opts ...option.RequestOption) (res *PortingOrderGetRequirementsResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
-	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
 	if id == "" {
 		err = errors.New("missing required id parameter")
 		return nil, err
 	}
 	path := fmt.Sprintf("porting_orders/%s/requirements", id)
-	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, query, &res, opts...)
-	if err != nil {
-		return nil, err
-	}
-	err = cfg.Execute()
-	if err != nil {
-		return nil, err
-	}
-	res.SetPageConfig(cfg, raw)
-	return res, nil
-}
-
-// Returns a list of all requirements based on country/number type for this porting
-// order.
-func (r *PortingOrderService) GetRequirementsAutoPaging(ctx context.Context, id string, query PortingOrderGetRequirementsParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[PortingOrderGetRequirementsResponse] {
-	return pagination.NewDefaultFlatPaginationAutoPager(r.GetRequirements(ctx, id, query, opts...))
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, &res, opts...)
+	return res, err
 }
 
 // Retrieve the associated V1 sub_request_id and port_request_id
@@ -783,19 +767,37 @@ func (r *PortingOrderPhoneNumberConfigurationParam) UnmarshalJSON(data []byte) e
 type PortingOrderRequirement struct {
 	// Type of value expected on field_value field
 	//
-	// Any of "document".
+	// Any of "document", "textual", "action".
 	FieldType PortingOrderRequirementFieldType `json:"field_type"`
-	// identifies the document that satisfies this requirement
-	FieldValue string `json:"field_value"`
+	// Satisfying value for this requirement: the associated document's ID for document
+	// requirements, the caller-provided text (for example an account number) for
+	// textual requirements, or null for action requirements. Null, empty, or
+	// whitespace-only while the requirement is missing.
+	FieldValue string `json:"field_value" api:"nullable"`
+	// True when a required requirement is still in requirement-info-pending status
+	// with no usable field value (null, empty, or whitespace-only). Bypassed
+	// requirements (required: false) are never missing.
+	Missing bool `json:"missing"`
 	// Identifies the type of the resource.
 	RecordType string `json:"record_type"`
+	// Whether the requirement must be satisfied before the porting order can be
+	// submitted.
+	Required bool `json:"required"`
+	// Status of the requirement
+	//
+	// Any of "requirement-info-pending", "requirement-info-under-review",
+	// "requirement-info-exception", "approved".
+	RequirementStatus PortingOrderRequirementRequirementStatus `json:"requirement_status"`
 	// Identifies the requirement type that meets this requirement
 	RequirementTypeID string `json:"requirement_type_id"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		FieldType         respjson.Field
 		FieldValue        respjson.Field
+		Missing           respjson.Field
 		RecordType        respjson.Field
+		Required          respjson.Field
+		RequirementStatus respjson.Field
 		RequirementTypeID respjson.Field
 		ExtraFields       map[string]respjson.Field
 		raw               string
@@ -813,6 +815,18 @@ type PortingOrderRequirementFieldType string
 
 const (
 	PortingOrderRequirementFieldTypeDocument PortingOrderRequirementFieldType = "document"
+	PortingOrderRequirementFieldTypeTextual  PortingOrderRequirementFieldType = "textual"
+	PortingOrderRequirementFieldTypeAction   PortingOrderRequirementFieldType = "action"
+)
+
+// Status of the requirement
+type PortingOrderRequirementRequirementStatus string
+
+const (
+	PortingOrderRequirementRequirementStatusRequirementInfoPending     PortingOrderRequirementRequirementStatus = "requirement-info-pending"
+	PortingOrderRequirementRequirementStatusRequirementInfoUnderReview PortingOrderRequirementRequirementStatus = "requirement-info-under-review"
+	PortingOrderRequirementRequirementStatusRequirementInfoException   PortingOrderRequirementRequirementStatus = "requirement-info-exception"
+	PortingOrderRequirementRequirementStatusApproved                   PortingOrderRequirementRequirementStatus = "approved"
 )
 
 // A port can be either 'full' or 'partial'. When type is 'full' the other
@@ -1097,27 +1111,14 @@ func (r *PortingOrderGetExceptionTypesResponse) UnmarshalJSON(data []byte) error
 }
 
 type PortingOrderGetRequirementsResponse struct {
-	// Type of value expected on field_value field
-	//
-	// Any of "document", "textual".
-	FieldType PortingOrderGetRequirementsResponseFieldType `json:"field_type"`
-	// Identifies the document that satisfies this requirement
-	FieldValue string `json:"field_value"`
-	// Identifies the type of the resource.
-	RecordType string `json:"record_type"`
-	// Status of the requirement
-	RequirementStatus string `json:"requirement_status"`
-	// Identifies the requirement type that meets this requirement
-	RequirementType PortingOrderGetRequirementsResponseRequirementType `json:"requirement_type"`
+	Data []PortingOrderGetRequirementsResponseData `json:"data"`
+	Meta PortingOrderGetRequirementsResponseMeta   `json:"meta"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		FieldType         respjson.Field
-		FieldValue        respjson.Field
-		RecordType        respjson.Field
-		RequirementStatus respjson.Field
-		RequirementType   respjson.Field
-		ExtraFields       map[string]respjson.Field
-		raw               string
+		Data        respjson.Field
+		Meta        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
 	} `json:"-"`
 }
 
@@ -1127,16 +1128,54 @@ func (r *PortingOrderGetRequirementsResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Type of value expected on field_value field
-type PortingOrderGetRequirementsResponseFieldType string
+type PortingOrderGetRequirementsResponseData struct {
+	// Type of value expected on field_value field
+	//
+	// Any of "document", "textual", "action".
+	FieldType string `json:"field_type"`
+	// Satisfying value for this requirement: the associated document's ID for document
+	// requirements, the caller-provided text (for example an account number) for
+	// textual requirements, or null for action requirements. Null, empty, or
+	// whitespace-only while the requirement is missing.
+	FieldValue string `json:"field_value" api:"nullable"`
+	// True when a required requirement is still in requirement-info-pending status
+	// with no usable field value (null, empty, or whitespace-only). Bypassed
+	// requirements (required: false) are never missing.
+	Missing bool `json:"missing"`
+	// Identifies the type of the resource.
+	RecordType string `json:"record_type"`
+	// Whether the requirement must be satisfied before the porting order can be
+	// submitted.
+	Required bool `json:"required"`
+	// Status of the requirement
+	//
+	// Any of "requirement-info-pending", "requirement-info-under-review",
+	// "requirement-info-exception", "approved".
+	RequirementStatus string `json:"requirement_status"`
+	// Identifies the requirement type that meets this requirement
+	RequirementType PortingOrderGetRequirementsResponseDataRequirementType `json:"requirement_type"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		FieldType         respjson.Field
+		FieldValue        respjson.Field
+		Missing           respjson.Field
+		RecordType        respjson.Field
+		Required          respjson.Field
+		RequirementStatus respjson.Field
+		RequirementType   respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
 
-const (
-	PortingOrderGetRequirementsResponseFieldTypeDocument PortingOrderGetRequirementsResponseFieldType = "document"
-	PortingOrderGetRequirementsResponseFieldTypeTextual  PortingOrderGetRequirementsResponseFieldType = "textual"
-)
+// Returns the unmodified JSON received from the API
+func (r PortingOrderGetRequirementsResponseData) RawJSON() string { return r.JSON.raw }
+func (r *PortingOrderGetRequirementsResponseData) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 // Identifies the requirement type that meets this requirement
-type PortingOrderGetRequirementsResponseRequirementType struct {
+type PortingOrderGetRequirementsResponseDataRequirementType struct {
 	// Identifies the requirement type
 	ID string `json:"id"`
 	// The acceptance criteria for the requirement type
@@ -1163,8 +1202,29 @@ type PortingOrderGetRequirementsResponseRequirementType struct {
 }
 
 // Returns the unmodified JSON received from the API
-func (r PortingOrderGetRequirementsResponseRequirementType) RawJSON() string { return r.JSON.raw }
-func (r *PortingOrderGetRequirementsResponseRequirementType) UnmarshalJSON(data []byte) error {
+func (r PortingOrderGetRequirementsResponseDataRequirementType) RawJSON() string { return r.JSON.raw }
+func (r *PortingOrderGetRequirementsResponseDataRequirementType) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type PortingOrderGetRequirementsResponseMeta struct {
+	// Requirement type IDs from the full (unpaginated) requirement list for this
+	// porting order that are currently missing a value: required requirements still in
+	// requirement-info-pending status with no usable field value (null, empty, or
+	// whitespace-only). Bypassed requirements (required: false) are never included.
+	MissingRequirementTypeIDs []string `json:"missing_requirement_type_ids" format:"uuid"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		MissingRequirementTypeIDs respjson.Field
+		ExtraFields               map[string]respjson.Field
+		raw                       string
+	} `json:"-"`
+	PaginationMeta
+}
+
+// Returns the unmodified JSON received from the API
+func (r PortingOrderGetRequirementsResponseMeta) RawJSON() string { return r.JSON.raw }
+func (r *PortingOrderGetRequirementsResponseMeta) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

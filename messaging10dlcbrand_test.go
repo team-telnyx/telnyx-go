@@ -27,13 +27,17 @@ func TestMessaging10dlcBrandNewWithOptionalParams(t *testing.T) {
 		option.WithAPIKey("My API Key"),
 	)
 	_, err := client.Messaging10dlc.Brand.New(context.TODO(), telnyx.Messaging10dlcBrandNewParams{
+		City:                 "New York",
 		Country:              "US",
 		DisplayName:          "ABC Mobile",
 		Email:                "email",
 		EntityType:           telnyx.EntityTypePrivateProfit,
+		Phone:                "+12024567890",
+		PostalCode:           "10001",
+		State:                "NY",
+		Street:               "123",
 		Vertical:             telnyx.VerticalTechnology,
 		BusinessContactEmail: telnyx.String("name@example.com"),
-		City:                 telnyx.String("New York"),
 		CompanyName:          telnyx.String("ABC Inc."),
 		Ein:                  telnyx.String("111111111"),
 		FirstName:            telnyx.String("John"),
@@ -42,12 +46,8 @@ func TestMessaging10dlcBrandNewWithOptionalParams(t *testing.T) {
 		LastName:             telnyx.String("Smith"),
 		MobilePhone:          telnyx.String("+12024567890"),
 		Mock:                 telnyx.Bool(true),
-		Phone:                telnyx.String("+12024567890"),
-		PostalCode:           telnyx.String("10001"),
-		State:                telnyx.String("NY"),
 		StockExchange:        telnyx.StockExchangeNasdaq,
 		StockSymbol:          telnyx.String("ABC"),
-		Street:               telnyx.String("123"),
 		WebhookFailoverURL:   telnyx.String("https://webhook.com/9010a453-4df8-4be6-a551-1070892888d6"),
 		WebhookURL:           telnyx.String("https://webhook.com/67ea78a8-9f32-4d04-b62d-f9502e8e5f93"),
 		Website:              telnyx.String("http://www.abcmobile.com"),
@@ -101,17 +101,16 @@ func TestMessaging10dlcBrandUpdateWithOptionalParams(t *testing.T) {
 		context.TODO(),
 		"brandId",
 		telnyx.Messaging10dlcBrandUpdateParams{
-			Country:              "US",
-			DisplayName:          "ABC Mobile",
-			Email:                "email",
-			EntityType:           telnyx.EntityTypePrivateProfit,
-			Vertical:             telnyx.VerticalTechnology,
 			AltBusinessID:        telnyx.String("altBusinessId"),
 			AltBusinessIDType:    telnyx.AltBusinessIDTypeNone,
 			BusinessContactEmail: telnyx.String("name@example.com"),
 			City:                 telnyx.String("New York"),
 			CompanyName:          telnyx.String("ABC Inc."),
+			Country:              telnyx.String("US"),
+			DisplayName:          telnyx.String("ABC Mobile"),
 			Ein:                  telnyx.String("111111111"),
+			Email:                telnyx.String("email"),
+			EntityType:           telnyx.EntityTypePrivateProfit,
 			FirstName:            telnyx.String("John"),
 			IdentityStatus:       telnyx.BrandIdentityStatusVerified,
 			IPAddress:            telnyx.String("ipAddress"),
@@ -123,6 +122,7 @@ func TestMessaging10dlcBrandUpdateWithOptionalParams(t *testing.T) {
 			StockExchange:        telnyx.StockExchangeNasdaq,
 			StockSymbol:          telnyx.String("ABC"),
 			Street:               telnyx.String("123"),
+			Vertical:             telnyx.VerticalTechnology,
 			WebhookFailoverURL:   telnyx.String("https://webhook.com/9010a453-4df8-4be6-a551-1070892888d6"),
 			WebhookURL:           telnyx.String("https://webhook.com/67ea78a8-9f32-4d04-b62d-f9502e8e5f93"),
 			Website:              telnyx.String("http://www.abcmobile.com"),
@@ -236,29 +236,6 @@ func TestMessaging10dlcBrandGetSMSOtpByReferenceWithOptionalParams(t *testing.T)
 			BrandID: telnyx.String("B123ABC"),
 		},
 	)
-	if err != nil {
-		var apierr *telnyx.Error
-		if errors.As(err, &apierr) {
-			t.Log(string(apierr.DumpRequest(true)))
-		}
-		t.Fatalf("err should be nil: %s", err.Error())
-	}
-}
-
-func TestMessaging10dlcBrandResend2faEmail(t *testing.T) {
-	t.Skip("Mock server tests are disabled")
-	baseURL := "http://localhost:4010"
-	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
-		baseURL = envURL
-	}
-	if !testutil.CheckTestServer(t, baseURL) {
-		return
-	}
-	client := telnyx.NewClient(
-		option.WithBaseURL(baseURL),
-		option.WithAPIKey("My API Key"),
-	)
-	err := client.Messaging10dlc.Brand.Resend2faEmail(context.TODO(), "brandId")
 	if err != nil {
 		var apierr *telnyx.Error
 		if errors.As(err, &apierr) {

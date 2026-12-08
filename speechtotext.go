@@ -72,14 +72,14 @@ func (r *SpeechToTextService) ListProviders(ctx context.Context, query SpeechToT
 // `Authorization: Bearer <API_KEY>` header.
 //
 // Supported engines: `Azure`, `Deepgram`, `Google`, `Telnyx`, `xAI`,
-// `Speechmatics`, `Soniox`, `Parakeet`, `Humain`, `Reson8`, `Cohere`.
+// `Speechmatics`, `Soniox`, `Parakeet`, `Humain`, `Reson8`, `Cohere`, `FishAudio`.
 //
 // **Connection flow:**
 //
 //  1. Open WebSocket with query parameters specifying engine, input format, and
 //     language.
-//  2. Send binary audio frames (mp3, wav, linear16, or linear32 format, per
-//     `input_format`).
+//  2. Send binary audio frames (mp3, wav, linear16, linear32, mulaw, or alaw
+//     format, per `input_format`).
 //  3. Receive JSON transcript frames with `transcript`, `is_final`, and
 //     `confidence` fields.
 //  4. Close connection when done.
@@ -258,6 +258,7 @@ const (
 	SpeechToTextListProvidersParamsProviderParakeet     SpeechToTextListProvidersParamsProvider = "parakeet"
 	SpeechToTextListProvidersParamsProviderHumain       SpeechToTextListProvidersParamsProvider = "humain"
 	SpeechToTextListProvidersParamsProviderReson8       SpeechToTextListProvidersParamsProvider = "reson8"
+	SpeechToTextListProvidersParamsProviderFish         SpeechToTextListProvidersParamsProvider = "fish"
 	SpeechToTextListProvidersParamsProviderCohere       SpeechToTextListProvidersParamsProvider = "cohere"
 	SpeechToTextListProvidersParamsProviderAzure        SpeechToTextListProvidersParamsProvider = "azure"
 	SpeechToTextListProvidersParamsProviderOpenAI       SpeechToTextListProvidersParamsProvider = "openai"
@@ -266,14 +267,16 @@ const (
 )
 
 type SpeechToTextGetTranscriptionParams struct {
-	// The format of input audio stream.
+	// The format of input audio stream. Supported formats vary by engine and model;
+	// `mulaw` and `alaw` are raw telephony encodings and need `sample_rate`. See
+	// [Audio formats](https://developers.telnyx.com/docs/voice/stt/websocket-streaming/parameters/audio-formats).
 	//
-	// Any of "mp3", "wav", "linear16", "linear32".
+	// Any of "mp3", "wav", "linear16", "linear32", "mulaw", "alaw".
 	InputFormat SpeechToTextGetTranscriptionParamsInputFormat `query:"input_format,omitzero" api:"required" json:"-"`
 	// The transcription engine to use for processing the audio stream.
 	//
 	// Any of "Azure", "Deepgram", "Google", "Telnyx", "xAI", "Speechmatics", "Soniox",
-	// "Parakeet", "Humain", "Reson8", "Cohere".
+	// "Parakeet", "Humain", "Reson8", "Cohere", "FishAudio".
 	TranscriptionEngine SpeechToTextGetTranscriptionParamsTranscriptionEngine `query:"transcription_engine,omitzero" api:"required" json:"-"`
 	// Silence duration (in milliseconds) that triggers end-of-speech detection. When
 	// set, the engine uses this value to determine when a speaker has stopped talking.
@@ -315,7 +318,7 @@ type SpeechToTextGetTranscriptionParams struct {
 	// "openai/whisper-large-v3-turbo", "xai/grok-stt", "speechmatics/standard",
 	// "speechmatics/linden-1", "soniox/stt-rt-v4", "soniox/stt-rt-v6",
 	// "nvidia/parakeet-v3", "omi-health/omi-med-stt-v1", "humain/realtime",
-	// "reson8/turns", "cohere/ar-stt".
+	// "reson8/turns", "fish/transcribe-stream-2", "cohere/ar-stt".
 	Model SpeechToTextGetTranscriptionParamsModel `query:"model,omitzero" json:"-"`
 	paramObj
 }
@@ -329,7 +332,9 @@ func (r SpeechToTextGetTranscriptionParams) URLQuery() (v url.Values, err error)
 	})
 }
 
-// The format of input audio stream.
+// The format of input audio stream. Supported formats vary by engine and model;
+// `mulaw` and `alaw` are raw telephony encodings and need `sample_rate`. See
+// [Audio formats](https://developers.telnyx.com/docs/voice/stt/websocket-streaming/parameters/audio-formats).
 type SpeechToTextGetTranscriptionParamsInputFormat string
 
 const (
@@ -337,6 +342,8 @@ const (
 	SpeechToTextGetTranscriptionParamsInputFormatWav      SpeechToTextGetTranscriptionParamsInputFormat = "wav"
 	SpeechToTextGetTranscriptionParamsInputFormatLinear16 SpeechToTextGetTranscriptionParamsInputFormat = "linear16"
 	SpeechToTextGetTranscriptionParamsInputFormatLinear32 SpeechToTextGetTranscriptionParamsInputFormat = "linear32"
+	SpeechToTextGetTranscriptionParamsInputFormatMulaw    SpeechToTextGetTranscriptionParamsInputFormat = "mulaw"
+	SpeechToTextGetTranscriptionParamsInputFormatAlaw     SpeechToTextGetTranscriptionParamsInputFormat = "alaw"
 )
 
 // The transcription engine to use for processing the audio stream.
@@ -354,6 +361,7 @@ const (
 	SpeechToTextGetTranscriptionParamsTranscriptionEngineHumain       SpeechToTextGetTranscriptionParamsTranscriptionEngine = "Humain"
 	SpeechToTextGetTranscriptionParamsTranscriptionEngineReson8       SpeechToTextGetTranscriptionParamsTranscriptionEngine = "Reson8"
 	SpeechToTextGetTranscriptionParamsTranscriptionEngineCohere       SpeechToTextGetTranscriptionParamsTranscriptionEngine = "Cohere"
+	SpeechToTextGetTranscriptionParamsTranscriptionEngineFishAudio    SpeechToTextGetTranscriptionParamsTranscriptionEngine = "FishAudio"
 )
 
 // The specific model to use within the selected transcription engine.
@@ -382,5 +390,6 @@ const (
 	SpeechToTextGetTranscriptionParamsModelOmiHealthOmiMedSttV1      SpeechToTextGetTranscriptionParamsModel = "omi-health/omi-med-stt-v1"
 	SpeechToTextGetTranscriptionParamsModelHumainRealtime            SpeechToTextGetTranscriptionParamsModel = "humain/realtime"
 	SpeechToTextGetTranscriptionParamsModelReson8Turns               SpeechToTextGetTranscriptionParamsModel = "reson8/turns"
+	SpeechToTextGetTranscriptionParamsModelFishTranscribeStream2     SpeechToTextGetTranscriptionParamsModel = "fish/transcribe-stream-2"
 	SpeechToTextGetTranscriptionParamsModelCohereArStt               SpeechToTextGetTranscriptionParamsModel = "cohere/ar-stt"
 )

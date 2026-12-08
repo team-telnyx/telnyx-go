@@ -142,27 +142,30 @@ func (r *TextToSpeechListVoicesResponse) UnmarshalJSON(data []byte) error {
 
 // A voice available for text-to-speech synthesis.
 type TextToSpeechListVoicesResponseVoice struct {
+	// Voice identifier.
+	ID string `json:"id"`
+	// Accent label, e.g. `New Zealand`, `American`, `British`. Omitted when unknown.
+	Accent string `json:"accent"`
 	// Voice gender.
 	Gender string `json:"gender"`
 	// Whether this voice runs on Telnyx-hosted infrastructure (`true`) or is provided
 	// by a third-party vendor (`false`).
 	Hosted bool `json:"hosted"`
-	// Language code.
+	// Language or locale code, e.g. `en`, `en-US`, `en-NZ`, `hi-IN`.
 	Language string `json:"language"`
 	// Voice name.
 	Name string `json:"name"`
 	// The TTS provider.
 	Provider string `json:"provider"`
-	// Voice identifier.
-	VoiceID string `json:"voice_id"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		ID          respjson.Field
+		Accent      respjson.Field
 		Gender      respjson.Field
 		Hosted      respjson.Field
 		Language    respjson.Field
 		Name        respjson.Field
 		Provider    respjson.Field
-		VoiceID     respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
