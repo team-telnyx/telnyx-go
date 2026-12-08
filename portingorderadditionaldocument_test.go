@@ -31,11 +31,11 @@ func TestPortingOrderAdditionalDocumentNewWithOptionalParams(t *testing.T) {
 		"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
 		telnyx.PortingOrderAdditionalDocumentNewParams{
 			AdditionalDocuments: []telnyx.PortingOrderAdditionalDocumentNewParamsAdditionalDocument{{
-				DocumentID:   telnyx.String("22771a52-c43a-4539-80db-9dd9ec36e237"),
-				DocumentType: "loa",
-			}, {
-				DocumentID:   telnyx.String("d91474e6-4ebc-4ec1-b379-c596eeb405d6"),
+				DocumentID:   telnyx.String("40bc547a-7f96-4cd5-926a-da4842671e88"),
 				DocumentType: "invoice",
+			}, {
+				DocumentID:   telnyx.String("c1a2b3d4-0000-4000-8000-000000000001"),
+				DocumentType: "loa",
 			}},
 		},
 	)

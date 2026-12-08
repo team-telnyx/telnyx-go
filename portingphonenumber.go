@@ -104,7 +104,7 @@ type PortingPhoneNumber struct {
 	// The current status of the porting order
 	//
 	// Any of "draft", "in-process", "submitted", "exception", "foc-date-confirmed",
-	// "cancel-pending", "ported", "cancelled".
+	// "activation-in-progress", "cancel-pending", "ported", "cancelled".
 	PortingOrderStatus PortingPhoneNumberPortingOrderStatus `json:"porting_order_status"`
 	// Identifies the type of the resource.
 	RecordType string `json:"record_type"`
@@ -166,14 +166,15 @@ const (
 type PortingPhoneNumberPortingOrderStatus string
 
 const (
-	PortingPhoneNumberPortingOrderStatusDraft            PortingPhoneNumberPortingOrderStatus = "draft"
-	PortingPhoneNumberPortingOrderStatusInProcess        PortingPhoneNumberPortingOrderStatus = "in-process"
-	PortingPhoneNumberPortingOrderStatusSubmitted        PortingPhoneNumberPortingOrderStatus = "submitted"
-	PortingPhoneNumberPortingOrderStatusException        PortingPhoneNumberPortingOrderStatus = "exception"
-	PortingPhoneNumberPortingOrderStatusFocDateConfirmed PortingPhoneNumberPortingOrderStatus = "foc-date-confirmed"
-	PortingPhoneNumberPortingOrderStatusCancelPending    PortingPhoneNumberPortingOrderStatus = "cancel-pending"
-	PortingPhoneNumberPortingOrderStatusPorted           PortingPhoneNumberPortingOrderStatus = "ported"
-	PortingPhoneNumberPortingOrderStatusCancelled        PortingPhoneNumberPortingOrderStatus = "cancelled"
+	PortingPhoneNumberPortingOrderStatusDraft                PortingPhoneNumberPortingOrderStatus = "draft"
+	PortingPhoneNumberPortingOrderStatusInProcess            PortingPhoneNumberPortingOrderStatus = "in-process"
+	PortingPhoneNumberPortingOrderStatusSubmitted            PortingPhoneNumberPortingOrderStatus = "submitted"
+	PortingPhoneNumberPortingOrderStatusException            PortingPhoneNumberPortingOrderStatus = "exception"
+	PortingPhoneNumberPortingOrderStatusFocDateConfirmed     PortingPhoneNumberPortingOrderStatus = "foc-date-confirmed"
+	PortingPhoneNumberPortingOrderStatusActivationInProgress PortingPhoneNumberPortingOrderStatus = "activation-in-progress"
+	PortingPhoneNumberPortingOrderStatusCancelPending        PortingPhoneNumberPortingOrderStatus = "cancel-pending"
+	PortingPhoneNumberPortingOrderStatusPorted               PortingPhoneNumberPortingOrderStatus = "ported"
+	PortingPhoneNumberPortingOrderStatusCancelled            PortingPhoneNumberPortingOrderStatus = "cancelled"
 )
 
 // The current status of the requirements in a INTL porting order

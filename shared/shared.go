@@ -1066,7 +1066,7 @@ type PortingOrderStatus struct {
 	// The current status of the porting order
 	//
 	// Any of "draft", "in-process", "submitted", "exception", "foc-date-confirmed",
-	// "ported", "cancelled", "cancel-pending".
+	// "activation-in-progress", "ported", "cancelled", "cancel-pending".
 	Value PortingOrderStatusValue `json:"value"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1137,7 +1137,7 @@ type PortingOrderStatusDetailsRemediation struct {
 	Fields []string `json:"fields" api:"required"`
 	// The document to (re)upload, when applicable
 	//
-	// Any of "loa", "invoice", "null".
+	// Any of "loa", "invoice".
 	RequiredDocument string `json:"required_document" api:"required"`
 	// Whether resubmission or polling alone can unblock the order
 	Retryable bool `json:"retryable" api:"required"`
@@ -1162,14 +1162,15 @@ func (r *PortingOrderStatusDetailsRemediation) UnmarshalJSON(data []byte) error 
 type PortingOrderStatusValue string
 
 const (
-	PortingOrderStatusValueDraft            PortingOrderStatusValue = "draft"
-	PortingOrderStatusValueInProcess        PortingOrderStatusValue = "in-process"
-	PortingOrderStatusValueSubmitted        PortingOrderStatusValue = "submitted"
-	PortingOrderStatusValueException        PortingOrderStatusValue = "exception"
-	PortingOrderStatusValueFocDateConfirmed PortingOrderStatusValue = "foc-date-confirmed"
-	PortingOrderStatusValuePorted           PortingOrderStatusValue = "ported"
-	PortingOrderStatusValueCancelled        PortingOrderStatusValue = "cancelled"
-	PortingOrderStatusValueCancelPending    PortingOrderStatusValue = "cancel-pending"
+	PortingOrderStatusValueDraft                PortingOrderStatusValue = "draft"
+	PortingOrderStatusValueInProcess            PortingOrderStatusValue = "in-process"
+	PortingOrderStatusValueSubmitted            PortingOrderStatusValue = "submitted"
+	PortingOrderStatusValueException            PortingOrderStatusValue = "exception"
+	PortingOrderStatusValueFocDateConfirmed     PortingOrderStatusValue = "foc-date-confirmed"
+	PortingOrderStatusValueActivationInProgress PortingOrderStatusValue = "activation-in-progress"
+	PortingOrderStatusValuePorted               PortingOrderStatusValue = "ported"
+	PortingOrderStatusValueCancelled            PortingOrderStatusValue = "cancelled"
+	PortingOrderStatusValueCancelPending        PortingOrderStatusValue = "cancel-pending"
 )
 
 type PortingOrdersExceptionType struct {
@@ -1268,7 +1269,7 @@ type PortingOrdersExceptionTypeRemediation struct {
 	Fields []string `json:"fields" api:"required"`
 	// The document to (re)upload, when applicable
 	//
-	// Any of "loa", "invoice", "null".
+	// Any of "loa", "invoice".
 	RequiredDocument string `json:"required_document" api:"required"`
 	// Whether resubmission or polling alone can unblock the order
 	Retryable bool `json:"retryable" api:"required"`

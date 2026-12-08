@@ -544,6 +544,9 @@ const PortingOrderStatusValueException = shared.PortingOrderStatusValueException
 // Equals "foc-date-confirmed"
 const PortingOrderStatusValueFocDateConfirmed = shared.PortingOrderStatusValueFocDateConfirmed
 
+// Equals "activation-in-progress"
+const PortingOrderStatusValueActivationInProgress = shared.PortingOrderStatusValueActivationInProgress
+
 // Equals "ported"
 const PortingOrderStatusValuePorted = shared.PortingOrderStatusValuePorted
 
