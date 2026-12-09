@@ -954,6 +954,9 @@ type PhoneNumberWithMessagingSettings struct {
 	RecordType PhoneNumberWithMessagingSettingsRecordType `json:"record_type"`
 	// Tags associated with this phone number.
 	Tags []string `json:"tags"`
+	// If true, one can send test messages from this number to the verified phone
+	// number without campaign registration
+	TestMode bool `json:"test_mode"`
 	// The messaging traffic or use case for which the number is currently configured.
 	TrafficType string `json:"traffic_type"`
 	// The type of the phone number
@@ -977,6 +980,7 @@ type PhoneNumberWithMessagingSettings struct {
 		PhoneNumber               respjson.Field
 		RecordType                respjson.Field
 		Tags                      respjson.Field
+		TestMode                  respjson.Field
 		TrafficType               respjson.Field
 		Type                      respjson.Field
 		UpdatedAt                 respjson.Field
@@ -1062,7 +1066,7 @@ type PortingOrderStatus struct {
 	// The current status of the porting order
 	//
 	// Any of "draft", "in-process", "submitted", "exception", "foc-date-confirmed",
-	// "ported", "cancelled", "cancel-pending".
+	// "activation-in-progress", "ported", "cancelled", "cancel-pending".
 	Value PortingOrderStatusValue `json:"value"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
@@ -1133,7 +1137,7 @@ type PortingOrderStatusDetailsRemediation struct {
 	Fields []string `json:"fields" api:"required"`
 	// The document to (re)upload, when applicable
 	//
-	// Any of "loa", "invoice", "null".
+	// Any of "loa", "invoice".
 	RequiredDocument string `json:"required_document" api:"required"`
 	// Whether resubmission or polling alone can unblock the order
 	Retryable bool `json:"retryable" api:"required"`
@@ -1158,14 +1162,15 @@ func (r *PortingOrderStatusDetailsRemediation) UnmarshalJSON(data []byte) error 
 type PortingOrderStatusValue string
 
 const (
-	PortingOrderStatusValueDraft            PortingOrderStatusValue = "draft"
-	PortingOrderStatusValueInProcess        PortingOrderStatusValue = "in-process"
-	PortingOrderStatusValueSubmitted        PortingOrderStatusValue = "submitted"
-	PortingOrderStatusValueException        PortingOrderStatusValue = "exception"
-	PortingOrderStatusValueFocDateConfirmed PortingOrderStatusValue = "foc-date-confirmed"
-	PortingOrderStatusValuePorted           PortingOrderStatusValue = "ported"
-	PortingOrderStatusValueCancelled        PortingOrderStatusValue = "cancelled"
-	PortingOrderStatusValueCancelPending    PortingOrderStatusValue = "cancel-pending"
+	PortingOrderStatusValueDraft                PortingOrderStatusValue = "draft"
+	PortingOrderStatusValueInProcess            PortingOrderStatusValue = "in-process"
+	PortingOrderStatusValueSubmitted            PortingOrderStatusValue = "submitted"
+	PortingOrderStatusValueException            PortingOrderStatusValue = "exception"
+	PortingOrderStatusValueFocDateConfirmed     PortingOrderStatusValue = "foc-date-confirmed"
+	PortingOrderStatusValueActivationInProgress PortingOrderStatusValue = "activation-in-progress"
+	PortingOrderStatusValuePorted               PortingOrderStatusValue = "ported"
+	PortingOrderStatusValueCancelled            PortingOrderStatusValue = "cancelled"
+	PortingOrderStatusValueCancelPending        PortingOrderStatusValue = "cancel-pending"
 )
 
 type PortingOrdersExceptionType struct {
@@ -1264,7 +1269,7 @@ type PortingOrdersExceptionTypeRemediation struct {
 	Fields []string `json:"fields" api:"required"`
 	// The document to (re)upload, when applicable
 	//
-	// Any of "loa", "invoice", "null".
+	// Any of "loa", "invoice".
 	RequiredDocument string `json:"required_document" api:"required"`
 	// Whether resubmission or polling alone can unblock the order
 	Retryable bool `json:"retryable" api:"required"`
@@ -1742,12 +1747,17 @@ type SubNumberOrderRegulatoryRequirementWithValue struct {
 	RecordType string `json:"record_type"`
 	// Unique id for a requirement.
 	RequirementID string `json:"requirement_id" format:"uuid"`
+	// The status of the regulatory requirement for this phone number.
+	//
+	// Any of "approved", "declined", "awaiting-value", "pending-approval".
+	Status SubNumberOrderRegulatoryRequirementWithValueStatus `json:"status"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		FieldType     respjson.Field
 		FieldValue    respjson.Field
 		RecordType    respjson.Field
 		RequirementID respjson.Field
+		Status        respjson.Field
 		ExtraFields   map[string]respjson.Field
 		raw           string
 	} `json:"-"`
@@ -1766,6 +1776,16 @@ const (
 	SubNumberOrderRegulatoryRequirementWithValueFieldTypeDatetime SubNumberOrderRegulatoryRequirementWithValueFieldType = "datetime"
 	SubNumberOrderRegulatoryRequirementWithValueFieldTypeAddress  SubNumberOrderRegulatoryRequirementWithValueFieldType = "address"
 	SubNumberOrderRegulatoryRequirementWithValueFieldTypeDocument SubNumberOrderRegulatoryRequirementWithValueFieldType = "document"
+)
+
+// The status of the regulatory requirement for this phone number.
+type SubNumberOrderRegulatoryRequirementWithValueStatus string
+
+const (
+	SubNumberOrderRegulatoryRequirementWithValueStatusApproved        SubNumberOrderRegulatoryRequirementWithValueStatus = "approved"
+	SubNumberOrderRegulatoryRequirementWithValueStatusDeclined        SubNumberOrderRegulatoryRequirementWithValueStatus = "declined"
+	SubNumberOrderRegulatoryRequirementWithValueStatusAwaitingValue   SubNumberOrderRegulatoryRequirementWithValueStatus = "awaiting-value"
+	SubNumberOrderRegulatoryRequirementWithValueStatusPendingApproval SubNumberOrderRegulatoryRequirementWithValueStatus = "pending-approval"
 )
 
 type WhatsappTemplateData struct {

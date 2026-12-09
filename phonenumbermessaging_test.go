@@ -57,6 +57,7 @@ func TestPhoneNumberMessagingUpdateWithOptionalParams(t *testing.T) {
 				MessagingProduct:   telnyx.String("P2P"),
 				MessagingProfileID: telnyx.String("dd50eba1-a0c0-4563-9925-b25e842a7cb6"),
 				Tags:               []string{"string"},
+				TestMode:           telnyx.Bool(true),
 			},
 		},
 	)

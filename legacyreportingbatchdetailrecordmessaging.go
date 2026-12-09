@@ -7,12 +7,15 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"slices"
 	"time"
 
 	"github.com/team-telnyx/telnyx-go/v4/internal/apijson"
+	"github.com/team-telnyx/telnyx-go/v4/internal/apiquery"
 	"github.com/team-telnyx/telnyx-go/v4/internal/requestconfig"
 	"github.com/team-telnyx/telnyx-go/v4/option"
+	"github.com/team-telnyx/telnyx-go/v4/packages/pagination"
 	"github.com/team-telnyx/telnyx-go/v4/packages/param"
 	"github.com/team-telnyx/telnyx-go/v4/packages/respjson"
 )
@@ -60,11 +63,26 @@ func (r *LegacyReportingBatchDetailRecordMessagingService) Get(ctx context.Conte
 }
 
 // Retrieves all MDR detailed report requests for the authenticated user
-func (r *LegacyReportingBatchDetailRecordMessagingService) List(ctx context.Context, opts ...option.RequestOption) (res *LegacyReportingBatchDetailRecordMessagingListResponse, err error) {
+func (r *LegacyReportingBatchDetailRecordMessagingService) List(ctx context.Context, query LegacyReportingBatchDetailRecordMessagingListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[MdrDetailReportResponse], err error) {
+	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
+	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
 	path := "legacy/reporting/batch_detail_records/messaging"
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
-	return res, err
+	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, query, &res, opts...)
+	if err != nil {
+		return nil, err
+	}
+	err = cfg.Execute()
+	if err != nil {
+		return nil, err
+	}
+	res.SetPageConfig(cfg, raw)
+	return res, nil
+}
+
+// Retrieves all MDR detailed report requests for the authenticated user
+func (r *LegacyReportingBatchDetailRecordMessagingService) ListAutoPaging(ctx context.Context, query LegacyReportingBatchDetailRecordMessagingListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[MdrDetailReportResponse] {
+	return pagination.NewDefaultFlatPaginationAutoPager(r.List(ctx, query, opts...))
 }
 
 // Deletes a specific MDR detailed report request by ID
@@ -189,24 +207,6 @@ func (r *LegacyReportingBatchDetailRecordMessagingGetResponse) UnmarshalJSON(dat
 	return apijson.UnmarshalRoot(data, r)
 }
 
-type LegacyReportingBatchDetailRecordMessagingListResponse struct {
-	Data []MdrDetailReportResponse        `json:"data"`
-	Meta BatchCsvPaginationMeta705dfa7312 `json:"meta"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		Data        respjson.Field
-		Meta        respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r LegacyReportingBatchDetailRecordMessagingListResponse) RawJSON() string { return r.JSON.raw }
-func (r *LegacyReportingBatchDetailRecordMessagingListResponse) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
 type LegacyReportingBatchDetailRecordMessagingDeleteResponse struct {
 	Data MdrDetailReportResponse `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -259,4 +259,19 @@ func (r LegacyReportingBatchDetailRecordMessagingNewParams) MarshalJSON() (data 
 }
 func (r *LegacyReportingBatchDetailRecordMessagingNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+type LegacyReportingBatchDetailRecordMessagingListParams struct {
+	PageNumber param.Opt[int64] `query:"page[number],omitzero" json:"-"`
+	PageSize   param.Opt[int64] `query:"page[size],omitzero" json:"-"`
+	paramObj
+}
+
+// URLQuery serializes [LegacyReportingBatchDetailRecordMessagingListParams]'s
+// query parameters as `url.Values`.
+func (r LegacyReportingBatchDetailRecordMessagingListParams) URLQuery() (v url.Values, err error) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatComma,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }

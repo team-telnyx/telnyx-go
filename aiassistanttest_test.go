@@ -27,7 +27,7 @@ func TestAIAssistantTestNewWithOptionalParams(t *testing.T) {
 		option.WithAPIKey("My API Key"),
 	)
 	_, err := client.AI.Assistants.Tests.New(context.TODO(), telnyx.AIAssistantTestNewParams{
-		Destination:  "+15551234567",
+		Destination:  "550e8400-e29b-41d4-a716-446655440000",
 		Instructions: "Act as a frustrated customer who received a damaged product. Ask for a refund and escalate if not satisfied with the initial response.",
 		Name:         "Customer Support Bot Test",
 		Rubric: []telnyx.AIAssistantTestNewParamsRubric{{

@@ -165,21 +165,6 @@ func (r *Messaging10dlcBrandService) GetSMSOtpByReference(ctx context.Context, r
 	return res, err
 }
 
-// Requests a new two-factor authentication email for the specified 10DLC brand.
-// Complete verification through the link delivered to the brand contact before
-// continuing registration.
-func (r *Messaging10dlcBrandService) Resend2faEmail(ctx context.Context, brandID string, opts ...option.RequestOption) (err error) {
-	opts = slices.Concat(r.Options, opts)
-	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)
-	if brandID == "" {
-		err = errors.New("missing required brandId parameter")
-		return err
-	}
-	path := fmt.Sprintf("10dlc/brand/%s/2faEmail", url.PathEscape(brandID))
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, nil, nil, opts...)
-	return err
-}
-
 // Query the status of an SMS OTP (One-Time Password) for Sole Proprietor brand
 // verification using the Brand ID.
 //
@@ -747,6 +732,8 @@ func (r *Messaging10dlcBrandTriggerSMSOtpResponse) UnmarshalJSON(data []byte) er
 }
 
 type Messaging10dlcBrandNewParams struct {
+	// City name
+	City string `json:"city" api:"required"`
 	// ISO2 2 characters country code. Example: US - United States
 	Country string `json:"country" api:"required"`
 	// Display name, marketing name, or DBA name of the brand.
@@ -758,6 +745,14 @@ type Messaging10dlcBrandNewParams struct {
 	// Any of "PRIVATE_PROFIT", "PUBLIC_PROFIT", "NON_PROFIT", "GOVERNMENT",
 	// "SOLE_PROPRIETOR".
 	EntityType EntityType `json:"entityType,omitzero" api:"required"`
+	// Valid phone number in e.164 international format.
+	Phone string `json:"phone" api:"required"`
+	// Postal codes. Use 5 digit zipcode for United States
+	PostalCode string `json:"postalCode" api:"required"`
+	// State. Must be 2 letters code for United States.
+	State string `json:"state" api:"required"`
+	// Street number and name.
+	Street string `json:"street" api:"required"`
 	// Vertical or industry segment of the brand or campaign.
 	//
 	// Any of "AGRICULTURE", "COMMUNICATION", "CONSTRUCTION", "EDUCATION", "ENERGY",
@@ -771,8 +766,6 @@ type Messaging10dlcBrandNewParams struct {
 	// Required if `entityType` is `PUBLIC_PROFIT`. Otherwise, it is recommended to
 	// either omit this field or set it to `null`.
 	BusinessContactEmail param.Opt[string] `json:"businessContactEmail,omitzero"`
-	// City name
-	City param.Opt[string] `json:"city,omitzero"`
 	// (Required for Non-profit/private/public) Legal company name.
 	CompanyName param.Opt[string] `json:"companyName,omitzero"`
 	// (Required for Non-profit) Government assigned corporate tax ID. EIN is 9-digits
@@ -789,22 +782,14 @@ type Messaging10dlcBrandNewParams struct {
 	MobilePhone param.Opt[string] `json:"mobilePhone,omitzero"`
 	// Mock brand for testing purposes. Defaults to false.
 	Mock param.Opt[bool] `json:"mock,omitzero"`
-	// Valid phone number in e.164 international format.
-	Phone param.Opt[string] `json:"phone,omitzero"`
-	// Postal codes. Use 5 digit zipcode for United States
-	PostalCode param.Opt[string] `json:"postalCode,omitzero"`
-	// State. Must be 2 letters code for United States.
-	State param.Opt[string] `json:"state,omitzero"`
 	// (Required for public company) stock symbol.
 	StockSymbol param.Opt[string] `json:"stockSymbol,omitzero"`
-	// Street number and name.
-	Street param.Opt[string] `json:"street,omitzero"`
 	// Webhook failover URL for brand status updates.
 	WebhookFailoverURL param.Opt[string] `json:"webhookFailoverURL,omitzero"`
 	// Webhook URL for brand status updates.
 	WebhookURL param.Opt[string] `json:"webhookURL,omitzero"`
-	// Brand website URL.
-	Website param.Opt[string] `json:"website,omitzero"`
+	// Brand website HTTP(S) URL.
+	Website param.Opt[string] `json:"website,omitzero" format:"uri"`
 	// (Required for public company) stock exchange.
 	//
 	// Any of "NONE", "NASDAQ", "NYSE", "AMEX", "AMX", "ASX", "B3", "BME", "BSE",
@@ -823,25 +808,6 @@ func (r *Messaging10dlcBrandNewParams) UnmarshalJSON(data []byte) error {
 }
 
 type Messaging10dlcBrandUpdateParams struct {
-	// ISO2 2 characters country code. Example: US - United States
-	Country string `json:"country" api:"required"`
-	// Display or marketing name of the brand.
-	DisplayName string `json:"displayName" api:"required"`
-	// Valid email address of brand support contact.
-	Email string `json:"email" api:"required"`
-	// Entity type behind the brand. This is the form of business establishment.
-	//
-	// Any of "PRIVATE_PROFIT", "PUBLIC_PROFIT", "NON_PROFIT", "GOVERNMENT",
-	// "SOLE_PROPRIETOR".
-	EntityType EntityType `json:"entityType,omitzero" api:"required"`
-	// Vertical or industry segment of the brand or campaign.
-	//
-	// Any of "AGRICULTURE", "COMMUNICATION", "CONSTRUCTION", "EDUCATION", "ENERGY",
-	// "ENTERTAINMENT", "FINANCIAL", "GAMBLING", "GOVERNMENT", "HEALTHCARE",
-	// "HOSPITALITY", "HUMAN_RESOURCES", "INSURANCE", "LEGAL", "MANUFACTURING", "NGO",
-	// "POLITICAL", "POSTAL", "PROFESSIONAL", "REAL_ESTATE", "RETAIL", "TECHNOLOGY",
-	// "TRANSPORTATION".
-	Vertical Vertical `json:"vertical,omitzero" api:"required"`
 	// Alternate business identifier such as DUNS, LEI, or GIIN
 	AltBusinessID param.Opt[string] `json:"altBusinessId,omitzero"`
 	// Business contact email.
@@ -853,9 +819,15 @@ type Messaging10dlcBrandUpdateParams struct {
 	City param.Opt[string] `json:"city,omitzero"`
 	// (Required for Non-profit/private/public) Legal company name.
 	CompanyName param.Opt[string] `json:"companyName,omitzero"`
+	// ISO2 2 characters country code. Example: US - United States
+	Country param.Opt[string] `json:"country,omitzero"`
+	// Display or marketing name of the brand.
+	DisplayName param.Opt[string] `json:"displayName,omitzero"`
 	// (Required for Non-profit) Government assigned corporate tax ID. EIN is 9-digits
 	// in U.S.
 	Ein param.Opt[string] `json:"ein,omitzero"`
+	// Valid email address of brand support contact.
+	Email param.Opt[string] `json:"email,omitzero"`
 	// First name of business contact.
 	FirstName param.Opt[string] `json:"firstName,omitzero"`
 	// IP address of the browser requesting to create brand identity.
@@ -883,6 +855,11 @@ type Messaging10dlcBrandUpdateParams struct {
 	//
 	// Any of "NONE", "DUNS", "GIIN", "LEI".
 	AltBusinessIDType AltBusinessIDType `json:"altBusinessIdType,omitzero"`
+	// Entity type behind the brand. This is the form of business establishment.
+	//
+	// Any of "PRIVATE_PROFIT", "PUBLIC_PROFIT", "NON_PROFIT", "GOVERNMENT",
+	// "SOLE_PROPRIETOR".
+	EntityType EntityType `json:"entityType,omitzero"`
 	// The verification status of an active brand
 	//
 	// Any of "VERIFIED", "UNVERIFIED", "SELF_DECLARED", "VETTED_VERIFIED".
@@ -893,6 +870,14 @@ type Messaging10dlcBrandUpdateParams struct {
 	// "FRA", "ICEX", "JPX", "JSE", "KRX", "LON", "NSE", "OMX", "SEHK", "SSE", "STO",
 	// "SWX", "SZSE", "TSX", "TWSE", "VSE".
 	StockExchange StockExchange `json:"stockExchange,omitzero"`
+	// Vertical or industry segment of the brand or campaign.
+	//
+	// Any of "AGRICULTURE", "COMMUNICATION", "CONSTRUCTION", "EDUCATION", "ENERGY",
+	// "ENTERTAINMENT", "FINANCIAL", "GAMBLING", "GOVERNMENT", "HEALTHCARE",
+	// "HOSPITALITY", "HUMAN_RESOURCES", "INSURANCE", "LEGAL", "MANUFACTURING", "NGO",
+	// "POLITICAL", "POSTAL", "PROFESSIONAL", "REAL_ESTATE", "RETAIL", "TECHNOLOGY",
+	// "TRANSPORTATION".
+	Vertical Vertical `json:"vertical,omitzero"`
 	paramObj
 }
 

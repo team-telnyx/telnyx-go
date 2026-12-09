@@ -97,10 +97,11 @@ func TestSimCardListWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.SimCards.List(context.TODO(), telnyx.SimCardListParams{
 		Filter: telnyx.SimCardListParamsFilter{
-			Iccid:  telnyx.String("89310410106543789301"),
-			Msisdn: telnyx.String("+13109976224"),
-			Status: []string{"enabled"},
-			Tags:   []string{"personal", "customers", "active-customers"},
+			Enterprise: "true",
+			Iccid:      telnyx.String("89310410106543789301"),
+			Msisdn:     telnyx.String("+13109976224"),
+			Status:     []string{"enabled"},
+			Tags:       []string{"personal", "customers", "active-customers"},
 		},
 		FilterSimCardGroupID: telnyx.String("47a1c2b0-cc7b-4ab1-bb98-b33fb0fc61b9"),
 		IncludeSimCardGroup:  telnyx.Bool(true),

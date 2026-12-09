@@ -7,10 +7,12 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"slices"
 	"time"
 
 	"github.com/team-telnyx/telnyx-go/v4/internal/apijson"
+	"github.com/team-telnyx/telnyx-go/v4/internal/apiquery"
 	"github.com/team-telnyx/telnyx-go/v4/internal/requestconfig"
 	"github.com/team-telnyx/telnyx-go/v4/option"
 	"github.com/team-telnyx/telnyx-go/v4/packages/param"
@@ -60,10 +62,10 @@ func (r *LegacyReportingBatchDetailRecordSpeechToTextService) Get(ctx context.Co
 }
 
 // Retrieves all Speech to Text batch report requests for the authenticated user
-func (r *LegacyReportingBatchDetailRecordSpeechToTextService) List(ctx context.Context, opts ...option.RequestOption) (res *LegacyReportingBatchDetailRecordSpeechToTextListResponse, err error) {
+func (r *LegacyReportingBatchDetailRecordSpeechToTextService) List(ctx context.Context, query LegacyReportingBatchDetailRecordSpeechToTextListParams, opts ...option.RequestOption) (res *LegacyReportingBatchDetailRecordSpeechToTextListResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "legacy/reporting/batch_detail_records/speech_to_text"
-	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, &res, opts...)
 	return res, err
 }
 
@@ -199,4 +201,19 @@ func (r LegacyReportingBatchDetailRecordSpeechToTextNewParams) MarshalJSON() (da
 }
 func (r *LegacyReportingBatchDetailRecordSpeechToTextNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+type LegacyReportingBatchDetailRecordSpeechToTextListParams struct {
+	PageNumber param.Opt[int64] `query:"page[number],omitzero" json:"-"`
+	PageSize   param.Opt[int64] `query:"page[size],omitzero" json:"-"`
+	paramObj
+}
+
+// URLQuery serializes [LegacyReportingBatchDetailRecordSpeechToTextListParams]'s
+// query parameters as `url.Values`.
+func (r LegacyReportingBatchDetailRecordSpeechToTextListParams) URLQuery() (v url.Values, err error) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatComma,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }
