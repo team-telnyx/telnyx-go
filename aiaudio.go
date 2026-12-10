@@ -92,11 +92,12 @@ func (r *AudioTranscriptionResponseWord) UnmarshalJSON(data []byte) error {
 // `openai/whisper-large-v3-turbo` returns `text` only. The `deepgram/*` models
 // return `text` and, depending on `model_config`, may include `words` with
 // per-word timestamps and speaker labels. The Parakeet models
-// (`nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`) return `text` only.
-// `reson8/prerecorded` returns `text` and, in `verbose_json` mode, `duration` and
-// `segments` with `words`; with `diarize`, one segment per speaker turn with
-// speaker labels. `fish/transcribe-2-pro` returns the same shape as
-// `reson8/prerecorded`.
+// (`nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`) return `text` only; with
+// `diarize`, in `verbose_json` mode, they also return `duration` and one segment
+// per speaker turn with `words` and speaker labels. `reson8/prerecorded` returns
+// `text` and, in `verbose_json` mode, `duration` and `segments` with `words`; with
+// `diarize`, one segment per speaker turn with speaker labels.
+// `fish/transcribe-2-pro` returns the same shape as `reson8/prerecorded`.
 type AIAudioTranscribeResponse struct {
 	// The transcribed text for the audio file.
 	Text string `json:"text" api:"required"`
@@ -107,10 +108,10 @@ type AIAudioTranscribeResponse struct {
 	Duration float64 `json:"duration"`
 	// Segments of the transcribed text and their corresponding details. Returned by
 	// `distil-whisper/distil-large-v2`, the `deepgram/*` models, `reson8/prerecorded`,
-	// and `fish/transcribe-2-pro` when `response_format` is `verbose_json`; Deepgram,
-	// `reson8/prerecorded`, and `fish/transcribe-2-pro` segments also carry nested
-	// `words`, and `speakers` when diarized. Not returned by
-	// `openai/whisper-large-v3-turbo`.
+	// `fish/transcribe-2-pro`, and the Parakeet models with `diarize` when
+	// `response_format` is `verbose_json`; Deepgram, `reson8/prerecorded`,
+	// `fish/transcribe-2-pro`, and Parakeet segments also carry nested `words`, and
+	// `speakers` when diarized. Not returned by `openai/whisper-large-v3-turbo`.
 	Segments []AIAudioTranscribeResponseSegment `json:"segments"`
 	// Word-level timestamps and optional speaker labels. Only returned by the
 	// `deepgram/*` models when word-level output is enabled via `model_config`.
@@ -147,9 +148,9 @@ type AIAudioTranscribeResponseSegment struct {
 	// time.
 	Channel int64 `json:"channel"`
 	// Speaker indices heard in this segment. Returned by the `deepgram/*` models,
-	// `reson8/prerecorded`, and `fish/transcribe-2-pro` when `diarize` is enabled via
-	// `model_config`. With `multichannel`, speakers are numbered per channel from 0,
-	// so identify a speaker by (`channel`, speaker).
+	// `reson8/prerecorded`, `fish/transcribe-2-pro`, and the Parakeet models when
+	// `diarize` is enabled via `model_config`. With `multichannel`, speakers are
+	// numbered per channel from 0, so identify a speaker by (`channel`, speaker).
 	Speakers []int64 `json:"speakers"`
 	// Word-level timing detail for this segment. Returned by the `deepgram/*` models
 	// when word-level output is enabled via `model_config`, and by
@@ -223,18 +224,19 @@ type AIAudioTranscribeParams struct {
 	// support mp3 and wav formats.
 	File io.Reader `json:"file,omitzero" format:"binary"`
 	// Additional model-specific configuration parameters. Only allowed with the
-	// `deepgram/*` models, `reson8/prerecorded`, and `fish/transcribe-2-pro`. Sent as
-	// a JSON string in multipart requests; for the `deepgram/*` models it is passed
+	// `deepgram/*` models, `reson8/prerecorded`, `fish/transcribe-2-pro`, and the
+	// Parakeet models (`nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`). Sent as a
+	// JSON string in multipart requests; for the `deepgram/*` models it is passed
 	// through to Deepgram as query parameters, while `reson8/prerecorded` accepts only
-	// `diarize` (speaker labels) and `max_speakers` (1 to 8), and
-	// `fish/transcribe-2-pro` accepts only `diarize` (speaker labels, default `false`)
-	// and `max_speakers` (1 or more, requires `diarize`). Any other model with
-	// `model_config` returns 400. Can include Deepgram-specific options such as
-	// `smart_format`, `punctuate`, `diarize` (speaker labels), `multichannel`
-	// (transcribe each channel independently; billed duration is file duration
-	// multiplied by the number of channels), `utterances`, `numerals`, and `language`.
-	// If `language` is provided both as a top-level parameter and in `model_config`,
-	// the top-level parameter takes precedence.
+	// `diarize` (speaker labels) and `max_speakers` (1 to 8), the Parakeet models take
+	// the same two options, and `fish/transcribe-2-pro` accepts only `diarize`
+	// (speaker labels, default `false`) and `max_speakers` (1 or more, requires
+	// `diarize`). Any other model with `model_config` returns 400. Can include
+	// Deepgram-specific options such as `smart_format`, `punctuate`, `diarize`
+	// (speaker labels), `multichannel` (transcribe each channel independently; billed
+	// duration is file duration multiplied by the number of channels), `utterances`,
+	// `numerals`, and `language`. If `language` is provided both as a top-level
+	// parameter and in `model_config`, the top-level parameter takes precedence.
 	ModelConfig map[string]any `json:"model_config,omitzero"`
 	// The format of the transcript output. Use `verbose_json` to take advantage of
 	// timestamps.
