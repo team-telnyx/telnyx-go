@@ -179,7 +179,7 @@ func (r *AIAudioTranscribeResponseSegment) UnmarshalJSON(data []byte) error {
 type AIAudioTranscribeParams struct {
 	// ID of the model to use. `distil-whisper/distil-large-v2` is lower latency but
 	// English-only. `openai/whisper-large-v3-turbo` is multi-lingual but slightly
-	// higher latency. The `deepgram/*` models only accept mp3/wav files:
+	// higher latency. The `deepgram/*` models only accept mp3, wav, and webm files:
 	// `deepgram/nova-3` covers ~49 languages plus `multi` and `deepgram/nova-2` covers
 	// ~33, while the `-medical` variants are tuned for clinical vocabulary and accept
 	// English only (`en` and its regional variants, e.g. `en-US`, `en-GB`).
@@ -198,8 +198,8 @@ type AIAudioTranscribeParams struct {
 	Model AIAudioTranscribeParamsModel `json:"model,omitzero" api:"required"`
 	// Link to audio file in one of these formats: flac, mp3, mp4, mpeg, mpga, m4a,
 	// oga, ogg, wav, or webm. Support for hosted files is limited to 100MB. Cannot be
-	// used together with `file`. Note: the `deepgram/*` models only support mp3 and
-	// wav formats.
+	// used together with `file`. Note: the `deepgram/*` models only support mp3, wav,
+	// and webm formats.
 	FileURL param.Opt[string] `json:"file_url,omitzero"`
 	// The language of the audio to be transcribed. `deepgram/nova-3` supports ~49
 	// languages plus `multi`, and `deepgram/nova-2` supports ~33 plus `multi`; the
@@ -221,7 +221,7 @@ type AIAudioTranscribeParams struct {
 	// The audio file object to transcribe, in one of these formats: flac, mp3, mp4,
 	// mpeg, mpga, m4a, oga, ogg, wav, or webm. File uploads are limited to 100 MB.
 	// Cannot be used together with `file_url`. Note: the `deepgram/*` models only
-	// support mp3 and wav formats.
+	// support mp3, wav, and webm formats.
 	File io.Reader `json:"file,omitzero" format:"binary"`
 	// Additional model-specific configuration parameters. Only allowed with the
 	// `deepgram/*` models, `reson8/prerecorded`, `fish/transcribe-2-pro`, and the
@@ -272,7 +272,7 @@ func (r AIAudioTranscribeParams) MarshalMultipart() (data []byte, contentType st
 
 // ID of the model to use. `distil-whisper/distil-large-v2` is lower latency but
 // English-only. `openai/whisper-large-v3-turbo` is multi-lingual but slightly
-// higher latency. The `deepgram/*` models only accept mp3/wav files:
+// higher latency. The `deepgram/*` models only accept mp3, wav, and webm files:
 // `deepgram/nova-3` covers ~49 languages plus `multi` and `deepgram/nova-2` covers
 // ~33, while the `-medical` variants are tuned for clinical vocabulary and accept
 // English only (`en` and its regional variants, e.g. `en-US`, `en-GB`).
