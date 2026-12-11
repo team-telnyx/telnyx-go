@@ -31,6 +31,7 @@ func TestRequirementGroupNewWithOptionalParams(t *testing.T) {
 		CountryCode:       "US",
 		PhoneNumberType:   telnyx.RequirementGroupNewParamsPhoneNumberTypeLocal,
 		CustomerReference: telnyx.String("My Requirement Group"),
+		EndUserType:       telnyx.RequirementGroupNewParamsEndUserTypeIndividual,
 		RegulatoryRequirements: []telnyx.RequirementGroupNewParamsRegulatoryRequirement{{
 			FieldValue:    telnyx.String("field_value"),
 			RequirementID: telnyx.String("requirement_id"),
