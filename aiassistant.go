@@ -3840,7 +3840,7 @@ type ConversationFlowNodesUnion struct {
 	// Any of "prompt", "tool", "speak".
 	Type string `json:"type"`
 	// This field is from variant [FlowNode].
-	VoiceSettings InferenceEmbeddingVoiceSettings `json:"voice_settings"`
+	VoiceSettings FlowNodeVoiceSettings `json:"voice_settings"`
 	// This field is from variant [ToolNode].
 	SharedToolID string `json:"shared_tool_id"`
 	Message      string `json:"message"`
@@ -4041,7 +4041,7 @@ func (u ConversationFlowReqNodesUnionParam) GetTranscription() *TranscriptionSet
 }
 
 // Returns a pointer to the underlying variant's property, if present.
-func (u ConversationFlowReqNodesUnionParam) GetVoiceSettings() *InferenceEmbeddingVoiceSettingsParam {
+func (u ConversationFlowReqNodesUnionParam) GetVoiceSettings() *FlowNodeReqVoiceSettingsParam {
 	if vt := u.OfPrompt; vt != nil {
 		return &vt.VoiceSettings
 	}
@@ -5217,7 +5217,7 @@ type FlowNode struct {
 	// Any of "prompt".
 	Type FlowNodeType `json:"type"`
 	// Per-node voice override (response form).
-	VoiceSettings InferenceEmbeddingVoiceSettings `json:"voice_settings"`
+	VoiceSettings FlowNodeVoiceSettings `json:"voice_settings"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID               respjson.Field
@@ -5271,6 +5271,22 @@ type FlowNodeType string
 const (
 	FlowNodeTypePrompt FlowNodeType = "prompt"
 )
+
+// Per-node voice override (response form).
+type FlowNodeVoiceSettings struct {
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+	InferenceEmbeddingVoiceSettings
+}
+
+// Returns the unmodified JSON received from the API
+func (r FlowNodeVoiceSettings) RawJSON() string { return r.JSON.raw }
+func (r *FlowNodeVoiceSettings) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 // One step in a conversation flow, as supplied by API clients.
 //
@@ -5336,8 +5352,10 @@ type FlowNodeReqParam struct {
 	// Any of "prompt".
 	Type FlowNodeReqType `json:"type,omitzero"`
 	// Per-node voice override. Only fields set here override the assistant-level voice
-	// settings; unset fields cascade.
-	VoiceSettings InferenceEmbeddingVoiceSettingsParam `json:"voice_settings,omitzero"`
+	// settings; unset fields cascade. `language_voices` is not accepted here:
+	// per-language voice switching applies to the whole conversation and can only be
+	// set on the assistant's `voice_settings`.
+	VoiceSettings FlowNodeReqVoiceSettingsParam `json:"voice_settings,omitzero"`
 	paramObj
 }
 
@@ -5377,6 +5395,22 @@ type FlowNodeReqType string
 const (
 	FlowNodeReqTypePrompt FlowNodeReqType = "prompt"
 )
+
+// Per-node voice override. Only fields set here override the assistant-level voice
+// settings; unset fields cascade. `language_voices` is not accepted here:
+// per-language voice switching applies to the whole conversation and can only be
+// set on the assistant's `voice_settings`.
+type FlowNodeReqVoiceSettingsParam struct {
+	InferenceEmbeddingVoiceSettingsParam
+}
+
+func (r FlowNodeReqVoiceSettingsParam) MarshalJSON() (data []byte, err error) {
+	type shadow struct {
+		*FlowNodeReqVoiceSettingsParam
+		MarshalJSON bool `json:"-"` // Prevent inheriting [json.Marshaler] from the embedded field
+	}
+	return param.MarshalObject(r, shadow{&r, false})
+}
 
 // The properties Hangup, Type are required.
 type HangupToolParam struct {
@@ -5795,22 +5829,42 @@ type InferenceEmbeddingVoiceSettings struct {
 	// assistant uses audio tags like angry, excited, content, and sad to add emotional
 	// nuance. Only supported for Telnyx Ultra voices.
 	ExpressiveMode bool `json:"expressive_mode"`
-	// Two-letter ISO 639-1 code of the language the voice speaks, for example `es`.
-	// Only applicable to Soniox voices, which speak every language of their model.
-	// When unset, the voice speaks English.
+	// Two-letter ISO 639-1 code of the language the voice synthesizes, for example
+	// `es`. Applies to Soniox and AssemblyAI voices, which speak every language of
+	// their model (AssemblyAI voices speak `en`, `es`, `de`, `fr`, `it`, `pt`). When
+	// unset, the voice synthesizes English.
 	Language string `json:"language" api:"nullable"`
-	// Enhances recognition for specific languages and dialects during MiniMax TTS
-	// synthesis. Default is null (no boost). Set to 'auto' for automatic language
-	// detection. Only applicable when using MiniMax voices.
-	//
-	// Any of "auto", "Chinese", "Chinese,Yue", "English", "Arabic", "Russian",
-	// "Spanish", "French", "Portuguese", "German", "Turkish", "Dutch", "Ukrainian",
-	// "Vietnamese", "Indonesian", "Japanese", "Italian", "Korean", "Thai", "Polish",
-	// "Romanian", "Greek", "Czech", "Finnish", "Hindi", "Bulgarian", "Danish",
-	// "Hebrew", "Malay", "Persian", "Slovak", "Swedish", "Croatian", "Filipino",
-	// "Hungarian", "Norwegian", "Slovenian", "Catalan", "Nynorsk", "Tamil",
-	// "Afrikaans".
-	LanguageBoost InferenceEmbeddingVoiceSettingsLanguageBoost `json:"language_boost" api:"nullable"`
+	// Language hint for speech synthesis. Default is null (no hint). Set to `auto` for
+	// automatic language detection. Used by Telnyx Ultra (`Telnyx.Ultra.*`), Telnyx
+	// Qwen3TTS (`Telnyx.Qwen3TTS.*`) and MiniMax (`Minimax.*`) voices. The accepted
+	// values depend on the voice, and a value the voice does not support is rejected
+	// with a `400`. Telnyx Ultra accepts every listed value except `Afrikaans`,
+	// `Catalan`, `Chinese,Yue`, `Filipino`, `Nynorsk`, `Persian` and `Slovenian`;
+	// `Georgian`, `Kannada`, `Malayalam` and `Tagalog` are accepted only for Telnyx
+	// Ultra. Telnyx Qwen3TTS accepts `auto`, `Chinese`, `English`, `French`, `German`,
+	// `Italian`, `Japanese`, `Korean`, `Portuguese`, `Russian` and `Spanish`. MiniMax
+	// accepts every listed value except `Bengali`, `Georgian`, `Gujarati`, `Kannada`,
+	// `Malayalam`, `Marathi`, `Māori`, `Punjabi`, `Tagalog` and `Telugu`. For any
+	// other voice, the API accepts every listed value except the four that are Telnyx
+	// Ultra only; whether the hint has an effect depends on the voice provider.
+	// Supports dynamic variable templates like `{{caller_language}}`, resolved from
+	// the assistant's dynamic variables at fetch time.
+	LanguageBoost InferenceEmbeddingVoiceSettingsLanguageBoost `json:"language_boost"`
+	// Per-language voice settings for AI Assistants: when the caller's language is
+	// detected, the assistant switches to the matching entry for the rest of the call.
+	// Each entry is a voice settings object plus the two-letter ISO 639-1 `language`
+	// it applies to; fields the entry leaves unset are inherited from these voice
+	// settings, and a detected language with no entry keeps these voice settings. Set
+	// `language_voices` only on the assistant's `voice_settings`, not on a
+	// conversation-flow node. Voice switching runs only while the transcription
+	// language is `auto`, `auto_beta`, or `multi`, and only detections at or above the
+	// runtime confidence gate (default 0.7) switch the voice. Entries cannot use
+	// OpenAI Live, PersonaPlex, NemotronLabs VoiceChat, or Grok voices, and the same
+	// restriction applies to the assistant's own voice: setting `language_voices` is
+	// rejected when the assistant's voice is one of these. An entry's `language` must
+	// be a language its voice speaks, and for Soniox and AssemblyAI voices it is also
+	// the synthesis language. At most 10 entries.
+	LanguageVoices []InferenceEmbeddingVoiceSettingsLanguageVoice `json:"language_voices" api:"nullable"`
 	// Determines how closely the AI should adhere to the original voice when
 	// attempting to replicate it. Only applicable when using ElevenLabs.
 	SimilarityBoost float64 `json:"similarity_boost"`
@@ -5847,6 +5901,7 @@ type InferenceEmbeddingVoiceSettings struct {
 		ExpressiveMode  respjson.Field
 		Language        respjson.Field
 		LanguageBoost   respjson.Field
+		LanguageVoices  respjson.Field
 		SimilarityBoost respjson.Field
 		Style           respjson.Field
 		Temperature     respjson.Field
@@ -5993,9 +6048,21 @@ func (r *InferenceEmbeddingVoiceSettingsBackgroundAudioMediaName) UnmarshalJSON(
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Enhances recognition for specific languages and dialects during MiniMax TTS
-// synthesis. Default is null (no boost). Set to 'auto' for automatic language
-// detection. Only applicable when using MiniMax voices.
+// Language hint for speech synthesis. Default is null (no hint). Set to `auto` for
+// automatic language detection. Used by Telnyx Ultra (`Telnyx.Ultra.*`), Telnyx
+// Qwen3TTS (`Telnyx.Qwen3TTS.*`) and MiniMax (`Minimax.*`) voices. The accepted
+// values depend on the voice, and a value the voice does not support is rejected
+// with a `400`. Telnyx Ultra accepts every listed value except `Afrikaans`,
+// `Catalan`, `Chinese,Yue`, `Filipino`, `Nynorsk`, `Persian` and `Slovenian`;
+// `Georgian`, `Kannada`, `Malayalam` and `Tagalog` are accepted only for Telnyx
+// Ultra. Telnyx Qwen3TTS accepts `auto`, `Chinese`, `English`, `French`, `German`,
+// `Italian`, `Japanese`, `Korean`, `Portuguese`, `Russian` and `Spanish`. MiniMax
+// accepts every listed value except `Bengali`, `Georgian`, `Gujarati`, `Kannada`,
+// `Malayalam`, `Marathi`, `Māori`, `Punjabi`, `Tagalog` and `Telugu`. For any
+// other voice, the API accepts every listed value except the four that are Telnyx
+// Ultra only; whether the hint has an effect depends on the voice provider.
+// Supports dynamic variable templates like `{{caller_language}}`, resolved from
+// the assistant's dynamic variables at fetch time.
 type InferenceEmbeddingVoiceSettingsLanguageBoost string
 
 const (
@@ -6040,7 +6107,95 @@ const (
 	InferenceEmbeddingVoiceSettingsLanguageBoostNynorsk    InferenceEmbeddingVoiceSettingsLanguageBoost = "Nynorsk"
 	InferenceEmbeddingVoiceSettingsLanguageBoostTamil      InferenceEmbeddingVoiceSettingsLanguageBoost = "Tamil"
 	InferenceEmbeddingVoiceSettingsLanguageBoostAfrikaans  InferenceEmbeddingVoiceSettingsLanguageBoost = "Afrikaans"
+	InferenceEmbeddingVoiceSettingsLanguageBoostBengali    InferenceEmbeddingVoiceSettingsLanguageBoost = "Bengali"
+	InferenceEmbeddingVoiceSettingsLanguageBoostGeorgian   InferenceEmbeddingVoiceSettingsLanguageBoost = "Georgian"
+	InferenceEmbeddingVoiceSettingsLanguageBoostGujarati   InferenceEmbeddingVoiceSettingsLanguageBoost = "Gujarati"
+	InferenceEmbeddingVoiceSettingsLanguageBoostKannada    InferenceEmbeddingVoiceSettingsLanguageBoost = "Kannada"
+	InferenceEmbeddingVoiceSettingsLanguageBoostMalayalam  InferenceEmbeddingVoiceSettingsLanguageBoost = "Malayalam"
+	InferenceEmbeddingVoiceSettingsLanguageBoostMarathi    InferenceEmbeddingVoiceSettingsLanguageBoost = "Marathi"
+	InferenceEmbeddingVoiceSettingsLanguageBoostMOri       InferenceEmbeddingVoiceSettingsLanguageBoost = "Māori"
+	InferenceEmbeddingVoiceSettingsLanguageBoostPunjabi    InferenceEmbeddingVoiceSettingsLanguageBoost = "Punjabi"
+	InferenceEmbeddingVoiceSettingsLanguageBoostTagalog    InferenceEmbeddingVoiceSettingsLanguageBoost = "Tagalog"
+	InferenceEmbeddingVoiceSettingsLanguageBoostTelugu     InferenceEmbeddingVoiceSettingsLanguageBoost = "Telugu"
 )
+
+// Voice settings the assistant switches to when the caller's language is detected.
+// Fields left unset are inherited from the parent voice_settings.
+type InferenceEmbeddingVoiceSettingsLanguageVoice struct {
+	// Two-letter ISO 639-1 code of the detected language this entry applies to (e.g.
+	// `es`). Also the synthesis language for Soniox and AssemblyAI voices.
+	Language string `json:"language" api:"required"`
+	// Voice to speak with, in the same format as voice_settings.voice. Cannot use
+	// OpenAI Live, PersonaPlex, NemotronLabs VoiceChat, or Grok voices.
+	Voice string `json:"voice" api:"required"`
+	// The `identifier` for an integration secret that refers to this entry's voice
+	// provider API key, when the entry uses a different provider key than the parent
+	// voice settings. Blank or null inherits the parent key.
+	APIKeyRef string `json:"api_key_ref" api:"nullable"`
+	// Expressive Mode for the entry's voice, as in voice_settings.expressive_mode.
+	// Only supported for Telnyx Ultra and xAI voices.
+	ExpressiveMode bool `json:"expressive_mode" api:"nullable"`
+	// Language boost for the entry's voice. The accepted values depend on the entry's
+	// voice (the common set below is the superset; the API rejects a value the entry's
+	// voice does not accept). Set to `auto` for automatic language detection. Dynamic
+	// variable templates are only supported on the assistant-level
+	// `voice_settings.language_boost`, not on an entry.
+	//
+	// Any of "auto", "Afrikaans", "Arabic", "Bengali", "Bulgarian", "Catalan",
+	// "Chinese", "Chinese,Yue", "Croatian", "Czech", "Danish", "Dutch", "English",
+	// "Filipino", "Finnish", "French", "Georgian", "German", "Greek", "Gujarati",
+	// "Hebrew", "Hindi", "Hungarian", "Indonesian", "Italian", "Japanese", "Kannada",
+	// "Korean", "Malay", "Malayalam", "Marathi", "Māori", "Norwegian", "Nynorsk",
+	// "Persian", "Polish", "Portuguese", "Punjabi", "Romanian", "Russian", "Slovak",
+	// "Slovenian", "Spanish", "Swedish", "Tagalog", "Tamil", "Telugu", "Thai",
+	// "Turkish", "Ukrainian", "Vietnamese".
+	LanguageBoost string `json:"language_boost" api:"nullable"`
+	// ElevenLabs data residency stack that this entry's `api_key_ref` belongs to:
+	// `global` or a two-letter region code (e.g. `eu`). Requires the entry's own
+	// `api_key_ref`.
+	Region string `json:"region"`
+	// Repetition penalty for the entry's voice; values must be at least 1.0 and at
+	// most 2.0.
+	RepetitionPenalty float64 `json:"repetition_penalty" api:"nullable"`
+	// Similarity boost for the entry's voice, as in voice_settings.similarity_boost.
+	SimilarityBoost float64 `json:"similarity_boost" api:"nullable"`
+	// Style exaggeration for the entry's voice, as in voice_settings.style.
+	Style float64 `json:"style" api:"nullable"`
+	// Stability of the entry's voice, as in voice_settings.temperature.
+	Temperature float64 `json:"temperature" api:"nullable"`
+	// Top-p sampling for the entry's voice; values must be greater than 0 and at most
+	// 1.0.
+	TopP float64 `json:"top_p" api:"nullable"`
+	// Speaker boost for the entry's voice, as in voice_settings.use_speaker_boost.
+	UseSpeakerBoost bool `json:"use_speaker_boost" api:"nullable"`
+	// The speed of the voice; unset entries inherit the parent voice_speed. Values
+	// must be greater than 0 and at most 2.0.
+	VoiceSpeed float64 `json:"voice_speed" api:"nullable"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Language          respjson.Field
+		Voice             respjson.Field
+		APIKeyRef         respjson.Field
+		ExpressiveMode    respjson.Field
+		LanguageBoost     respjson.Field
+		Region            respjson.Field
+		RepetitionPenalty respjson.Field
+		SimilarityBoost   respjson.Field
+		Style             respjson.Field
+		Temperature       respjson.Field
+		TopP              respjson.Field
+		UseSpeakerBoost   respjson.Field
+		VoiceSpeed        respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r InferenceEmbeddingVoiceSettingsLanguageVoice) RawJSON() string { return r.JSON.raw }
+func (r *InferenceEmbeddingVoiceSettingsLanguageVoice) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 // InferenceEmbeddingVoiceSettingsToolCallAudioUnion contains all possible
 // properties and values from
@@ -6158,9 +6313,10 @@ type InferenceEmbeddingVoiceSettingsParam struct {
 	// resolved at call time from your dynamic variables webhook, allowing you to
 	// select the voice dynamically per call.
 	Voice string `json:"voice" api:"required"`
-	// Two-letter ISO 639-1 code of the language the voice speaks, for example `es`.
-	// Only applicable to Soniox voices, which speak every language of their model.
-	// When unset, the voice speaks English.
+	// Two-letter ISO 639-1 code of the language the voice synthesizes, for example
+	// `es`. Applies to Soniox and AssemblyAI voices, which speak every language of
+	// their model (AssemblyAI voices speak `en`, `es`, `de`, `fr`, `it`, `pt`). When
+	// unset, the voice synthesizes English.
 	Language param.Opt[string] `json:"language,omitzero"`
 	// The `identifier` for an integration secret
 	// [/v2/integration_secrets](https://developers.telnyx.com/api-reference/integration-secrets/create-a-secret)
@@ -6194,18 +6350,21 @@ type InferenceEmbeddingVoiceSettingsParam struct {
 	// sets the ElevenLabs speed, limited to 0.7 to 1.2: values outside that range are
 	// clamped to the nearest bound.
 	VoiceSpeed param.Opt[float64] `json:"voice_speed,omitzero"`
-	// Enhances recognition for specific languages and dialects during MiniMax TTS
-	// synthesis. Default is null (no boost). Set to 'auto' for automatic language
-	// detection. Only applicable when using MiniMax voices.
-	//
-	// Any of "auto", "Chinese", "Chinese,Yue", "English", "Arabic", "Russian",
-	// "Spanish", "French", "Portuguese", "German", "Turkish", "Dutch", "Ukrainian",
-	// "Vietnamese", "Indonesian", "Japanese", "Italian", "Korean", "Thai", "Polish",
-	// "Romanian", "Greek", "Czech", "Finnish", "Hindi", "Bulgarian", "Danish",
-	// "Hebrew", "Malay", "Persian", "Slovak", "Swedish", "Croatian", "Filipino",
-	// "Hungarian", "Norwegian", "Slovenian", "Catalan", "Nynorsk", "Tamil",
-	// "Afrikaans".
-	LanguageBoost InferenceEmbeddingVoiceSettingsLanguageBoost `json:"language_boost,omitzero"`
+	// Per-language voice settings for AI Assistants: when the caller's language is
+	// detected, the assistant switches to the matching entry for the rest of the call.
+	// Each entry is a voice settings object plus the two-letter ISO 639-1 `language`
+	// it applies to; fields the entry leaves unset are inherited from these voice
+	// settings, and a detected language with no entry keeps these voice settings. Set
+	// `language_voices` only on the assistant's `voice_settings`, not on a
+	// conversation-flow node. Voice switching runs only while the transcription
+	// language is `auto`, `auto_beta`, or `multi`, and only detections at or above the
+	// runtime confidence gate (default 0.7) switch the voice. Entries cannot use
+	// OpenAI Live, PersonaPlex, NemotronLabs VoiceChat, or Grok voices, and the same
+	// restriction applies to the assistant's own voice: setting `language_voices` is
+	// rejected when the assistant's voice is one of these. An entry's `language` must
+	// be a language its voice speaks, and for Soniox and AssemblyAI voices it is also
+	// the synthesis language. At most 10 entries.
+	LanguageVoices []InferenceEmbeddingVoiceSettingsLanguageVoiceParam `json:"language_voices,omitzero"`
 	// Optional sound played to the caller while the assistant runs a tool (for example
 	// a webhook or MCP tool). It replaces the background audio until the tool
 	// responds, then the background audio resumes. Defaults to null, which plays no
@@ -6215,6 +6374,22 @@ type InferenceEmbeddingVoiceSettingsParam struct {
 	// supply a looped MP3 URL. If a media URL is chosen in the portal, customers can
 	// preview it before saving.
 	BackgroundAudio InferenceEmbeddingVoiceSettingsBackgroundAudioUnionParam `json:"background_audio,omitzero"`
+	// Language hint for speech synthesis. Default is null (no hint). Set to `auto` for
+	// automatic language detection. Used by Telnyx Ultra (`Telnyx.Ultra.*`), Telnyx
+	// Qwen3TTS (`Telnyx.Qwen3TTS.*`) and MiniMax (`Minimax.*`) voices. The accepted
+	// values depend on the voice, and a value the voice does not support is rejected
+	// with a `400`. Telnyx Ultra accepts every listed value except `Afrikaans`,
+	// `Catalan`, `Chinese,Yue`, `Filipino`, `Nynorsk`, `Persian` and `Slovenian`;
+	// `Georgian`, `Kannada`, `Malayalam` and `Tagalog` are accepted only for Telnyx
+	// Ultra. Telnyx Qwen3TTS accepts `auto`, `Chinese`, `English`, `French`, `German`,
+	// `Italian`, `Japanese`, `Korean`, `Portuguese`, `Russian` and `Spanish`. MiniMax
+	// accepts every listed value except `Bengali`, `Georgian`, `Gujarati`, `Kannada`,
+	// `Malayalam`, `Marathi`, `Māori`, `Punjabi`, `Tagalog` and `Telugu`. For any
+	// other voice, the API accepts every listed value except the four that are Telnyx
+	// Ultra only; whether the hint has an effect depends on the voice provider.
+	// Supports dynamic variable templates like `{{caller_language}}`, resolved from
+	// the assistant's dynamic variables at fetch time.
+	LanguageBoost InferenceEmbeddingVoiceSettingsLanguageBoost `json:"language_boost,omitzero"`
 	paramObj
 }
 
@@ -6377,6 +6552,77 @@ func (r *InferenceEmbeddingVoiceSettingsBackgroundAudioMediaNameParam) Unmarshal
 func init() {
 	apijson.RegisterFieldValidator[InferenceEmbeddingVoiceSettingsBackgroundAudioMediaNameParam](
 		"type", "media_name",
+	)
+}
+
+// Voice settings the assistant switches to when the caller's language is detected.
+// Fields left unset are inherited from the parent voice_settings.
+//
+// The properties Language, Voice are required.
+type InferenceEmbeddingVoiceSettingsLanguageVoiceParam struct {
+	// Two-letter ISO 639-1 code of the detected language this entry applies to (e.g.
+	// `es`). Also the synthesis language for Soniox and AssemblyAI voices.
+	Language string `json:"language" api:"required"`
+	// Voice to speak with, in the same format as voice_settings.voice. Cannot use
+	// OpenAI Live, PersonaPlex, NemotronLabs VoiceChat, or Grok voices.
+	Voice string `json:"voice" api:"required"`
+	// The `identifier` for an integration secret that refers to this entry's voice
+	// provider API key, when the entry uses a different provider key than the parent
+	// voice settings. Blank or null inherits the parent key.
+	APIKeyRef param.Opt[string] `json:"api_key_ref,omitzero"`
+	// Expressive Mode for the entry's voice, as in voice_settings.expressive_mode.
+	// Only supported for Telnyx Ultra and xAI voices.
+	ExpressiveMode param.Opt[bool] `json:"expressive_mode,omitzero"`
+	// Repetition penalty for the entry's voice; values must be at least 1.0 and at
+	// most 2.0.
+	RepetitionPenalty param.Opt[float64] `json:"repetition_penalty,omitzero"`
+	// Similarity boost for the entry's voice, as in voice_settings.similarity_boost.
+	SimilarityBoost param.Opt[float64] `json:"similarity_boost,omitzero"`
+	// Style exaggeration for the entry's voice, as in voice_settings.style.
+	Style param.Opt[float64] `json:"style,omitzero"`
+	// Stability of the entry's voice, as in voice_settings.temperature.
+	Temperature param.Opt[float64] `json:"temperature,omitzero"`
+	// Top-p sampling for the entry's voice; values must be greater than 0 and at most
+	// 1.0.
+	TopP param.Opt[float64] `json:"top_p,omitzero"`
+	// Speaker boost for the entry's voice, as in voice_settings.use_speaker_boost.
+	UseSpeakerBoost param.Opt[bool] `json:"use_speaker_boost,omitzero"`
+	// The speed of the voice; unset entries inherit the parent voice_speed. Values
+	// must be greater than 0 and at most 2.0.
+	VoiceSpeed param.Opt[float64] `json:"voice_speed,omitzero"`
+	// Language boost for the entry's voice. The accepted values depend on the entry's
+	// voice (the common set below is the superset; the API rejects a value the entry's
+	// voice does not accept). Set to `auto` for automatic language detection. Dynamic
+	// variable templates are only supported on the assistant-level
+	// `voice_settings.language_boost`, not on an entry.
+	//
+	// Any of "auto", "Afrikaans", "Arabic", "Bengali", "Bulgarian", "Catalan",
+	// "Chinese", "Chinese,Yue", "Croatian", "Czech", "Danish", "Dutch", "English",
+	// "Filipino", "Finnish", "French", "Georgian", "German", "Greek", "Gujarati",
+	// "Hebrew", "Hindi", "Hungarian", "Indonesian", "Italian", "Japanese", "Kannada",
+	// "Korean", "Malay", "Malayalam", "Marathi", "Māori", "Norwegian", "Nynorsk",
+	// "Persian", "Polish", "Portuguese", "Punjabi", "Romanian", "Russian", "Slovak",
+	// "Slovenian", "Spanish", "Swedish", "Tagalog", "Tamil", "Telugu", "Thai",
+	// "Turkish", "Ukrainian", "Vietnamese".
+	LanguageBoost string `json:"language_boost,omitzero"`
+	// ElevenLabs data residency stack that this entry's `api_key_ref` belongs to:
+	// `global` or a two-letter region code (e.g. `eu`). Requires the entry's own
+	// `api_key_ref`.
+	Region string `json:"region,omitzero"`
+	paramObj
+}
+
+func (r InferenceEmbeddingVoiceSettingsLanguageVoiceParam) MarshalJSON() (data []byte, err error) {
+	type shadow InferenceEmbeddingVoiceSettingsLanguageVoiceParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *InferenceEmbeddingVoiceSettingsLanguageVoiceParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[InferenceEmbeddingVoiceSettingsLanguageVoiceParam](
+		"language_boost", "auto", "Afrikaans", "Arabic", "Bengali", "Bulgarian", "Catalan", "Chinese", "Chinese,Yue", "Croatian", "Czech", "Danish", "Dutch", "English", "Filipino", "Finnish", "French", "Georgian", "German", "Greek", "Gujarati", "Hebrew", "Hindi", "Hungarian", "Indonesian", "Italian", "Japanese", "Kannada", "Korean", "Malay", "Malayalam", "Marathi", "Māori", "Norwegian", "Nynorsk", "Persian", "Polish", "Portuguese", "Punjabi", "Romanian", "Russian", "Slovak", "Slovenian", "Spanish", "Swedish", "Tagalog", "Tamil", "Telugu", "Thai", "Turkish", "Ukrainian", "Vietnamese",
 	)
 }
 
@@ -8012,6 +8258,16 @@ type TelephonySettings struct {
 	NoiseSuppressionConfig TelephonySettingsNoiseSuppressionConfig `json:"noise_suppression_config"`
 	// Configuration for call recording format and channel settings.
 	RecordingSettings TelephonySettingsRecordingSettings `json:"recording_settings"`
+	// Whether the assistant sends a
+	// [`call.conversation.messages_added`](/api-reference/callbacks/call-conversation-messages-added)
+	// webhook carrying only the messages added since the previous one, once per
+	// conversation turn. A lighter alternative to `send_message_history_updates`,
+	// which sends the full history each time. On TeXML the event is delivered as a
+	// callback with `CallStatus=conversation_messages_added` to the
+	// `conversationMessagesCallback` URL of `<AIAssistant>`, otherwise to the call's
+	// `StatusCallback` and every `StatusCallbacks` URL. Only sent when the assistant's
+	// data retention is enabled: the messages are reported as they are stored.
+	SendConversationMessageEvents bool `json:"send_conversation_message_events"`
 	// Whether the assistant sends a `call.ai_gather.message_history_updated` webhook
 	// with the full message history every time the conversation history changes. Leave
 	// unset to inherit the `send_message_history_updates` value from the
@@ -8019,7 +8275,10 @@ type TelephonySettings struct {
 	// Setting it here is authoritative: `true` turns the webhooks on even when the
 	// start command did not request them, and `false` turns them off even when it did.
 	// Messages exchanged during a private warm transfer acceptance phase are never
-	// included.
+	// included. On TeXML the update is delivered as a callback with
+	// `CallStatus=message_history_updated` and the history in `MessageHistory`, to the
+	// `conversationMessagesCallback` URL of `<AIAssistant>`, otherwise to the call's
+	// `StatusCallback` and every `StatusCallbacks` URL.
 	SendMessageHistoryUpdates bool `json:"send_message_history_updates"`
 	// When enabled, allows users to interact with your AI assistant directly from your
 	// website without requiring authentication. This is required for FE widgets that
@@ -8070,6 +8329,7 @@ type TelephonySettings struct {
 		NoiseSuppression                respjson.Field
 		NoiseSuppressionConfig          respjson.Field
 		RecordingSettings               respjson.Field
+		SendConversationMessageEvents   respjson.Field
 		SendMessageHistoryUpdates       respjson.Field
 		SupportsUnauthenticatedWebCalls respjson.Field
 		TimeLimitSecs                   respjson.Field
@@ -8305,6 +8565,16 @@ type TelephonySettingsParam struct {
 	// detected), and it does not fire when the assistant already transferred or
 	// bridged the call.
 	FallbackDestination param.Opt[string] `json:"fallback_destination,omitzero"`
+	// Whether the assistant sends a
+	// [`call.conversation.messages_added`](/api-reference/callbacks/call-conversation-messages-added)
+	// webhook carrying only the messages added since the previous one, once per
+	// conversation turn. A lighter alternative to `send_message_history_updates`,
+	// which sends the full history each time. On TeXML the event is delivered as a
+	// callback with `CallStatus=conversation_messages_added` to the
+	// `conversationMessagesCallback` URL of `<AIAssistant>`, otherwise to the call's
+	// `StatusCallback` and every `StatusCallbacks` URL. Only sent when the assistant's
+	// data retention is enabled: the messages are reported as they are stored.
+	SendConversationMessageEvents param.Opt[bool] `json:"send_conversation_message_events,omitzero"`
 	// Whether the assistant sends a `call.ai_gather.message_history_updated` webhook
 	// with the full message history every time the conversation history changes. Leave
 	// unset to inherit the `send_message_history_updates` value from the
@@ -8312,7 +8582,10 @@ type TelephonySettingsParam struct {
 	// Setting it here is authoritative: `true` turns the webhooks on even when the
 	// start command did not request them, and `false` turns them off even when it did.
 	// Messages exchanged during a private warm transfer acceptance phase are never
-	// included.
+	// included. On TeXML the update is delivered as a callback with
+	// `CallStatus=message_history_updated` and the history in `MessageHistory`, to the
+	// `conversationMessagesCallback` URL of `<AIAssistant>`, otherwise to the call's
+	// `StatusCallback` and every `StatusCallbacks` URL.
 	SendMessageHistoryUpdates param.Opt[bool] `json:"send_message_history_updates,omitzero"`
 	// When enabled, allows users to interact with your AI assistant directly from your
 	// website without requiring authentication. This is required for FE widgets that
@@ -9455,7 +9728,10 @@ type TranscriptionSettingsConfig struct {
 	// Higher values = more reliable turn detection but slightly increased latency.
 	EotThreshold float64 `json:"eot_threshold"`
 	// Available only for deepgram/flux. Maximum milliseconds of silence before forcing
-	// an end of turn, regardless of confidence.
+	// an end of turn, regardless of confidence. Telnyx passes this value to Deepgram
+	// Flux, which applies it only after it has detected the start of a turn: it caps
+	// the silence that follows speech inside that turn. It does not bound silence when
+	// no turn was detected, for example when the caller has not spoken.
 	EotTimeoutMs int64 `json:"eot_timeout_ms"`
 	// Available only for soniox/stt-rt-v4, soniox/stt-rt-v5, and soniox/stt-rt-v6.
 	// When true, Soniox streams interim (non-final) results in addition to finalized
@@ -9573,7 +9849,10 @@ type TranscriptionSettingsConfigParam struct {
 	// Higher values = more reliable turn detection but slightly increased latency.
 	EotThreshold param.Opt[float64] `json:"eot_threshold,omitzero"`
 	// Available only for deepgram/flux. Maximum milliseconds of silence before forcing
-	// an end of turn, regardless of confidence.
+	// an end of turn, regardless of confidence. Telnyx passes this value to Deepgram
+	// Flux, which applies it only after it has detected the start of a turn: it caps
+	// the silence that follows speech inside that turn. It does not bound silence when
+	// no turn was detected, for example when the caller has not spoken.
 	EotTimeoutMs param.Opt[int64] `json:"eot_timeout_ms,omitzero"`
 	// Available only for soniox/stt-rt-v4, soniox/stt-rt-v5, and soniox/stt-rt-v6.
 	// When true, Soniox streams interim (non-final) results in addition to finalized
