@@ -51,8 +51,9 @@ func NewIamRoleStatementService(opts ...option.RequestOption) (r IamRoleStatemen
 // then applies only to requests from those addresses. A change applies to new
 // requests within five seconds.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `iam_roles.update`. Other users and service account tokens get `403`.
+// Its action is `iam_roles.update`. The organization owner can always call this
+// endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+// the action. Service account tokens get `403`.
 func (r *IamRoleStatementService) New(ctx context.Context, roleID string, body IamRoleStatementNewParams, opts ...option.RequestOption) (res *IamRoleStatementResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if roleID == "" {
@@ -68,8 +69,9 @@ func (r *IamRoleStatementService) New(ctx context.Context, roleID string, body I
 // are required, and leaving out `conditions` clears them. A change applies to new
 // requests within five seconds.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `iam_roles.update`. Other users and service account tokens get `403`.
+// Its action is `iam_roles.update`. The organization owner can always call this
+// endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+// the action. Service account tokens get `403`.
 func (r *IamRoleStatementService) Update(ctx context.Context, statementID string, params IamRoleStatementUpdateParams, opts ...option.RequestOption) (res *IamRoleStatementResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if params.RoleID == "" {
@@ -87,8 +89,9 @@ func (r *IamRoleStatementService) Update(ctx context.Context, statementID string
 
 // Lists a role's statements, oldest first.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `iam_roles.read`. Other users and service account tokens get `403`.
+// Its action is `iam_roles.read`. The organization owner can always call this
+// endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+// the action. Service account tokens get `403`.
 func (r *IamRoleStatementService) List(ctx context.Context, roleID string, query IamRoleStatementListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[IamRoleStatement], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
@@ -112,16 +115,18 @@ func (r *IamRoleStatementService) List(ctx context.Context, roleID string, query
 
 // Lists a role's statements, oldest first.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `iam_roles.read`. Other users and service account tokens get `403`.
+// Its action is `iam_roles.read`. The organization owner can always call this
+// endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+// the action. Service account tokens get `403`.
 func (r *IamRoleStatementService) ListAutoPaging(ctx context.Context, roleID string, query IamRoleStatementListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[IamRoleStatement] {
 	return pagination.NewDefaultFlatPaginationAutoPager(r.List(ctx, roleID, query, opts...))
 }
 
 // Deletes one statement from a role. A role without statements allows nothing.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `iam_roles.update`. Other users and service account tokens get `403`.
+// Its action is `iam_roles.update`. The organization owner can always call this
+// endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+// the action. Service account tokens get `403`.
 func (r *IamRoleStatementService) Delete(ctx context.Context, statementID string, body IamRoleStatementDeleteParams, opts ...option.RequestOption) (res *IamRoleStatementResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if body.RoleID == "" {

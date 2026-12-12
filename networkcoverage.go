@@ -63,10 +63,14 @@ func (r *NetworkCoverageService) ListAutoPaging(ctx context.Context, query Netwo
 type AvailableService string
 
 const (
-	AvailableServiceCloudVpn               AvailableService = "cloud_vpn"
-	AvailableServicePrivateWirelessGateway AvailableService = "private_wireless_gateway"
-	AvailableServiceTailscaleSubnetRouter  AvailableService = "tailscale_subnet_router"
-	AvailableServiceVirtualCrossConnect    AvailableService = "virtual_cross_connect"
+	AvailableServiceCloudVpn                 AvailableService = "cloud_vpn"
+	AvailableServiceDNSServer                AvailableService = "dns_server"
+	AvailableServiceNgPrivateWirelessGateway AvailableService = "ng_private_wireless_gateway"
+	AvailableServicePrivateWirelessGateway   AvailableService = "private_wireless_gateway"
+	AvailableServicePublicInternetGateway    AvailableService = "public_internet_gateway"
+	AvailableServiceTailscaleSubnetRouter    AvailableService = "tailscale_subnet_router"
+	AvailableServiceVirtualCrossConnect      AvailableService = "virtual_cross_connect"
+	AvailableServiceWirelessPcef             AvailableService = "wireless_pcef"
 )
 
 type NetappsLocation17904fcfbc struct {
@@ -210,8 +214,9 @@ func init() {
 type NetworkCoverageListParamsFiltersAvailableServicesContains struct {
 	// Filter by available services containing the specified service
 	//
-	// Any of "cloud_vpn", "private_wireless_gateway", "tailscale_subnet_router",
-	// "virtual_cross_connect".
+	// Any of "cloud_vpn", "dns_server", "ng_private_wireless_gateway",
+	// "private_wireless_gateway", "public_internet_gateway",
+	// "tailscale_subnet_router", "virtual_cross_connect", "wireless_pcef".
 	Contains AvailableService `query:"contains,omitzero" json:"-"`
 	paramObj
 }

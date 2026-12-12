@@ -305,7 +305,7 @@ func (r TunnelListParamsFilter) URLQuery() (v url.Values, err error) {
 type TunnelListParamsPage struct {
 	// The cursor from `meta.cursors.after` of the previous page.
 	After param.Opt[string] `query:"after,omitzero" json:"-"`
-	// The number of results per page.
+	// The number of results per page. Values above 100 are clamped to 100.
 	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	paramObj
 }

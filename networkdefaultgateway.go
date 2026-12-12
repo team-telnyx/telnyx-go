@@ -126,12 +126,10 @@ func (r DefaultGatewayParam) MarshalJSON() (data []byte, err error) {
 }
 
 type NetworkDefaultGatewayNewResponse struct {
-	Data []DefaultGateway `json:"data"`
-	Meta PaginationMeta   `json:"meta"`
+	Data DefaultGateway `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
-		Meta        respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -144,12 +142,10 @@ func (r *NetworkDefaultGatewayNewResponse) UnmarshalJSON(data []byte) error {
 }
 
 type NetworkDefaultGatewayGetResponse struct {
-	Data []DefaultGateway `json:"data"`
-	Meta PaginationMeta   `json:"meta"`
+	Data DefaultGateway `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
-		Meta        respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -162,12 +158,10 @@ func (r *NetworkDefaultGatewayGetResponse) UnmarshalJSON(data []byte) error {
 }
 
 type NetworkDefaultGatewayDeleteResponse struct {
-	Data []DefaultGateway `json:"data"`
-	Meta PaginationMeta   `json:"meta"`
+	Data DefaultGateway `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
-		Meta        respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`

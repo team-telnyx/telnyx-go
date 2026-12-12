@@ -51,6 +51,13 @@ func TestIamSettingPatchAllWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Iam.Settings.PatchAll(context.TODO(), telnyx.IamSettingPatchAllParams{
 		Enabled: telnyx.Bool(true),
+		ServiceAccountTokenRules: telnyx.IamServiceAccountTokenRulesParam{
+			MaxLifetimeDays: telnyx.Int(1),
+		},
+		V2APIKeyRules: telnyx.IamV2APIKeyRulesParam{
+			MaxLifetimeDays: telnyx.Int(1),
+			RequireScope:    telnyx.Bool(true),
+		},
 	})
 	if err != nil {
 		var apierr *telnyx.Error

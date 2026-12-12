@@ -76,7 +76,7 @@ func (r *WireguardPeerService) Update(ctx context.Context, id string, body Wireg
 }
 
 // Returns a paginated list of your WireGuard peers, with support for filtering.
-func (r *WireguardPeerService) List(ctx context.Context, query WireguardPeerListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[WireguardPeer], err error) {
+func (r *WireguardPeerService) List(ctx context.Context, query WireguardPeerListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[NetappsWireguardPeer], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
@@ -94,7 +94,7 @@ func (r *WireguardPeerService) List(ctx context.Context, query WireguardPeerList
 }
 
 // Returns a paginated list of your WireGuard peers, with support for filtering.
-func (r *WireguardPeerService) ListAutoPaging(ctx context.Context, query WireguardPeerListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[WireguardPeer] {
+func (r *WireguardPeerService) ListAutoPaging(ctx context.Context, query WireguardPeerListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[NetappsWireguardPeer] {
 	return pagination.NewDefaultFlatPaginationAutoPager(r.List(ctx, query, opts...))
 }
 
@@ -123,41 +123,37 @@ func (r *WireguardPeerService) GetConfig(ctx context.Context, id string, opts ..
 	return res, err
 }
 
-type WireguardPeer struct {
-	// ISO 8601 formatted date-time indicating when peer sent traffic last time.
-	LastSeen string `json:"last_seen"`
+type NetappsWireguardPeer struct {
+	// ISO 8601 formatted date-time indicating when peer sent traffic last time, or
+	// null if the peer has not connected yet.
+	LastSeen string `json:"last_seen" api:"nullable"`
 	// Your WireGuard `Interface.PrivateKey`.<br /><br />This attribute is only ever
 	// utlised if, on POST, you do NOT provide your own `public_key`. In which case, a
 	// new Public and Private key pair will be generated for you. When your
 	// `private_key` is returned, you must save this immediately as we do not save it
 	// within Telnyx. If you lose your Private Key, it can not be recovered.
 	PrivateKey string `json:"private_key"`
+	// Identifies the type of the resource.
+	RecordType string `json:"record_type"`
 	// The id of the wireguard interface associated with the peer.
 	WireguardInterfaceID string `json:"wireguard_interface_id" format:"uuid"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		LastSeen             respjson.Field
 		PrivateKey           respjson.Field
+		RecordType           respjson.Field
 		WireguardInterfaceID respjson.Field
 		ExtraFields          map[string]respjson.Field
 		raw                  string
 	} `json:"-"`
 	Record
+	WireguardPeerPatch
 }
 
 // Returns the unmodified JSON received from the API
-func (r WireguardPeer) RawJSON() string { return r.JSON.raw }
-func (r *WireguardPeer) UnmarshalJSON(data []byte) error {
+func (r NetappsWireguardPeer) RawJSON() string { return r.JSON.raw }
+func (r *NetappsWireguardPeer) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
-}
-
-// ToParam converts this WireguardPeer to a WireguardPeerParam.
-//
-// Warning: the fields of the param type will not be present. ToParam should only
-// be used at the last possible moment before sending a request. Test for this with
-// WireguardPeerParam.Overrides()
-func (r WireguardPeer) ToParam() WireguardPeerParam {
-	return param.Override[WireguardPeerParam](json.RawMessage(r.RawJSON()))
 }
 
 type WireguardPeerParam struct {
@@ -172,6 +168,33 @@ func (r WireguardPeerParam) MarshalJSON() (data []byte, err error) {
 		MarshalJSON bool `json:"-"` // Prevent inheriting [json.Marshaler] from the embedded field
 	}
 	return param.MarshalObject(r, shadow{&r, false})
+}
+
+type WireguardPeerPatch struct {
+	// The WireGuard `PublicKey`.<br /><br />If you do not provide a Public Key, a new
+	// Public and Private key pair will be generated for you.
+	PublicKey string `json:"public_key"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		PublicKey   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r WireguardPeerPatch) RawJSON() string { return r.JSON.raw }
+func (r *WireguardPeerPatch) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this WireguardPeerPatch to a WireguardPeerPatchParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// WireguardPeerPatchParam.Overrides()
+func (r WireguardPeerPatch) ToParam() WireguardPeerPatchParam {
+	return param.Override[WireguardPeerPatchParam](json.RawMessage(r.RawJSON()))
 }
 
 type WireguardPeerPatchParam struct {
@@ -190,7 +213,7 @@ func (r *WireguardPeerPatchParam) UnmarshalJSON(data []byte) error {
 }
 
 type WireguardPeerNewResponse struct {
-	Data WireguardPeer `json:"data"`
+	Data NetappsWireguardPeer `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -206,7 +229,7 @@ func (r *WireguardPeerNewResponse) UnmarshalJSON(data []byte) error {
 }
 
 type WireguardPeerGetResponse struct {
-	Data WireguardPeer `json:"data"`
+	Data NetappsWireguardPeer `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -222,7 +245,7 @@ func (r *WireguardPeerGetResponse) UnmarshalJSON(data []byte) error {
 }
 
 type WireguardPeerUpdateResponse struct {
-	Data WireguardPeer `json:"data"`
+	Data NetappsWireguardPeer `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -238,7 +261,7 @@ func (r *WireguardPeerUpdateResponse) UnmarshalJSON(data []byte) error {
 }
 
 type WireguardPeerDeleteResponse struct {
-	Data WireguardPeer `json:"data"`
+	Data NetappsWireguardPeer `json:"data"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field

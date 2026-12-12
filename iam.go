@@ -71,8 +71,9 @@ func NewIamService(opts ...option.RequestOption) (r IamService) {
 // `allow` whether or not IAM is enabled. Explain does not check that the principal
 // exists, so an unknown ID is decided like a principal without grants.
 //
-// Only the organization owner can call this endpoint. Its action is `iam.explain`.
-// Other users and service account tokens get `403`.
+// Its action is `iam.explain`. The organization owner can always call this
+// endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+// the action. Service account tokens get `403`.
 func (r *IamService) Explain(ctx context.Context, body IamExplainParams, opts ...option.RequestOption) (res *IamExplainResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "iam/explain"
@@ -97,8 +98,9 @@ func (r *IamService) Explain(ctx context.Context, body IamExplainParams, opts ..
 // hold up to 500 entries, 249 by default. Pass `metadata.cursors.after` as
 // `page[after]` to get the next page.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `iam_access_logs.read`. Other users and service account tokens get `403`.
+// Its action is `iam_access_logs.read`. The organization owner can always call
+// this endpoint. Once the organization has enabled IAM, so can a user whose roles
+// allow the action. Service account tokens get `403`.
 func (r *IamService) GetAccessLogs(ctx context.Context, query IamGetAccessLogsParams, opts ...option.RequestOption) (res *IamGetAccessLogsResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "iam/access_logs"
@@ -119,8 +121,9 @@ func (r *IamService) GetAccessLogs(ctx context.Context, query IamGetAccessLogsPa
 // too. The organization owner holds no roles, so the given roles do not change the
 // owner's decisions.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `iam.simulate`. Other users and service account tokens get `403`.
+// Its action is `iam.simulate`. The organization owner can always call this
+// endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+// the action. Service account tokens get `403`.
 func (r *IamService) Simulate(ctx context.Context, body IamSimulateParams, opts ...option.RequestOption) (res *IamSimulateResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "iam/simulate"
@@ -238,15 +241,16 @@ type IamGetAccessLogsResponseData struct {
 	// The ID of the credential the request used.
 	CredID string `json:"cred_id" api:"required"`
 	// The kind of credential the request used: `apikey`, `tmptok` for a Mission
-	// Control Portal session, `oauth2`, or `sat` for a service account token.
+	// Control Portal session, `oauth2`, `sat` for a service account token, or `wit`
+	// for the token of a workload a service account trusts.
 	CredType string `json:"cred_type" api:"required"`
 	// Whether the request was allowed or refused.
 	//
 	// Any of "allow", "deny".
 	Decision string `json:"decision" api:"required"`
 	// Why, as a code, such as `action_allowed`, `action_denied`, `action_not_granted`,
-	// `credential_scope_denied`, `credential_scope_not_allowed`, `guardrail_denied`,
-	// or `guardrail_not_allowed`.
+	// `credential_scope_required`, `credential_scope_denied`,
+	// `credential_scope_not_allowed`, `guardrail_denied`, or `guardrail_not_allowed`.
 	DecisionReason string `json:"decision_reason" api:"required"`
 	// The granted roles with a deny statement for the action.
 	DeniedRoleIDs []string `json:"denied_role_ids" api:"required" format:"uuid"`
@@ -352,6 +356,12 @@ func (r *IamSimulateResponse) UnmarshalJSON(data []byte) error {
 type IamExplainParams struct {
 	// An exact action ID from the catalog. A wildcard is refused.
 	Action string `json:"action" api:"required"`
+	// Authentication method of the hypothetical request. Actual API-key scopes are not
+	// evaluated.
+	//
+	// Any of "v2_api_key", "oauth2", "service_account_token",
+	// "workload_identity_token".
+	AuthMethod IamExplainParamsAuthMethod `json:"auth_method,omitzero" api:"required"`
 	// The ID of the user or service account to decide for.
 	PrincipalID string `json:"principal_id" api:"required"`
 	// Whether the principal is a user or a service account.
@@ -371,6 +381,17 @@ func (r IamExplainParams) MarshalJSON() (data []byte, err error) {
 func (r *IamExplainParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// Authentication method of the hypothetical request. Actual API-key scopes are not
+// evaluated.
+type IamExplainParamsAuthMethod string
+
+const (
+	IamExplainParamsAuthMethodV2APIKey              IamExplainParamsAuthMethod = "v2_api_key"
+	IamExplainParamsAuthMethodOauth2                IamExplainParamsAuthMethod = "oauth2"
+	IamExplainParamsAuthMethodServiceAccountToken   IamExplainParamsAuthMethod = "service_account_token"
+	IamExplainParamsAuthMethodWorkloadIdentityToken IamExplainParamsAuthMethod = "workload_identity_token"
+)
 
 // Whether the principal is a user or a service account.
 type IamExplainParamsPrincipalType string
@@ -460,10 +481,16 @@ const (
 	IamSimulateParamsPrincipalTypeServiceAccount IamSimulateParamsPrincipalType = "service_account"
 )
 
-// The property Action is required.
+// The properties Action, AuthMethod are required.
 type IamSimulateParamsRequest struct {
 	// An exact action ID from the catalog. A wildcard is refused.
 	Action string `json:"action" api:"required"`
+	// Authentication method of the hypothetical request. Actual API-key scopes are not
+	// evaluated.
+	//
+	// Any of "v2_api_key", "oauth2", "service_account_token",
+	// "workload_identity_token".
+	AuthMethod string `json:"auth_method,omitzero" api:"required"`
 	// The client IPv4 or IPv6 address to decide for, without a CIDR prefix. Without
 	// it, a matching statement with an IP condition counts as a deny.
 	IP param.Opt[string] `json:"ip,omitzero"`
@@ -476,4 +503,10 @@ func (r IamSimulateParamsRequest) MarshalJSON() (data []byte, err error) {
 }
 func (r *IamSimulateParamsRequest) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[IamSimulateParamsRequest](
+		"auth_method", "v2_api_key", "oauth2", "service_account_token", "workload_identity_token",
+	)
 }

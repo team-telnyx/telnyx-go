@@ -1406,6 +1406,12 @@ type AssistantToolTransferTransfer struct {
 	// case the provided value is preserved. Most users should leave this empty and let
 	// Telnyx manage it.
 	Description string `json:"description"`
+	// How long, in seconds, the dialled destination may keep ringing before the
+	// transfer leg is hung up. Mirrors the Call Control dial command's `timeout_secs`
+	// (minimum 5, maximum 600); when omitted, the transfer default of 30 seconds
+	// applies. The warm-transfer acceptance `timeout_secs` is the separate post-answer
+	// consult timer.
+	DialTimeoutSecs int64 `json:"dial_timeout_secs"`
 	// The number the inbound call was received on, forwarded so an unverified
 	// non-Telnyx `from` can be used as the caller id -- typically to transfer out as
 	// the original caller by pairing `from: "{{telnyx_end_user_target}}"` with
@@ -1413,6 +1419,12 @@ type AssistantToolTransferTransfer struct {
 	// that number is still on an active inbound call to this `diversion` number, and
 	// the `diversion` number must be one you own or have verified.
 	Diversion string `json:"diversion"`
+	// SIP edge region the transfer leg egresses from (the Call Control dial command's
+	// `sip_region`). When omitted, the default `US` region is used; the platform
+	// validates the value.
+	//
+	// Any of "US", "Europe", "Canada", "Australia", "Middle East".
+	SipRegion SipRegion `json:"sip_region"`
 	// Configuration for voicemail detection (AMD - Answering Machine Detection) on the
 	// transferred call. Allows the assistant to detect when a voicemail system answers
 	// the transferred call and take appropriate action.
@@ -1444,7 +1456,9 @@ type AssistantToolTransferTransfer struct {
 		BridgeBeep               respjson.Field
 		CustomHeaders            respjson.Field
 		Description              respjson.Field
+		DialTimeoutSecs          respjson.Field
 		Diversion                respjson.Field
+		SipRegion                respjson.Field
 		VoicemailDetection       respjson.Field
 		WarmMessageDelayMs       respjson.Field
 		WarmTransferAcceptance   respjson.Field
@@ -2867,6 +2881,12 @@ type AssistantToolTransferTransferParam struct {
 	// case the provided value is preserved. Most users should leave this empty and let
 	// Telnyx manage it.
 	Description param.Opt[string] `json:"description,omitzero"`
+	// How long, in seconds, the dialled destination may keep ringing before the
+	// transfer leg is hung up. Mirrors the Call Control dial command's `timeout_secs`
+	// (minimum 5, maximum 600); when omitted, the transfer default of 30 seconds
+	// applies. The warm-transfer acceptance `timeout_secs` is the separate post-answer
+	// consult timer.
+	DialTimeoutSecs param.Opt[int64] `json:"dial_timeout_secs,omitzero"`
 	// The number the inbound call was received on, forwarded so an unverified
 	// non-Telnyx `from` can be used as the caller id -- typically to transfer out as
 	// the original caller by pairing `from: "{{telnyx_end_user_target}}"` with
@@ -2884,6 +2904,12 @@ type AssistantToolTransferTransferParam struct {
 	BridgeBeep AssistantToolTransferTransferBridgeBeepParam `json:"bridge_beep,omitzero"`
 	// Custom headers to be added to the SIP INVITE for the transfer command.
 	CustomHeaders []AssistantToolTransferTransferCustomHeaderParam `json:"custom_headers,omitzero"`
+	// SIP edge region the transfer leg egresses from (the Call Control dial command's
+	// `sip_region`). When omitted, the default `US` region is used; the platform
+	// validates the value.
+	//
+	// Any of "US", "Europe", "Canada", "Australia", "Middle East".
+	SipRegion SipRegion `json:"sip_region,omitzero"`
 	// Configuration for voicemail detection (AMD - Answering Machine Detection) on the
 	// transferred call. Allows the assistant to detect when a voicemail system answers
 	// the transferred call and take appropriate action.

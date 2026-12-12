@@ -144,7 +144,7 @@ type ScheduledCallSettings struct {
 	// omitted.
 	//
 	// Any of "US", "Europe", "Canada", "Australia", "Middle East".
-	SipRegion ScheduledCallSettingsSipRegion `json:"sip_region"`
+	SipRegion SipRegion `json:"sip_region"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		SipRegion   respjson.Field
@@ -168,19 +168,6 @@ func (r ScheduledCallSettings) ToParam() ScheduledCallSettingsParam {
 	return param.Override[ScheduledCallSettingsParam](json.RawMessage(r.RawJSON()))
 }
 
-// SIP region passed to Telnyx when initiating an outbound call. Values match the
-// Telnyx TeXML `SipRegion` parameter exactly. Telnyx defaults to `US` when
-// omitted.
-type ScheduledCallSettingsSipRegion string
-
-const (
-	ScheduledCallSettingsSipRegionUs         ScheduledCallSettingsSipRegion = "US"
-	ScheduledCallSettingsSipRegionEurope     ScheduledCallSettingsSipRegion = "Europe"
-	ScheduledCallSettingsSipRegionCanada     ScheduledCallSettingsSipRegion = "Canada"
-	ScheduledCallSettingsSipRegionAustralia  ScheduledCallSettingsSipRegion = "Australia"
-	ScheduledCallSettingsSipRegionMiddleEast ScheduledCallSettingsSipRegion = "Middle East"
-)
-
 // Per-call telephony overrides applied when a scheduled phone-call event
 // dispatches. Phone-call events only. New per-call dispatch options should be
 // added here rather than as top-level event fields.
@@ -190,7 +177,7 @@ type ScheduledCallSettingsParam struct {
 	// omitted.
 	//
 	// Any of "US", "Europe", "Canada", "Australia", "Middle East".
-	SipRegion ScheduledCallSettingsSipRegion `json:"sip_region,omitzero"`
+	SipRegion SipRegion `json:"sip_region,omitzero"`
 	paramObj
 }
 
@@ -545,6 +532,19 @@ func (u ScheduledSMSEventResponseConversationMetadataUnion) RawJSON() string { r
 func (r *ScheduledSMSEventResponseConversationMetadataUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// SIP region passed to Telnyx when initiating an outbound call. Values match the
+// Telnyx TeXML `SipRegion` parameter exactly. Telnyx defaults to `US` when
+// omitted.
+type SipRegion string
+
+const (
+	SipRegionUs         SipRegion = "US"
+	SipRegionEurope     SipRegion = "Europe"
+	SipRegionCanada     SipRegion = "Canada"
+	SipRegionAustralia  SipRegion = "Australia"
+	SipRegionMiddleEast SipRegion = "Middle East"
+)
 
 // AIAssistantScheduledEventListResponseUnion contains all possible properties and
 // values from [ScheduledPhoneCallEventResponse], [ScheduledSMSEventResponse].

@@ -42,8 +42,9 @@ func NewIamActionService(opts ...option.RequestOption) (r IamActionService) {
 
 // Returns one action of the catalog and the operations it covers.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `actions.read`. Other users and service account tokens get `403`.
+// Its action is `actions.read`. The organization owner can always call this
+// endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+// the action. Service account tokens get `403`.
 func (r *IamActionService) Get(ctx context.Context, id string, opts ...option.RequestOption) (res *IamActionGetResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -60,8 +61,9 @@ func (r *IamActionService) Get(ctx context.Context, id string, opts ...option.Re
 // Search it by action ID, description, or path, or filter it by product or by the
 // path of an operation.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `actions.read`. Other users and service account tokens get `403`.
+// Its action is `actions.read`. The organization owner can always call this
+// endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+// the action. Service account tokens get `403`.
 func (r *IamActionService) List(ctx context.Context, query IamActionListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[IamAction], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
@@ -84,8 +86,9 @@ func (r *IamActionService) List(ctx context.Context, query IamActionListParams, 
 // Search it by action ID, description, or path, or filter it by product or by the
 // path of an operation.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `actions.read`. Other users and service account tokens get `403`.
+// Its action is `actions.read`. The organization owner can always call this
+// endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+// the action. Service account tokens get `403`.
 func (r *IamActionService) ListAutoPaging(ctx context.Context, query IamActionListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[IamAction] {
 	return pagination.NewDefaultFlatPaginationAutoPager(r.List(ctx, query, opts...))
 }

@@ -4,6 +4,7 @@ package telnyx
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -140,7 +141,8 @@ type IamGuardrailStatement struct {
 	// The guardrail statement's ID.
 	ID string `json:"id" api:"required" format:"uuid"`
 	// Action IDs, wildcards such as `number.*`, or `*`.
-	Actions []string `json:"actions" api:"required"`
+	Actions    []string                        `json:"actions" api:"required"`
+	Conditions IamGuardrailStatementConditions `json:"conditions" api:"required"`
 	// When the statement was created.
 	CreatedAt time.Time `json:"created_at" api:"required" format:"date-time"`
 	// Whether the statement allows or denies its actions.
@@ -159,6 +161,7 @@ type IamGuardrailStatement struct {
 	JSON struct {
 		ID             respjson.Field
 		Actions        respjson.Field
+		Conditions     respjson.Field
 		CreatedAt      respjson.Field
 		Effect         respjson.Field
 		OrganizationID respjson.Field
@@ -190,6 +193,55 @@ const (
 	IamGuardrailStatementRecordTypeIamGuardrailStatement IamGuardrailStatementRecordType = "iam_guardrail_statement"
 )
 
+type IamGuardrailStatementConditions struct {
+	// Methods matching the statement. Null or omission means unconditional; unknown
+	// condition fields are ignored.
+	//
+	// Any of "v2_api_key".
+	AuthMethods []string       `json:"auth_methods" api:"nullable"`
+	ExtraFields map[string]any `json:"" api:"extrafields"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		AuthMethods respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r IamGuardrailStatementConditions) RawJSON() string { return r.JSON.raw }
+func (r *IamGuardrailStatementConditions) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this IamGuardrailStatementConditions to a
+// IamGuardrailStatementConditionsParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// IamGuardrailStatementConditionsParam.Overrides()
+func (r IamGuardrailStatementConditions) ToParam() IamGuardrailStatementConditionsParam {
+	return param.Override[IamGuardrailStatementConditionsParam](json.RawMessage(r.RawJSON()))
+}
+
+type IamGuardrailStatementConditionsParam struct {
+	// Methods matching the statement. Null or omission means unconditional; unknown
+	// condition fields are ignored.
+	//
+	// Any of "v2_api_key".
+	AuthMethods []string       `json:"auth_methods,omitzero"`
+	ExtraFields map[string]any `json:"-"`
+	paramObj
+}
+
+func (r IamGuardrailStatementConditionsParam) MarshalJSON() (data []byte, err error) {
+	type shadow IamGuardrailStatementConditionsParam
+	return param.MarshalWithExtras(r, (*shadow)(&r), r.ExtraFields)
+}
+func (r *IamGuardrailStatementConditionsParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type IamGuardrailStatementResponse struct {
 	Data IamGuardrailStatement `json:"data" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -210,7 +262,8 @@ type IamGuardrailStatementNewParams struct {
 	// Exact action IDs from `GET /v2/iam/actions`, wildcards such as `number.*`, which
 	// covers every action ID that starts with `number.`, or `*`, which covers every
 	// action. Every entry must match the catalog. Duplicates are removed.
-	Actions []string `json:"actions,omitzero" api:"required"`
+	Actions    []string                             `json:"actions,omitzero" api:"required"`
+	Conditions IamGuardrailStatementConditionsParam `json:"conditions,omitzero"`
 	// Whether the statement allows or denies its actions.
 	//
 	// Any of "allow", "deny".
@@ -243,6 +296,9 @@ type IamGuardrailStatementUpdateParams struct {
 	//
 	// Any of "allow", "deny".
 	Effect IamGuardrailStatementUpdateParamsEffect `json:"effect,omitzero" api:"required"`
+	// Omitting conditions or auth_methods on replacement clears the existing
+	// condition. Null conditions are invalid.
+	Conditions IamGuardrailStatementConditionsParam `json:"conditions,omitzero"`
 	paramObj
 }
 

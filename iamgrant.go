@@ -41,14 +41,14 @@ func NewIamGrantService(opts ...option.RequestOption) (r IamGrantService) {
 	return
 }
 
-// Gives one of the organization's roles to a user or a service account of the
-// organization. A grant cannot name the organization owner, who holds no roles. A
-// principal holds at most 10 grants, and a role it already holds cannot be granted
-// again. Once the organization has enabled IAM, the granted roles decide what the
-// principal may do. A change applies to new requests within five seconds.
+// Grants a role to a user, a service account, or a Mission Control organization
+// group of the organization. A principal can hold at most 10 roles, and the
+// organization owner cannot hold grants. Groups and their active members sync from
+// Mission Control every five minutes, keeping their Mission Control UUIDs.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `iam_grants.create`. Other users and service account tokens get `403`.
+// Its action is `iam_grants.create`. The organization owner can always call this
+// endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+// the action. Service account tokens get `403`.
 func (r *IamGrantService) New(ctx context.Context, body IamGrantNewParams, opts ...option.RequestOption) (res *IamGrantResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "iam/grants"
@@ -59,8 +59,9 @@ func (r *IamGrantService) New(ctx context.Context, body IamGrantNewParams, opts 
 // Lists the organization's grants, newest first. Filter by role to see who holds
 // it, or by principal to see the roles a user or a service account holds.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `iam_grants.read`. Other users and service account tokens get `403`.
+// Its action is `iam_grants.read`. The organization owner can always call this
+// endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+// the action. Service account tokens get `403`.
 func (r *IamGrantService) List(ctx context.Context, query IamGrantListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[IamGrant], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
@@ -81,8 +82,9 @@ func (r *IamGrantService) List(ctx context.Context, query IamGrantListParams, op
 // Lists the organization's grants, newest first. Filter by role to see who holds
 // it, or by principal to see the roles a user or a service account holds.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `iam_grants.read`. Other users and service account tokens get `403`.
+// Its action is `iam_grants.read`. The organization owner can always call this
+// endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+// the action. Service account tokens get `403`.
 func (r *IamGrantService) ListAutoPaging(ctx context.Context, query IamGrantListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[IamGrant] {
 	return pagination.NewDefaultFlatPaginationAutoPager(r.List(ctx, query, opts...))
 }
@@ -94,8 +96,9 @@ func (r *IamGrantService) ListAutoPaging(ctx context.Context, query IamGrantList
 // `organization.read`, `self.read`, `self.update`, `whoami.read`, and
 // `workspace.read`. A change applies to new requests within five seconds.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `iam_grants.delete`. Other users and service account tokens get `403`.
+// Its action is `iam_grants.delete`. The organization owner can always call this
+// endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+// the action. Service account tokens get `403`.
 func (r *IamGrantService) Delete(ctx context.Context, id string, opts ...option.RequestOption) (res *IamGrantResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -114,11 +117,12 @@ type IamGrant struct {
 	CreatedAt time.Time `json:"created_at" api:"required" format:"date-time"`
 	// The organization the grant belongs to.
 	OrganizationID string `json:"organization_id" api:"required"`
-	// The ID of the user or service account that holds the role.
+	// The ID of the user, service account, or Mission Control organization group (UUID
+	// from `GET /v2/organizations/groups`), in lower case as the API returns it.
 	PrincipalID string `json:"principal_id" api:"required"`
-	// Whether the principal is a user or a service account.
+	// Whether the principal is a user, a service account, or a group.
 	//
-	// Any of "user", "service_account".
+	// Any of "user", "service_account", "group".
 	PrincipalType IamGrantPrincipalType `json:"principal_type" api:"required"`
 	// Identifies the type of the resource.
 	//
@@ -149,12 +153,13 @@ func (r *IamGrant) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Whether the principal is a user or a service account.
+// Whether the principal is a user, a service account, or a group.
 type IamGrantPrincipalType string
 
 const (
 	IamGrantPrincipalTypeUser           IamGrantPrincipalType = "user"
 	IamGrantPrincipalTypeServiceAccount IamGrantPrincipalType = "service_account"
+	IamGrantPrincipalTypeGroup          IamGrantPrincipalType = "group"
 )
 
 // Identifies the type of the resource.
@@ -181,13 +186,12 @@ func (r *IamGrantResponse) UnmarshalJSON(data []byte) error {
 }
 
 type IamGrantNewParams struct {
-	// The ID of a user of the organization other than the owner, as the Organization
-	// Users API returns it, or the ID of a service account of the organization. Send
-	// it in lower case, as the API returns it.
+	// The ID of the user, service account, or Mission Control organization group (UUID
+	// from `GET /v2/organizations/groups`), in lower case as the API returns it.
 	PrincipalID string `json:"principal_id" api:"required"`
-	// Whether the principal is a user or a service account.
+	// Whether the principal is a user, a service account, or a group.
 	//
-	// Any of "user", "service_account".
+	// Any of "user", "service_account", "group".
 	PrincipalType IamGrantNewParamsPrincipalType `json:"principal_type,omitzero" api:"required"`
 	// The role to grant, one of the organization's roles.
 	RoleID string `json:"role_id" api:"required" format:"uuid"`
@@ -202,12 +206,13 @@ func (r *IamGrantNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Whether the principal is a user or a service account.
+// Whether the principal is a user, a service account, or a group.
 type IamGrantNewParamsPrincipalType string
 
 const (
 	IamGrantNewParamsPrincipalTypeUser           IamGrantNewParamsPrincipalType = "user"
 	IamGrantNewParamsPrincipalTypeServiceAccount IamGrantNewParamsPrincipalType = "service_account"
+	IamGrantNewParamsPrincipalTypeGroup          IamGrantNewParamsPrincipalType = "group"
 )
 
 type IamGrantListParams struct {
@@ -219,9 +224,9 @@ type IamGrantListParams struct {
 	PageNumber param.Opt[int64] `query:"page[number],omitzero" json:"-"`
 	// The number of results per page.
 	PageSize param.Opt[int64] `query:"page[size],omitzero" json:"-"`
-	// Keeps the grants to users or to service accounts.
+	// Keep grants for this principal type: `user`, `service_account`, or `group`.
 	//
-	// Any of "user", "service_account".
+	// Any of "user", "service_account", "group".
 	FilterPrincipalType IamGrantListParamsFilterPrincipalType `query:"filter[principal_type],omitzero" json:"-"`
 	paramObj
 }
@@ -234,10 +239,11 @@ func (r IamGrantListParams) URLQuery() (v url.Values, err error) {
 	})
 }
 
-// Keeps the grants to users or to service accounts.
+// Keep grants for this principal type: `user`, `service_account`, or `group`.
 type IamGrantListParamsFilterPrincipalType string
 
 const (
 	IamGrantListParamsFilterPrincipalTypeUser           IamGrantListParamsFilterPrincipalType = "user"
 	IamGrantListParamsFilterPrincipalTypeServiceAccount IamGrantListParamsFilterPrincipalType = "service_account"
+	IamGrantListParamsFilterPrincipalTypeGroup          IamGrantListParamsFilterPrincipalType = "group"
 )

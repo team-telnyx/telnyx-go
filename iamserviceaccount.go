@@ -34,6 +34,9 @@ type IamServiceAccountService struct {
 	Actions IamServiceAccountActionService
 	// The credentials a service account authenticates with.
 	Tokens IamServiceAccountTokenService
+	// Which workloads outside Telnyx, such as a GitHub Actions workflow, act as a
+	// service account with the token their own platform signs.
+	FederatedCredentials IamServiceAccountFederatedCredentialService
 }
 
 // NewIamServiceAccountService generates a new service that applies the given
@@ -44,6 +47,7 @@ func NewIamServiceAccountService(opts ...option.RequestOption) (r IamServiceAcco
 	r.Options = opts
 	r.Actions = NewIamServiceAccountActionService(opts...)
 	r.Tokens = NewIamServiceAccountTokenService(opts...)
+	r.FederatedCredentials = NewIamServiceAccountFederatedCredentialService(opts...)
 	return
 }
 
@@ -52,8 +56,9 @@ func NewIamServiceAccountService(opts ...option.RequestOption) (r IamServiceAcco
 // its own, created at `POST /v2/iam/service_accounts/{id}/tokens`. Give it roles
 // with `POST /v2/iam/grants`.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `service_accounts.create`. Other users and service account tokens get `403`.
+// Its action is `service_accounts.create`. The organization owner can always call
+// this endpoint. Once the organization has enabled IAM, so can a user whose roles
+// allow the action. Service account tokens get `403`.
 func (r *IamServiceAccountService) New(ctx context.Context, body IamServiceAccountNewParams, opts ...option.RequestOption) (res *IamServiceAccountResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "iam/service_accounts"
@@ -63,8 +68,9 @@ func (r *IamServiceAccountService) New(ctx context.Context, body IamServiceAccou
 
 // Returns one of the organization's service accounts.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `service_accounts.read`. Other users and service account tokens get `403`.
+// Its action is `service_accounts.read`. The organization owner can always call
+// this endpoint. Once the organization has enabled IAM, so can a user whose roles
+// allow the action. Service account tokens get `403`.
 func (r *IamServiceAccountService) Get(ctx context.Context, id string, opts ...option.RequestOption) (res *IamServiceAccountResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -79,8 +85,9 @@ func (r *IamServiceAccountService) Get(ctx context.Context, id string, opts ...o
 // Changes a service account's name, its description, or both. A field left out
 // keeps its value.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `service_accounts.update`. Other users and service account tokens get `403`.
+// Its action is `service_accounts.update`. The organization owner can always call
+// this endpoint. Once the organization has enabled IAM, so can a user whose roles
+// allow the action. Service account tokens get `403`.
 func (r *IamServiceAccountService) Update(ctx context.Context, id string, body IamServiceAccountUpdateParams, opts ...option.RequestOption) (res *IamServiceAccountResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -95,8 +102,9 @@ func (r *IamServiceAccountService) Update(ctx context.Context, id string, body I
 // Lists the organization's service accounts, newest first. Deleted service
 // accounts are not listed.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `service_accounts.read`. Other users and service account tokens get `403`.
+// Its action is `service_accounts.read`. The organization owner can always call
+// this endpoint. Once the organization has enabled IAM, so can a user whose roles
+// allow the action. Service account tokens get `403`.
 func (r *IamServiceAccountService) List(ctx context.Context, query IamServiceAccountListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[IamServiceAccount], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
@@ -117,8 +125,9 @@ func (r *IamServiceAccountService) List(ctx context.Context, query IamServiceAcc
 // Lists the organization's service accounts, newest first. Deleted service
 // accounts are not listed.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `service_accounts.read`. Other users and service account tokens get `403`.
+// Its action is `service_accounts.read`. The organization owner can always call
+// this endpoint. Once the organization has enabled IAM, so can a user whose roles
+// allow the action. Service account tokens get `403`.
 func (r *IamServiceAccountService) ListAutoPaging(ctx context.Context, query IamServiceAccountListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[IamServiceAccount] {
 	return pagination.NewDefaultFlatPaginationAutoPager(r.List(ctx, query, opts...))
 }
@@ -126,8 +135,9 @@ func (r *IamServiceAccountService) ListAutoPaging(ctx context.Context, query Iam
 // Deletes a service account and every token it holds. A deleted service account is
 // no longer listed, and its tokens no longer authenticate.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `service_accounts.delete`. Other users and service account tokens get `403`.
+// Its action is `service_accounts.delete`. The organization owner can always call
+// this endpoint. Once the organization has enabled IAM, so can a user whose roles
+// allow the action. Service account tokens get `403`.
 func (r *IamServiceAccountService) Delete(ctx context.Context, id string, opts ...option.RequestOption) (res *IamServiceAccountResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
