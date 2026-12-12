@@ -427,6 +427,12 @@ func (r *CallActionService) Speak(ctx context.Context, callControlID string, bod
 //     includes `conversation_id` during startup
 //   - `call.conversation.ended`
 //   - `call.conversation_insights.generated`
+//   - [`call.conversation.messages_added`](/api-reference/callbacks/call-conversation-messages-added)
+//     (if the assistant has `telephony_settings.send_conversation_message_events`
+//     enabled)
+//   - `call.ai_gather.message_history_updated` (if `send_message_history_updates` is
+//     set to `true`, or the assistant has
+//     `telephony_settings.send_message_history_updates` enabled)
 func (r *CallActionService) StartAIAssistant(ctx context.Context, callControlID string, body CallActionStartAIAssistantParams, opts ...option.RequestOption) (res *CallActionStartAIAssistantResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if callControlID == "" {
@@ -7511,15 +7517,17 @@ type CallActionStartRecordingParams struct {
 	TimeoutSecs param.Opt[int64] `json:"timeout_secs,omitzero"`
 	// Enable post recording transcription. The default value is false.
 	Transcription param.Opt[bool] `json:"transcription,omitzero"`
-	// Defines maximum number of speakers in the conversation. Applies to `google`
-	// engine only.
+	// Defines maximum number of speakers in the conversation. Applies to `google` and
+	// `nvidia/parakeet-v3` engines only. With `nvidia/parakeet-v3`, it must be from 1
+	// to 8.
 	TranscriptionMaxSpeakerCount param.Opt[int64] `json:"transcription_max_speaker_count,omitzero"`
 	// Defines minimum number of speakers in the conversation. Applies to `google`
 	// engine only.
 	TranscriptionMinSpeakerCount param.Opt[int64] `json:"transcription_min_speaker_count,omitzero"`
 	// Enables profanity_filter. Applies to `google` engine only.
 	TranscriptionProfanityFilter param.Opt[bool] `json:"transcription_profanity_filter,omitzero"`
-	// Enables speaker diarization. Applies to `google` engine only.
+	// Enables speaker diarization. Applies to `google` and `nvidia/parakeet-v3`
+	// engines only.
 	TranscriptionSpeakerDiarization param.Opt[bool] `json:"transcription_speaker_diarization,omitzero"`
 	// The audio track to be recorded. Can be either `both`, `inbound` or `outbound`.
 	// If only single track is specified (`inbound`, `outbound`), `channels`
@@ -7539,12 +7547,12 @@ type CallActionStartRecordingParams struct {
 	// Any of "pci", "pii", "phi".
 	Redaction []string `json:"redaction,omitzero"`
 	// Engine to use for speech recognition. `A` - `Google`, `B` - `Telnyx`,
-	// `deepgram/nova-3` - `Deepgram Nova-3`. Note: `deepgram/nova-3` supports only
-	// `en` and `en-{Region}` languages. When `redaction` is set, leave this out or set
-	// a Deepgram engine.
+	// `deepgram/nova-3` - `Deepgram Nova-3`, `nvidia/parakeet-v3` - `NVIDIA Parakeet`.
+	// Note: `deepgram/nova-3` supports only `en` and `en-{Region}` languages. When
+	// `redaction` is set, leave this out or set a Deepgram engine.
 	//
 	// Any of "A", "B", "deepgram", "Deepgram", "deepgram/nova-2", "deepgram/nova-3",
-	// "speechmatics/standard".
+	// "speechmatics/standard", "nvidia/parakeet-v3".
 	TranscriptionEngine CallActionStartRecordingParamsTranscriptionEngine `json:"transcription_engine,omitzero"`
 	// Language code for transcription. Note: Not all languages are supported by all
 	// transcription engines (google, telnyx, deepgram). See engine-specific
@@ -7622,9 +7630,9 @@ const (
 )
 
 // Engine to use for speech recognition. `A` - `Google`, `B` - `Telnyx`,
-// `deepgram/nova-3` - `Deepgram Nova-3`. Note: `deepgram/nova-3` supports only
-// `en` and `en-{Region}` languages. When `redaction` is set, leave this out or set
-// a Deepgram engine.
+// `deepgram/nova-3` - `Deepgram Nova-3`, `nvidia/parakeet-v3` - `NVIDIA Parakeet`.
+// Note: `deepgram/nova-3` supports only `en` and `en-{Region}` languages. When
+// `redaction` is set, leave this out or set a Deepgram engine.
 type CallActionStartRecordingParamsTranscriptionEngine string
 
 const (
@@ -7635,6 +7643,7 @@ const (
 	CallActionStartRecordingParamsTranscriptionEngineDeepgramNova2        CallActionStartRecordingParamsTranscriptionEngine = "deepgram/nova-2"
 	CallActionStartRecordingParamsTranscriptionEngineDeepgramNova3        CallActionStartRecordingParamsTranscriptionEngine = "deepgram/nova-3"
 	CallActionStartRecordingParamsTranscriptionEngineSpeechmaticsStandard CallActionStartRecordingParamsTranscriptionEngine = "speechmatics/standard"
+	CallActionStartRecordingParamsTranscriptionEngineNvidiaParakeetV3     CallActionStartRecordingParamsTranscriptionEngine = "nvidia/parakeet-v3"
 )
 
 // Language code for transcription. Note: Not all languages are supported by all

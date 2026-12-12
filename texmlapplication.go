@@ -143,7 +143,9 @@ type TexmlApplication struct {
 	// Identifies the type of the resource.
 	RecordType string `json:"record_type"`
 	// URL for Telnyx to send requests to containing information about call progress
-	// events.
+	// events. This URL has no dedicated fallback parameter. If delivery fails, Telnyx
+	// uses `voice_fallback_url`, the fallback URL shared with TeXML instruction
+	// requests.
 	StatusCallback string `json:"status_callback" format:"uri"`
 	// HTTP request method Telnyx should use when requesting the status_callback URL.
 	//
@@ -153,8 +155,13 @@ type TexmlApplication struct {
 	Tags []string `json:"tags"`
 	// ISO 8601 formatted date indicating when the resource was updated.
 	UpdatedAt string `json:"updated_at"`
-	// URL to which Telnyx will deliver your XML Translator webhooks if we get an error
-	// response from your voice_url.
+	// Fallback URL for the TeXML Application. Telnyx delivers XML Translator webhooks
+	// to this URL when `voice_url` returns an error response. Call progress event
+	// callbacks share this fallback: Telnyx also uses this URL when delivery to
+	// `status_callback` fails. `status_callback` has no separate fallback parameter,
+	// so independent failover destinations for TeXML instructions and call progress
+	// callbacks are not available. The endpoint at this URL must handle both request
+	// types.
 	VoiceFallbackURL string `json:"voice_fallback_url" format:"uri"`
 	// HTTP request method Telnyx will use to interact with your XML Translator
 	// webhooks. Either 'get' or 'post'.
@@ -349,10 +356,17 @@ type TexmlApplicationNewParams struct {
 	// Specifies how many seconds to wait before timing out a dial command.
 	FirstCommandTimeoutSecs param.Opt[int64] `json:"first_command_timeout_secs,omitzero"`
 	// URL for Telnyx to send requests to containing information about call progress
-	// events.
+	// events. This URL has no dedicated fallback parameter. If delivery fails, Telnyx
+	// uses `voice_fallback_url`, the fallback URL shared with TeXML instruction
+	// requests.
 	StatusCallback param.Opt[string] `json:"status_callback,omitzero" format:"uri"`
-	// URL to which Telnyx will deliver your XML Translator webhooks if we get an error
-	// response from your voice_url.
+	// Fallback URL for the TeXML Application. Telnyx delivers XML Translator webhooks
+	// to this URL when `voice_url` returns an error response. Call progress event
+	// callbacks share this fallback: Telnyx also uses this URL when delivery to
+	// `status_callback` fails. `status_callback` has no separate fallback parameter,
+	// so independent failover destinations for TeXML instructions and call progress
+	// callbacks are not available. The endpoint at this URL must handle both request
+	// types.
 	VoiceFallbackURL param.Opt[string] `json:"voice_fallback_url,omitzero" format:"uri"`
 	// `Latency` directs Telnyx to route media through the site with the lowest
 	// round-trip time to the user's connection. Telnyx calculates this time using ICMP
@@ -477,10 +491,17 @@ type TexmlApplicationUpdateParams struct {
 	// Specifies how many seconds to wait before timing out a dial command.
 	FirstCommandTimeoutSecs param.Opt[int64] `json:"first_command_timeout_secs,omitzero"`
 	// URL for Telnyx to send requests to containing information about call progress
-	// events.
+	// events. This URL has no dedicated fallback parameter. If delivery fails, Telnyx
+	// uses `voice_fallback_url`, the fallback URL shared with TeXML instruction
+	// requests.
 	StatusCallback param.Opt[string] `json:"status_callback,omitzero" format:"uri"`
-	// URL to which Telnyx will deliver your XML Translator webhooks if we get an error
-	// response from your voice_url.
+	// Fallback URL for the TeXML Application. Telnyx delivers XML Translator webhooks
+	// to this URL when `voice_url` returns an error response. Call progress event
+	// callbacks share this fallback: Telnyx also uses this URL when delivery to
+	// `status_callback` fails. `status_callback` has no separate fallback parameter,
+	// so independent failover destinations for TeXML instructions and call progress
+	// callbacks are not available. The endpoint at this URL must handle both request
+	// types.
 	VoiceFallbackURL param.Opt[string] `json:"voice_fallback_url,omitzero" format:"uri"`
 	// `Latency` directs Telnyx to route media through the site with the lowest
 	// round-trip time to the user's connection. Telnyx calculates this time using ICMP

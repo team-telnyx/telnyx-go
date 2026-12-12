@@ -42,7 +42,10 @@ func NewRequirementGroupService(opts ...option.RequestOption) (r RequirementGrou
 
 // Creates a regulatory requirement group for a country, number type, and ordering
 // or porting action. Optional customer-reference and requirement values are
-// retained on the created group.
+// retained on the created group. Where the requirements that apply depend on who
+// holds the numbers (currently India, `IN`), `end_user_type` is required: send it
+// at creation and then read `regulatory_requirements` from
+// `GET /requirement_groups/{id}` to see which values must be supplied.
 func (r *RequirementGroupService) New(ctx context.Context, body RequirementGroupNewParams, opts ...option.RequestOption) (res *RequirementGroup, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "requirement_groups"
@@ -201,8 +204,17 @@ type RequirementGroupNewParams struct {
 	// ISO alpha 2 country code
 	CountryCode string `json:"country_code" api:"required"`
 	// Any of "local", "toll_free", "mobile", "national", "shared_cost".
-	PhoneNumberType        RequirementGroupNewParamsPhoneNumberType         `json:"phone_number_type,omitzero" api:"required"`
-	CustomerReference      param.Opt[string]                                `json:"customer_reference,omitzero"`
+	PhoneNumberType   RequirementGroupNewParamsPhoneNumberType `json:"phone_number_type,omitzero" api:"required"`
+	CustomerReference param.Opt[string]                        `json:"customer_reference,omitzero"`
+	// Who will hold the phone numbers ordered with this requirement group: a business
+	// (`company`) or a person (`individual`). Accepted for any country. Required where
+	// the regulatory requirements that apply differ for a company and for an
+	// individual, which is currently India (`IN`); omitting it there returns `422`.
+	// Optional elsewhere. This value is accepted on create, cannot be changed
+	// afterwards, and is not returned in the requirement group response.
+	//
+	// Any of "company", "individual".
+	EndUserType            RequirementGroupNewParamsEndUserType             `json:"end_user_type,omitzero"`
 	RegulatoryRequirements []RequirementGroupNewParamsRegulatoryRequirement `json:"regulatory_requirements,omitzero"`
 	paramObj
 }
@@ -230,6 +242,19 @@ const (
 	RequirementGroupNewParamsPhoneNumberTypeMobile     RequirementGroupNewParamsPhoneNumberType = "mobile"
 	RequirementGroupNewParamsPhoneNumberTypeNational   RequirementGroupNewParamsPhoneNumberType = "national"
 	RequirementGroupNewParamsPhoneNumberTypeSharedCost RequirementGroupNewParamsPhoneNumberType = "shared_cost"
+)
+
+// Who will hold the phone numbers ordered with this requirement group: a business
+// (`company`) or a person (`individual`). Accepted for any country. Required where
+// the regulatory requirements that apply differ for a company and for an
+// individual, which is currently India (`IN`); omitting it there returns `422`.
+// Optional elsewhere. This value is accepted on create, cannot be changed
+// afterwards, and is not returned in the requirement group response.
+type RequirementGroupNewParamsEndUserType string
+
+const (
+	RequirementGroupNewParamsEndUserTypeCompany    RequirementGroupNewParamsEndUserType = "company"
+	RequirementGroupNewParamsEndUserTypeIndividual RequirementGroupNewParamsEndUserType = "individual"
 )
 
 type RequirementGroupNewParamsRegulatoryRequirement struct {

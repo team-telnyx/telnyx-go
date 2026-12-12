@@ -202,7 +202,7 @@ type CallAIGatherMessageHistoryUpdatedPayload struct {
 	ConnectionID string `json:"connection_id"`
 	// Number or SIP URI placing the call.
 	From string `json:"from"`
-	// The history of the messages exchanged during the AI gather
+	// The history of the messages exchanged during the conversation so far.
 	MessageHistory []CallAIGatherMessageHistoryUpdatedPayloadMessageHistory `json:"message_history"`
 	// Destination number or SIP URI of the call.
 	To string `json:"to"`
@@ -228,16 +228,29 @@ func (r *CallAIGatherMessageHistoryUpdatedPayload) UnmarshalJSON(data []byte) er
 }
 
 type CallAIGatherMessageHistoryUpdatedPayloadMessageHistory struct {
-	// The content of the message
+	// The content of the message. Absent on an assistant message that only calls
+	// tools.
 	Content string `json:"content"`
-	// The role of the message sender
+	// Per-message details such as the speech-to-text model or latency measurements.
+	// Informational: its keys are not a stable contract.
+	Metadata map[string]any `json:"metadata"`
+	// The role of the message sender. `tool` entries are the results of tools the
+	// assistant called.
 	//
-	// Any of "assistant", "user".
+	// Any of "assistant", "user", "tool".
 	Role string `json:"role"`
+	// The `id` of the tool call this message answers. Only present on `tool` messages.
+	ToolCallID string `json:"tool_call_id"`
+	// Tools the assistant called. Only present on `assistant` messages that call
+	// tools.
+	ToolCalls []CallAIGatherMessageHistoryUpdatedPayloadMessageHistoryToolCall `json:"tool_calls"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Content     respjson.Field
+		Metadata    respjson.Field
 		Role        respjson.Field
+		ToolCallID  respjson.Field
+		ToolCalls   respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
@@ -246,6 +259,55 @@ type CallAIGatherMessageHistoryUpdatedPayloadMessageHistory struct {
 // Returns the unmodified JSON received from the API
 func (r CallAIGatherMessageHistoryUpdatedPayloadMessageHistory) RawJSON() string { return r.JSON.raw }
 func (r *CallAIGatherMessageHistoryUpdatedPayloadMessageHistory) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type CallAIGatherMessageHistoryUpdatedPayloadMessageHistoryToolCall struct {
+	// Identifier of the tool call, referenced by the matching tool result's
+	// `tool_call_id`.
+	ID       string                                                                  `json:"id"`
+	Function CallAIGatherMessageHistoryUpdatedPayloadMessageHistoryToolCallsFunction `json:"function"`
+	// The type of tool call.
+	//
+	// Any of "function".
+	Type string `json:"type"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		Function    respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r CallAIGatherMessageHistoryUpdatedPayloadMessageHistoryToolCall) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *CallAIGatherMessageHistoryUpdatedPayloadMessageHistoryToolCall) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type CallAIGatherMessageHistoryUpdatedPayloadMessageHistoryToolCallsFunction struct {
+	// The arguments passed to the tool, as a JSON-encoded string.
+	Arguments string `json:"arguments"`
+	// The name of the tool that was called.
+	Name string `json:"name"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Arguments   respjson.Field
+		Name        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r CallAIGatherMessageHistoryUpdatedPayloadMessageHistoryToolCallsFunction) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *CallAIGatherMessageHistoryUpdatedPayloadMessageHistoryToolCallsFunction) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -6869,6 +6931,192 @@ func (r *CallConversationInsightsGeneratedWebhookEvent) UnmarshalJSON(data []byt
 	return apijson.UnmarshalRoot(data, r)
 }
 
+type CallConversationMessagesAddedWebhookEvent struct {
+	// Sent once per conversation turn with the messages added since the previous one,
+	// when the AI assistant has `telephony_settings.send_conversation_message_events`
+	// enabled. A lighter alternative to `call.ai_gather.message_history_updated`,
+	// which carries the full history each time.
+	Data CallConversationMessagesAddedWebhookEventData `json:"data"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Data        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r CallConversationMessagesAddedWebhookEvent) RawJSON() string { return r.JSON.raw }
+func (r *CallConversationMessagesAddedWebhookEvent) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Sent once per conversation turn with the messages added since the previous one,
+// when the AI assistant has `telephony_settings.send_conversation_message_events`
+// enabled. A lighter alternative to `call.ai_gather.message_history_updated`,
+// which carries the full history each time.
+type CallConversationMessagesAddedWebhookEventData struct {
+	// Identifies the type of resource.
+	ID string `json:"id" format:"uuid"`
+	// The type of event being delivered.
+	//
+	// Any of "call.conversation.messages_added".
+	EventType string `json:"event_type"`
+	// ISO 8601 datetime of when the event occurred.
+	OccurredAt time.Time                                            `json:"occurred_at" format:"date-time"`
+	Payload    CallConversationMessagesAddedWebhookEventDataPayload `json:"payload"`
+	// Identifies the type of the resource.
+	//
+	// Any of "event".
+	RecordType string `json:"record_type"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		EventType   respjson.Field
+		OccurredAt  respjson.Field
+		Payload     respjson.Field
+		RecordType  respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r CallConversationMessagesAddedWebhookEventData) RawJSON() string { return r.JSON.raw }
+func (r *CallConversationMessagesAddedWebhookEventData) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type CallConversationMessagesAddedWebhookEventDataPayload struct {
+	// Call ID used to issue commands via Call Control API.
+	CallControlID string `json:"call_control_id"`
+	// ID that is unique to the call and can be used to correlate webhook events.
+	CallLegID string `json:"call_leg_id"`
+	// ID that is unique to the call session and can be used to correlate webhook
+	// events. Call session is a group of related call legs that logically belong to
+	// the same phone call, e.g. an inbound and outbound leg of a transferred call.
+	CallSessionID string `json:"call_session_id"`
+	// State received from a command.
+	ClientState string `json:"client_state"`
+	// Telnyx connection ID used in the call.
+	ConnectionID string `json:"connection_id"`
+	// ID of the AI assistant conversation. The same ID is sent in
+	// `call.conversation.created` and `call.conversation.ended`.
+	ConversationID string `json:"conversation_id" format:"uuid"`
+	// Number or SIP URI placing the call.
+	From string `json:"from"`
+	// The messages added to the conversation since the previous
+	// `call.conversation.messages_added` webhook, in order. The webhook is only sent
+	// when data retention is enabled for the assistant.
+	Messages []CallConversationMessagesAddedWebhookEventDataPayloadMessage `json:"messages"`
+	// Destination number or SIP URI of the call.
+	To string `json:"to"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		CallControlID  respjson.Field
+		CallLegID      respjson.Field
+		CallSessionID  respjson.Field
+		ClientState    respjson.Field
+		ConnectionID   respjson.Field
+		ConversationID respjson.Field
+		From           respjson.Field
+		Messages       respjson.Field
+		To             respjson.Field
+		ExtraFields    map[string]respjson.Field
+		raw            string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r CallConversationMessagesAddedWebhookEventDataPayload) RawJSON() string { return r.JSON.raw }
+func (r *CallConversationMessagesAddedWebhookEventDataPayload) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type CallConversationMessagesAddedWebhookEventDataPayloadMessage struct {
+	// The text of the message. Absent on an assistant message that only calls tools.
+	Content string `json:"content"`
+	// Per-message details such as the speech-to-text model or latency measurements.
+	// Informational: its keys are not a stable contract.
+	Metadata map[string]any `json:"metadata"`
+	// The author of the message.
+	//
+	// Any of "user", "assistant", "tool".
+	Role string `json:"role"`
+	// The `id` of the tool call this message answers. Only present on `tool` messages.
+	ToolCallID string `json:"tool_call_id"`
+	// Tools the assistant called. Only present on `assistant` messages that call
+	// tools.
+	ToolCalls []CallConversationMessagesAddedWebhookEventDataPayloadMessagesToolCall `json:"tool_calls"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Content     respjson.Field
+		Metadata    respjson.Field
+		Role        respjson.Field
+		ToolCallID  respjson.Field
+		ToolCalls   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r CallConversationMessagesAddedWebhookEventDataPayloadMessage) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *CallConversationMessagesAddedWebhookEventDataPayloadMessage) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type CallConversationMessagesAddedWebhookEventDataPayloadMessagesToolCall struct {
+	// Identifier of the tool call, referenced by the matching tool result's
+	// `tool_call_id`.
+	ID       string                                                                        `json:"id"`
+	Function CallConversationMessagesAddedWebhookEventDataPayloadMessagesToolCallsFunction `json:"function"`
+	// The type of tool call.
+	//
+	// Any of "function".
+	Type string `json:"type"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID          respjson.Field
+		Function    respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r CallConversationMessagesAddedWebhookEventDataPayloadMessagesToolCall) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *CallConversationMessagesAddedWebhookEventDataPayloadMessagesToolCall) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type CallConversationMessagesAddedWebhookEventDataPayloadMessagesToolCallsFunction struct {
+	// The arguments passed to the tool, as a JSON-encoded string.
+	Arguments string `json:"arguments"`
+	// The name of the tool that was called.
+	Name string `json:"name"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Arguments   respjson.Field
+		Name        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r CallConversationMessagesAddedWebhookEventDataPayloadMessagesToolCallsFunction) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *CallConversationMessagesAddedWebhookEventDataPayloadMessagesToolCallsFunction) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type CallConversationStartFailedWebhookEvent struct {
 	// The AI assistant requested for the call could not be started, so no conversation
 	// was created. No `call.conversation.created` or `call.conversation.ended` is sent
@@ -9684,6 +9932,7 @@ func (r *WhatsappWabaAddedWebhookEventDataPayload) UnmarshalJSON(data []byte) er
 // [CallAnsweredWebhookEvent], [CallBridgedWebhookEvent],
 // [CallConversationCreatedWebhookEvent], [CallConversationEndedWebhookEvent],
 // [CallConversationInsightsGeneratedWebhookEvent],
+// [CallConversationMessagesAddedWebhookEvent],
 // [CallConversationStartFailedWebhookEvent], [CallCostWebhookEvent],
 // [CallDeepfakeDetectionErrorWebhookEvent],
 // [CallDeepfakeDetectionResultWebhookEvent], [CallDtmfReceivedWebhookEvent],
@@ -9736,6 +9985,7 @@ type UnsafeUnwrapWebhookEventUnion struct {
 	// [CallAnalyzedWebhookEventData], [CallAnswered], [CallBridged],
 	// [CallConversationCreatedWebhookEventData], [CallConversationEnded],
 	// [CallConversationInsightsGenerated],
+	// [CallConversationMessagesAddedWebhookEventData],
 	// [CallConversationStartFailedWebhookEventData], [CallCostWebhookEventData],
 	// [CallDeepfakeDetectionErrorWebhookEventData],
 	// [CallDeepfakeDetectionResultWebhookEventData], [CallDtmfReceived],
@@ -9878,6 +10128,11 @@ func (u UnsafeUnwrapWebhookEventUnion) AsCallConversationEndedEvent() (v CallCon
 }
 
 func (u UnsafeUnwrapWebhookEventUnion) AsCallConversationInsightsGeneratedEvent() (v CallConversationInsightsGeneratedWebhookEvent) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u UnsafeUnwrapWebhookEventUnion) AsCallConversationMessagesAddedEvent() (v CallConversationMessagesAddedWebhookEvent) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -10289,6 +10544,7 @@ type UnsafeUnwrapWebhookEventUnionData struct {
 	// [CallAnalyzedWebhookEventDataPayload], [CallAnsweredPayload],
 	// [CallBridgedPayload], [CallConversationCreatedWebhookEventDataPayload],
 	// [CallConversationEndedPayload], [CallConversationInsightsGeneratedPayload],
+	// [CallConversationMessagesAddedWebhookEventDataPayload],
 	// [CallConversationStartFailedWebhookEventDataPayload],
 	// [CallCostWebhookEventDataPayload],
 	// [CallDeepfakeDetectionErrorWebhookEventDataPayload],
@@ -10429,8 +10685,8 @@ type UnsafeUnwrapWebhookEventUnionDataPayload struct {
 	// This field is a union of [string], [string], [string], [string], [string],
 	// [string], [string], [string], [string], [string], [string], [string], [string],
 	// [string], [string], [string], [string], [string], [string], [string], [string],
-	// [string], [string], [string], [string], [string], [OutboundMessagePayloadFrom],
-	// [string], [string], [string], [string], [string],
+	// [string], [string], [string], [string], [string], [string],
+	// [OutboundMessagePayloadFrom], [string], [string], [string], [string], [string],
 	// [MessagingInboundMessagePayloadFrom], [WhatsappMessageEchoDataPayloadFrom]
 	From UnsafeUnwrapWebhookEventUnionDataPayloadFrom `json:"from"`
 	// This field is a union of [[]CallAIGatherEndedPayloadMessageHistory],
@@ -10444,8 +10700,8 @@ type UnsafeUnwrapWebhookEventUnionDataPayload struct {
 	// This field is a union of [string], [string], [string], [string], [string],
 	// [string], [string], [string], [string], [string], [string], [string], [string],
 	// [string], [string], [string], [string], [string], [string], [string], [string],
-	// [string], [string], [string], [string], [string], [[]OutboundMessagePayloadTo],
-	// [string], [string], [string], [string], [string],
+	// [string], [string], [string], [string], [string], [string],
+	// [[]OutboundMessagePayloadTo], [string], [string], [string], [string], [string],
 	// [MessagingInboundMessagePayloadToUnion], [string]
 	To UnsafeUnwrapWebhookEventUnionDataPayloadTo `json:"to"`
 	// This field is from variant [CallAIGatherPartialResultsPayload].
@@ -10473,8 +10729,9 @@ type UnsafeUnwrapWebhookEventUnionDataPayload struct {
 	State            string                                         `json:"state"`
 	Tags             []string                                       `json:"tags"`
 	CallingPartyType string                                         `json:"calling_party_type"`
-	// This field is from variant [CallConversationEndedPayload].
-	Messages []CallConversationEndedPayloadMessage `json:"messages"`
+	// This field is a union of [[]CallConversationEndedPayloadMessage],
+	// [[]CallConversationMessagesAddedWebhookEventDataPayloadMessage]
+	Messages UnsafeUnwrapWebhookEventUnionDataPayloadMessages `json:"messages"`
 	// This field is from variant [CallConversationInsightsGeneratedPayload].
 	InsightGroupID string `json:"insight_group_id"`
 	// This field is from variant [CallConversationInsightsGeneratedPayload].
@@ -11042,6 +11299,36 @@ func (r *UnsafeUnwrapWebhookEventUnionDataPayloadCost) UnmarshalJSON(data []byte
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// UnsafeUnwrapWebhookEventUnionDataPayloadMessages is an implicit subunion of
+// [UnsafeUnwrapWebhookEventUnion].
+// UnsafeUnwrapWebhookEventUnionDataPayloadMessages provides convenient access to
+// the sub-properties of the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [UnsafeUnwrapWebhookEventUnion].
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfCallConversationEndedPayloadMessages
+// OfCallConversationMessagesAddedWebhookEventDataPayloadMessages]
+type UnsafeUnwrapWebhookEventUnionDataPayloadMessages struct {
+	// This field will be present if the value is a
+	// [[]CallConversationEndedPayloadMessage] instead of an object.
+	OfCallConversationEndedPayloadMessages []CallConversationEndedPayloadMessage `json:",inline"`
+	// This field will be present if the value is a
+	// [[]CallConversationMessagesAddedWebhookEventDataPayloadMessage] instead of an
+	// object.
+	OfCallConversationMessagesAddedWebhookEventDataPayloadMessages []CallConversationMessagesAddedWebhookEventDataPayloadMessage `json:",inline"`
+	JSON                                                           struct {
+		OfCallConversationEndedPayloadMessages                         respjson.Field
+		OfCallConversationMessagesAddedWebhookEventDataPayloadMessages respjson.Field
+		raw                                                            string
+	} `json:"-"`
+}
+
+func (r *UnsafeUnwrapWebhookEventUnionDataPayloadMessages) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // UnsafeUnwrapWebhookEventUnionDataPayloadPublicRecordingURLs is an implicit
 // subunion of [UnsafeUnwrapWebhookEventUnion].
 // UnsafeUnwrapWebhookEventUnionDataPayloadPublicRecordingURLs provides convenient
@@ -11360,6 +11647,7 @@ func (r *UnsafeUnwrapWebhookEventUnionMeta) UnmarshalJSON(data []byte) error {
 // [CallAnsweredWebhookEvent], [CallBridgedWebhookEvent],
 // [CallConversationCreatedWebhookEvent], [CallConversationEndedWebhookEvent],
 // [CallConversationInsightsGeneratedWebhookEvent],
+// [CallConversationMessagesAddedWebhookEvent],
 // [CallConversationStartFailedWebhookEvent], [CallCostWebhookEvent],
 // [CallDeepfakeDetectionErrorWebhookEvent],
 // [CallDeepfakeDetectionResultWebhookEvent], [CallDtmfReceivedWebhookEvent],
@@ -11412,6 +11700,7 @@ type UnwrapWebhookEventUnion struct {
 	// [CallAnalyzedWebhookEventData], [CallAnswered], [CallBridged],
 	// [CallConversationCreatedWebhookEventData], [CallConversationEnded],
 	// [CallConversationInsightsGenerated],
+	// [CallConversationMessagesAddedWebhookEventData],
 	// [CallConversationStartFailedWebhookEventData], [CallCostWebhookEventData],
 	// [CallDeepfakeDetectionErrorWebhookEventData],
 	// [CallDeepfakeDetectionResultWebhookEventData], [CallDtmfReceived],
@@ -11554,6 +11843,11 @@ func (u UnwrapWebhookEventUnion) AsCallConversationEndedEvent() (v CallConversat
 }
 
 func (u UnwrapWebhookEventUnion) AsCallConversationInsightsGeneratedEvent() (v CallConversationInsightsGeneratedWebhookEvent) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u UnwrapWebhookEventUnion) AsCallConversationMessagesAddedEvent() (v CallConversationMessagesAddedWebhookEvent) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -11965,6 +12259,7 @@ type UnwrapWebhookEventUnionData struct {
 	// [CallAnalyzedWebhookEventDataPayload], [CallAnsweredPayload],
 	// [CallBridgedPayload], [CallConversationCreatedWebhookEventDataPayload],
 	// [CallConversationEndedPayload], [CallConversationInsightsGeneratedPayload],
+	// [CallConversationMessagesAddedWebhookEventDataPayload],
 	// [CallConversationStartFailedWebhookEventDataPayload],
 	// [CallCostWebhookEventDataPayload],
 	// [CallDeepfakeDetectionErrorWebhookEventDataPayload],
@@ -12105,8 +12400,8 @@ type UnwrapWebhookEventUnionDataPayload struct {
 	// This field is a union of [string], [string], [string], [string], [string],
 	// [string], [string], [string], [string], [string], [string], [string], [string],
 	// [string], [string], [string], [string], [string], [string], [string], [string],
-	// [string], [string], [string], [string], [string], [OutboundMessagePayloadFrom],
-	// [string], [string], [string], [string], [string],
+	// [string], [string], [string], [string], [string], [string],
+	// [OutboundMessagePayloadFrom], [string], [string], [string], [string], [string],
 	// [MessagingInboundMessagePayloadFrom], [WhatsappMessageEchoDataPayloadFrom]
 	From UnwrapWebhookEventUnionDataPayloadFrom `json:"from"`
 	// This field is a union of [[]CallAIGatherEndedPayloadMessageHistory],
@@ -12120,8 +12415,8 @@ type UnwrapWebhookEventUnionDataPayload struct {
 	// This field is a union of [string], [string], [string], [string], [string],
 	// [string], [string], [string], [string], [string], [string], [string], [string],
 	// [string], [string], [string], [string], [string], [string], [string], [string],
-	// [string], [string], [string], [string], [string], [[]OutboundMessagePayloadTo],
-	// [string], [string], [string], [string], [string],
+	// [string], [string], [string], [string], [string], [string],
+	// [[]OutboundMessagePayloadTo], [string], [string], [string], [string], [string],
 	// [MessagingInboundMessagePayloadToUnion], [string]
 	To UnwrapWebhookEventUnionDataPayloadTo `json:"to"`
 	// This field is from variant [CallAIGatherPartialResultsPayload].
@@ -12149,8 +12444,9 @@ type UnwrapWebhookEventUnionDataPayload struct {
 	State            string                                         `json:"state"`
 	Tags             []string                                       `json:"tags"`
 	CallingPartyType string                                         `json:"calling_party_type"`
-	// This field is from variant [CallConversationEndedPayload].
-	Messages []CallConversationEndedPayloadMessage `json:"messages"`
+	// This field is a union of [[]CallConversationEndedPayloadMessage],
+	// [[]CallConversationMessagesAddedWebhookEventDataPayloadMessage]
+	Messages UnwrapWebhookEventUnionDataPayloadMessages `json:"messages"`
 	// This field is from variant [CallConversationInsightsGeneratedPayload].
 	InsightGroupID string `json:"insight_group_id"`
 	// This field is from variant [CallConversationInsightsGeneratedPayload].
@@ -12714,6 +13010,35 @@ type UnwrapWebhookEventUnionDataPayloadCost struct {
 }
 
 func (r *UnwrapWebhookEventUnionDataPayloadCost) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// UnwrapWebhookEventUnionDataPayloadMessages is an implicit subunion of
+// [UnwrapWebhookEventUnion]. UnwrapWebhookEventUnionDataPayloadMessages provides
+// convenient access to the sub-properties of the union.
+//
+// For type safety it is recommended to directly use a variant of the
+// [UnwrapWebhookEventUnion].
+//
+// If the underlying value is not a json object, one of the following properties
+// will be valid: OfCallConversationEndedPayloadMessages
+// OfCallConversationMessagesAddedWebhookEventDataPayloadMessages]
+type UnwrapWebhookEventUnionDataPayloadMessages struct {
+	// This field will be present if the value is a
+	// [[]CallConversationEndedPayloadMessage] instead of an object.
+	OfCallConversationEndedPayloadMessages []CallConversationEndedPayloadMessage `json:",inline"`
+	// This field will be present if the value is a
+	// [[]CallConversationMessagesAddedWebhookEventDataPayloadMessage] instead of an
+	// object.
+	OfCallConversationMessagesAddedWebhookEventDataPayloadMessages []CallConversationMessagesAddedWebhookEventDataPayloadMessage `json:",inline"`
+	JSON                                                           struct {
+		OfCallConversationEndedPayloadMessages                         respjson.Field
+		OfCallConversationMessagesAddedWebhookEventDataPayloadMessages respjson.Field
+		raw                                                            string
+	} `json:"-"`
+}
+
+func (r *UnwrapWebhookEventUnionDataPayloadMessages) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
