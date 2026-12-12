@@ -113,8 +113,8 @@ type DynamicEmergencyAddress struct {
 	HouseSuffix     string `json:"house_suffix"`
 	// Identifies the type of the resource.
 	RecordType string `json:"record_type"`
-	// Unique location reference string to be used in SIP INVITE from / p-asserted
-	// headers.
+	// Unique location reference for the dynamic emergency address. Include this value
+	// in the `Geolocation` header of the SIP INVITE.
 	SipGeolocationID string `json:"sip_geolocation_id"`
 	// Status of dynamic emergency address
 	//

@@ -5,6 +5,7 @@ package pagination
 import (
 	"context"
 	"fmt"
+	"iter"
 	"net/http"
 	"strconv"
 
@@ -138,6 +139,16 @@ func (r *DefaultFlatPaginationAutoPager[T]) Index() int {
 	return r.run
 }
 
+func (r *DefaultFlatPaginationAutoPager[T]) All() iter.Seq[T] {
+	return func(yield func(T) bool) {
+		for r.Next() {
+			if !yield(r.Current()) {
+				break
+			}
+		}
+	}
+}
+
 type DefaultFlatPaginationTopLevelArray[T any] struct {
 	Items []T `json:",inline"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -234,6 +245,16 @@ func (r *DefaultFlatPaginationTopLevelArrayAutoPager[T]) Err() error {
 
 func (r *DefaultFlatPaginationTopLevelArrayAutoPager[T]) Index() int {
 	return r.run
+}
+
+func (r *DefaultFlatPaginationTopLevelArrayAutoPager[T]) All() iter.Seq[T] {
+	return func(yield func(T) bool) {
+		for r.Next() {
+			if !yield(r.Current()) {
+				break
+			}
+		}
+	}
 }
 
 type DefaultPaginationForLogMessagesMeta struct {
@@ -353,6 +374,16 @@ func (r *DefaultPaginationForLogMessagesAutoPager[T]) Index() int {
 	return r.run
 }
 
+func (r *DefaultPaginationForLogMessagesAutoPager[T]) All() iter.Seq[T] {
+	return func(yield func(T) bool) {
+		for r.Next() {
+			if !yield(r.Current()) {
+				break
+			}
+		}
+	}
+}
+
 type DefaultPaginationForMessagingTollfree[T any] struct {
 	Records      []T   `json:"records"`
 	TotalRecords int64 `json:"total_records"`
@@ -456,6 +487,16 @@ func (r *DefaultPaginationForMessagingTollfreeAutoPager[T]) Index() int {
 	return r.run
 }
 
+func (r *DefaultPaginationForMessagingTollfreeAutoPager[T]) All() iter.Seq[T] {
+	return func(yield func(T) bool) {
+		for r.Next() {
+			if !yield(r.Current()) {
+				break
+			}
+		}
+	}
+}
+
 type DefaultPaginationForQueues[T any] struct {
 	Queues []T `json:"queues"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -552,6 +593,16 @@ func (r *DefaultPaginationForQueuesAutoPager[T]) Err() error {
 
 func (r *DefaultPaginationForQueuesAutoPager[T]) Index() int {
 	return r.run
+}
+
+func (r *DefaultPaginationForQueuesAutoPager[T]) All() iter.Seq[T] {
+	return func(yield func(T) bool) {
+		for r.Next() {
+			if !yield(r.Current()) {
+				break
+			}
+		}
+	}
 }
 
 type DefaultFlatPaginationForInexplicitNumberOrdersMeta struct {
@@ -671,6 +722,16 @@ func (r *DefaultFlatPaginationForInexplicitNumberOrdersAutoPager[T]) Index() int
 	return r.run
 }
 
+func (r *DefaultFlatPaginationForInexplicitNumberOrdersAutoPager[T]) All() iter.Seq[T] {
+	return func(yield func(T) bool) {
+		for r.Next() {
+			if !yield(r.Current()) {
+				break
+			}
+		}
+	}
+}
+
 type PerPagePaginationMeta struct {
 	PageNumber int64 `json:"page_number" api:"required"`
 	TotalPages int64 `json:"total_pages" api:"required"`
@@ -788,6 +849,16 @@ func (r *PerPagePaginationAutoPager[T]) Index() int {
 	return r.run
 }
 
+func (r *PerPagePaginationAutoPager[T]) All() iter.Seq[T] {
+	return func(yield func(T) bool) {
+		for r.Next() {
+			if !yield(r.Current()) {
+				break
+			}
+		}
+	}
+}
+
 type PerPagePaginationV2[T any] struct {
 	Records      []T   `json:"records"`
 	Page         int64 `json:"page" api:"required"`
@@ -887,6 +958,16 @@ func (r *PerPagePaginationV2AutoPager[T]) Err() error {
 
 func (r *PerPagePaginationV2AutoPager[T]) Index() int {
 	return r.run
+}
+
+func (r *PerPagePaginationV2AutoPager[T]) All() iter.Seq[T] {
+	return func(yield func(T) bool) {
+		for r.Next() {
+			if !yield(r.Current()) {
+				break
+			}
+		}
+	}
 }
 
 type CursorFlatPaginationMeta struct {
@@ -1007,6 +1088,16 @@ func (r *CursorFlatPaginationAutoPager[T]) Index() int {
 	return r.run
 }
 
+func (r *CursorFlatPaginationAutoPager[T]) All() iter.Seq[T] {
+	return func(yield func(T) bool) {
+		for r.Next() {
+			if !yield(r.Current()) {
+				break
+			}
+		}
+	}
+}
+
 type EmailCursorPaginationMeta struct {
 	PageCursor string `json:"page_cursor"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -1121,6 +1212,16 @@ func (r *EmailCursorPaginationAutoPager[T]) Err() error {
 
 func (r *EmailCursorPaginationAutoPager[T]) Index() int {
 	return r.run
+}
+
+func (r *EmailCursorPaginationAutoPager[T]) All() iter.Seq[T] {
+	return func(yield func(T) bool) {
+		for r.Next() {
+			if !yield(r.Current()) {
+				break
+			}
+		}
+	}
 }
 
 type EmailEventsCursorPaginationMeta struct {
@@ -1239,6 +1340,16 @@ func (r *EmailEventsCursorPaginationAutoPager[T]) Index() int {
 	return r.run
 }
 
+func (r *EmailEventsCursorPaginationAutoPager[T]) All() iter.Seq[T] {
+	return func(yield func(T) bool) {
+		for r.Next() {
+			if !yield(r.Current()) {
+				break
+			}
+		}
+	}
+}
+
 type EmailBracketCursorPaginationMeta struct {
 	PageCursor string `json:"page_cursor"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -1353,6 +1464,16 @@ func (r *EmailBracketCursorPaginationAutoPager[T]) Err() error {
 
 func (r *EmailBracketCursorPaginationAutoPager[T]) Index() int {
 	return r.run
+}
+
+func (r *EmailBracketCursorPaginationAutoPager[T]) All() iter.Seq[T] {
+	return func(yield func(T) bool) {
+		for r.Next() {
+			if !yield(r.Current()) {
+				break
+			}
+		}
+	}
 }
 
 type CloudfsCursorPaginationMeta struct {
@@ -1485,4 +1606,14 @@ func (r *CloudfsCursorPaginationAutoPager[T]) Err() error {
 
 func (r *CloudfsCursorPaginationAutoPager[T]) Index() int {
 	return r.run
+}
+
+func (r *CloudfsCursorPaginationAutoPager[T]) All() iter.Seq[T] {
+	return func(yield func(T) bool) {
+		for r.Next() {
+			if !yield(r.Current()) {
+				break
+			}
+		}
+	}
 }
