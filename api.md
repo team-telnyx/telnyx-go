@@ -811,6 +811,7 @@ Params Types:
 
 - <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#ConversationChannelType">ConversationChannelType</a>
 - <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#ScheduledCallSettingsParam">ScheduledCallSettingsParam</a>
+- <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#SipRegion">SipRegion</a>
 
 Response Types:
 
@@ -820,6 +821,7 @@ Response Types:
 - <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#ScheduledEventResponseUnion">ScheduledEventResponseUnion</a>
 - <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#ScheduledPhoneCallEventResponse">ScheduledPhoneCallEventResponse</a>
 - <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#ScheduledSMSEventResponse">ScheduledSMSEventResponse</a>
+- <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#SipRegion">SipRegion</a>
 - <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#AIAssistantScheduledEventListResponseUnion">AIAssistantScheduledEventListResponseUnion</a>
 
 Methods:
@@ -5199,7 +5201,8 @@ Params Types:
 
 Response Types:
 
-- <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeer">WireguardPeer</a>
+- <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#NetappsWireguardPeer">NetappsWireguardPeer</a>
+- <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeerPatch">WireguardPeerPatch</a>
 - <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeerNewResponse">WireguardPeerNewResponse</a>
 - <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeerGetResponse">WireguardPeerGetResponse</a>
 - <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeerUpdateResponse">WireguardPeerUpdateResponse</a>
@@ -5210,7 +5213,7 @@ Methods:
 - <code title="post /wireguard_peers">client.WireguardPeers.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeerService.New">New</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, body <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeerNewParams">WireguardPeerNewParams</a>) (\*<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeerNewResponse">WireguardPeerNewResponse</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 - <code title="get /wireguard_peers/{id}">client.WireguardPeers.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeerService.Get">Get</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, id <a href="https://pkg.go.dev/builtin#string">string</a>) (\*<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeerGetResponse">WireguardPeerGetResponse</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 - <code title="patch /wireguard_peers/{id}">client.WireguardPeers.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeerService.Update">Update</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, id <a href="https://pkg.go.dev/builtin#string">string</a>, body <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeerUpdateParams">WireguardPeerUpdateParams</a>) (\*<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeerUpdateResponse">WireguardPeerUpdateResponse</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
-- <code title="get /wireguard_peers">client.WireguardPeers.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeerService.List">List</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, query <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeerListParams">WireguardPeerListParams</a>) (\*<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4/packages/pagination">pagination</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4/packages/pagination#DefaultFlatPagination">DefaultFlatPagination</a>[<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeer">WireguardPeer</a>], <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="get /wireguard_peers">client.WireguardPeers.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeerService.List">List</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, query <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeerListParams">WireguardPeerListParams</a>) (\*<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4/packages/pagination">pagination</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4/packages/pagination#DefaultFlatPagination">DefaultFlatPagination</a>[<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#NetappsWireguardPeer">NetappsWireguardPeer</a>], <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 - <code title="delete /wireguard_peers/{id}">client.WireguardPeers.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeerService.Delete">Delete</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, id <a href="https://pkg.go.dev/builtin#string">string</a>) (\*<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeerDeleteResponse">WireguardPeerDeleteResponse</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 - <code title="get /wireguard_peers/{id}/config">client.WireguardPeers.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#WireguardPeerService.GetConfig">GetConfig</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, id <a href="https://pkg.go.dev/builtin#string">string</a>) (\*<a href="https://pkg.go.dev/builtin#string">string</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 
@@ -7486,17 +7489,53 @@ Methods:
 - <code title="post /iam/service_accounts/{id}/tokens/{token_id}/actions/activate">client.Iam.ServiceAccounts.Tokens.Actions.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountTokenActionService.Activate">Activate</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, tokenID <a href="https://pkg.go.dev/builtin#string">string</a>, body <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountTokenActionActivateParams">IamServiceAccountTokenActionActivateParams</a>) (\*<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountTokenResponse">IamServiceAccountTokenResponse</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 - <code title="post /iam/service_accounts/{id}/tokens/{token_id}/actions/deactivate">client.Iam.ServiceAccounts.Tokens.Actions.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountTokenActionService.Deactivate">Deactivate</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, tokenID <a href="https://pkg.go.dev/builtin#string">string</a>, body <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountTokenActionDeactivateParams">IamServiceAccountTokenActionDeactivateParams</a>) (\*<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountTokenResponse">IamServiceAccountTokenResponse</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 
-## Settings
+### FederatedCredentials
+
+Params Types:
+
+- <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountFederatedCredentialGitHubParams">IamServiceAccountFederatedCredentialGitHubParams</a>
 
 Response Types:
 
+- <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountFederatedCredential">IamServiceAccountFederatedCredential</a>
+- <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountFederatedCredentialGitHubParamsResp">IamServiceAccountFederatedCredentialGitHubParamsResp</a>
+- <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountFederatedCredentialResponse">IamServiceAccountFederatedCredentialResponse</a>
+
+Methods:
+
+- <code title="post /iam/service_accounts/{id}/federated_credentials">client.Iam.ServiceAccounts.FederatedCredentials.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountFederatedCredentialService.New">New</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, id <a href="https://pkg.go.dev/builtin#string">string</a>, body <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountFederatedCredentialNewParams">IamServiceAccountFederatedCredentialNewParams</a>) (\*<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountFederatedCredentialResponse">IamServiceAccountFederatedCredentialResponse</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="get /iam/service_accounts/{id}/federated_credentials">client.Iam.ServiceAccounts.FederatedCredentials.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountFederatedCredentialService.List">List</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, id <a href="https://pkg.go.dev/builtin#string">string</a>, query <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountFederatedCredentialListParams">IamServiceAccountFederatedCredentialListParams</a>) (\*<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4/packages/pagination">pagination</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4/packages/pagination#DefaultFlatPagination">DefaultFlatPagination</a>[<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountFederatedCredential">IamServiceAccountFederatedCredential</a>], <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="delete /iam/service_accounts/{id}/federated_credentials/{credential_id}">client.Iam.ServiceAccounts.FederatedCredentials.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountFederatedCredentialService.Delete">Delete</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, credentialID <a href="https://pkg.go.dev/builtin#string">string</a>, body <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountFederatedCredentialDeleteParams">IamServiceAccountFederatedCredentialDeleteParams</a>) (\*<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountFederatedCredentialResponse">IamServiceAccountFederatedCredentialResponse</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+
+## Settings
+
+Params Types:
+
+- <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountTokenRulesParam">IamServiceAccountTokenRulesParam</a>
+- <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamV2APIKeyRulesParam">IamV2APIKeyRulesParam</a>
+
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamServiceAccountTokenRules">IamServiceAccountTokenRules</a>
 - <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamSettings">IamSettings</a>
 - <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamSettingsResponse">IamSettingsResponse</a>
+- <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamV2APIKeyRules">IamV2APIKeyRules</a>
 
 Methods:
 
 - <code title="get /iam/settings">client.Iam.Settings.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamSettingService.List">List</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>) (\*<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamSettingsResponse">IamSettingsResponse</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 - <code title="patch /iam/settings">client.Iam.Settings.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamSettingService.PatchAll">PatchAll</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, body <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamSettingPatchAllParams">IamSettingPatchAllParams</a>) (\*<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamSettingsResponse">IamSettingsResponse</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+
+### Actions
+
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamError">IamError</a>
+- <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamSettingActionApplyTemplateResponse">IamSettingActionApplyTemplateResponse</a>
+
+Methods:
+
+- <code title="post /iam/settings/actions/apply_template">client.Iam.Settings.Actions.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamSettingActionService.ApplyTemplate">ApplyTemplate</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, body <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamSettingActionApplyTemplateParams">IamSettingActionApplyTemplateParams</a>) (\*<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamSettingActionApplyTemplateResponse">IamSettingActionApplyTemplateResponse</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 
 ## Guardrail
 
@@ -7506,9 +7545,14 @@ Methods:
 
 ### Statements
 
+Params Types:
+
+- <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamGuardrailStatementConditionsParam">IamGuardrailStatementConditionsParam</a>
+
 Response Types:
 
 - <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamGuardrailStatement">IamGuardrailStatement</a>
+- <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamGuardrailStatementConditions">IamGuardrailStatementConditions</a>
 - <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#IamGuardrailStatementResponse">IamGuardrailStatementResponse</a>
 
 Methods:

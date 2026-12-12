@@ -88,7 +88,16 @@ type NumberLookupGetResponseData struct {
 	// (available only to accounts enabled for NNID); otherwise null.
 	NnidOverride NumberLookupGetResponseDataNnidOverride `json:"nnid_override" api:"nullable"`
 	// E164-formatted phone number
-	PhoneNumber string                                 `json:"phone_number"`
+	PhoneNumber string `json:"phone_number"`
+	// Number portability data for North American (NANP) numbers. Full portability data
+	// (the complete LRN, ported status and date, and SPID and alternate SPID details)
+	// comes from NPAC and is licensed. It is returned only to accounts approved as
+	// Permitted NPAC Users, such as verified PTRS providers. For other accounts, `lrn`
+	// is masked after the first six digits (for example, `224570XXXX`),
+	// `ported_status`, `ported_date`, `spid`, `spid_carrier_type`, and the `altspid`
+	// fields are empty strings, and `line_type` and `spid_carrier_name` are derived
+	// from LERG data for the number block rather than from NPAC. Contact support to
+	// request Permitted NPAC User access.
 	Portability NumberLookupGetResponseDataPortability `json:"portability"`
 	// Identifies the type of record
 	RecordType string `json:"record_type"`
@@ -407,40 +416,61 @@ func (r *NumberLookupGetResponseDataNnidOverride) UnmarshalJSON(data []byte) err
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Number portability data for North American (NANP) numbers. Full portability data
+// (the complete LRN, ported status and date, and SPID and alternate SPID details)
+// comes from NPAC and is licensed. It is returned only to accounts approved as
+// Permitted NPAC Users, such as verified PTRS providers. For other accounts, `lrn`
+// is masked after the first six digits (for example, `224570XXXX`),
+// `ported_status`, `ported_date`, `spid`, `spid_carrier_type`, and the `altspid`
+// fields are empty strings, and `line_type` and `spid_carrier_name` are derived
+// from LERG data for the number block rather than from NPAC. Contact support to
+// request Permitted NPAC User access.
 type NumberLookupGetResponseDataPortability struct {
 	// Alternative SPID (Service Provider ID). Often used when a carrier is using a
-	// number from another carrier
+	// number from another carrier. Empty string unless the account is a Permitted NPAC
+	// User.
 	Altspid string `json:"altspid"`
-	// Alternative service provider name
+	// Alternative service provider name. Empty string unless the account is a
+	// Permitted NPAC User.
 	AltspidCarrierName string `json:"altspid_carrier_name"`
-	// Alternative service provider type
+	// Alternative service provider type. Empty string unless the account is a
+	// Permitted NPAC User.
 	AltspidCarrierType string `json:"altspid_carrier_type"`
 	// City name extracted from the locality in the Local Exchange Routing Guide (LERG)
 	// database
 	City string `json:"city"`
 	// The line type of the phone number. Uses the same value set as carrier.type; see
-	// the API reference for the full list.
+	// the API reference for the full list. For Permitted NPAC Users this reflects the
+	// number's current service type in NPAC, including ports between wireless and
+	// wireline; for other accounts it is derived from the LERG type of the number
+	// block and does not reflect ports.
 	//
 	// Any of "fixed line", "mobile", "voip", "fixed line or mobile", "toll free",
 	// "premium rate", "shared cost", "personal number", "pager", "uan", "voicemail",
 	// "unknown".
 	LineType string `json:"line_type"`
-	// Local Routing Number, if assigned to the requested phone number
+	// Local Routing Number, if assigned to the requested phone number. The full
+	// 10-digit LRN is returned only to Permitted NPAC Users; for other accounts it is
+	// masked after the first six digits (for example, `224570XXXX`).
 	Lrn string `json:"lrn"`
 	// Operating Company Name (OCN) as per the Local Exchange Routing Guide (LERG)
 	// database
 	Ocn string `json:"ocn"`
-	// ISO-formatted date when the requested phone number has been ported
+	// ISO-formatted date when the requested phone number has been ported. Empty string
+	// unless the account is a Permitted NPAC User.
 	PortedDate string `json:"ported_date"`
-	// Indicates whether or not the requested phone number has been ported
+	// Indicates whether or not the requested phone number has been ported. Empty
+	// string unless the account is a Permitted NPAC User.
 	//
 	// Any of "Y", "N", "".
 	PortedStatus string `json:"ported_status"`
-	// SPID (Service Provider ID)
+	// SPID (Service Provider ID). Empty string unless the account is a Permitted NPAC
+	// User.
 	Spid string `json:"spid"`
-	// Service provider name
+	// Service provider name. For Permitted NPAC Users this is the current service
+	// provider from NPAC; for other accounts it is derived from LERG data.
 	SpidCarrierName string `json:"spid_carrier_name"`
-	// Service provider type
+	// Service provider type. Empty string unless the account is a Permitted NPAC User.
 	SpidCarrierType string `json:"spid_carrier_type"`
 	State           string `json:"state"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].

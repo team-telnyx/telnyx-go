@@ -38,8 +38,9 @@ func NewIamServiceAccountActionService(opts ...option.RequestOption) (r IamServi
 // holds, so none of them authenticates until the service account is enabled and
 // each token is activated again.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `service_accounts.disable`. Other users and service account tokens get `403`.
+// Its action is `service_accounts.disable`. The organization owner can always call
+// this endpoint. Once the organization has enabled IAM, so can a user whose roles
+// allow the action. Service account tokens get `403`.
 func (r *IamServiceAccountActionService) Disable(ctx context.Context, id string, opts ...option.RequestOption) (res *IamServiceAccountResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -56,8 +57,9 @@ func (r *IamServiceAccountActionService) Disable(ctx context.Context, id string,
 // `POST /v2/iam/service_accounts/{id}/actions/disable`, stays `inactive` until it
 // is activated.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `service_accounts.enable`. Other users and service account tokens get `403`.
+// Its action is `service_accounts.enable`. The organization owner can always call
+// this endpoint. Once the organization has enabled IAM, so can a user whose roles
+// allow the action. Service account tokens get `403`.
 func (r *IamServiceAccountActionService) Enable(ctx context.Context, id string, opts ...option.RequestOption) (res *IamServiceAccountResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
