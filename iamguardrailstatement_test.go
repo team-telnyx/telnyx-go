@@ -28,7 +28,10 @@ func TestIamGuardrailStatementNewWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Iam.Guardrail.Statements.New(context.TODO(), telnyx.IamGuardrailStatementNewParams{
 		Actions: []string{"*"},
-		Effect:  telnyx.IamGuardrailStatementNewParamsEffectAllow,
+		Conditions: telnyx.IamGuardrailStatementConditionsParam{
+			AuthMethods: []string{"v2_api_key"},
+		},
+		Effect: telnyx.IamGuardrailStatementNewParamsEffectAllow,
 	})
 	if err != nil {
 		var apierr *telnyx.Error
@@ -39,7 +42,7 @@ func TestIamGuardrailStatementNewWithOptionalParams(t *testing.T) {
 	}
 }
 
-func TestIamGuardrailStatementUpdate(t *testing.T) {
+func TestIamGuardrailStatementUpdateWithOptionalParams(t *testing.T) {
 	t.Skip("Mock server tests are disabled")
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
@@ -58,6 +61,9 @@ func TestIamGuardrailStatementUpdate(t *testing.T) {
 		telnyx.IamGuardrailStatementUpdateParams{
 			Actions: []string{"number.delete"},
 			Effect:  telnyx.IamGuardrailStatementUpdateParamsEffectDeny,
+			Conditions: telnyx.IamGuardrailStatementConditionsParam{
+				AuthMethods: []string{"v2_api_key"},
+			},
 		},
 	)
 	if err != nil {

@@ -50,8 +50,9 @@ func NewIamRoleService(opts ...option.RequestOption) (r IamRoleService) {
 // has a statement. Add statements with `POST /v2/iam/roles/{role_id}/statements`,
 // and give the role to users and service accounts with `POST /v2/iam/grants`.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `iam_roles.create`. Other users and service account tokens get `403`.
+// Its action is `iam_roles.create`. The organization owner can always call this
+// endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+// the action. Service account tokens get `403`.
 func (r *IamRoleService) New(ctx context.Context, body IamRoleNewParams, opts ...option.RequestOption) (res *IamRoleResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "iam/roles"
@@ -62,8 +63,9 @@ func (r *IamRoleService) New(ctx context.Context, body IamRoleNewParams, opts ..
 // Returns one of the organization's roles. A role of another organization answers
 // `404`.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `iam_roles.read`. Other users and service account tokens get `403`.
+// Its action is `iam_roles.read`. The organization owner can always call this
+// endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+// the action. Service account tokens get `403`.
 func (r *IamRoleService) Get(ctx context.Context, id string, opts ...option.RequestOption) (res *IamRoleResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -78,8 +80,9 @@ func (r *IamRoleService) Get(ctx context.Context, id string, opts ...option.Requ
 // Changes a role's name, its description, or both. A field left out keeps its
 // value. What a role allows is changed through its statements.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `iam_roles.update`. Other users and service account tokens get `403`.
+// Its action is `iam_roles.update`. The organization owner can always call this
+// endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+// the action. Service account tokens get `403`.
 func (r *IamRoleService) Update(ctx context.Context, id string, body IamRoleUpdateParams, opts ...option.RequestOption) (res *IamRoleResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -93,8 +96,9 @@ func (r *IamRoleService) Update(ctx context.Context, id string, body IamRoleUpda
 
 // Lists the organization's roles, newest first.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `iam_roles.read`. Other users and service account tokens get `403`.
+// Its action is `iam_roles.read`. The organization owner can always call this
+// endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+// the action. Service account tokens get `403`.
 func (r *IamRoleService) List(ctx context.Context, query IamRoleListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[IamRole], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
@@ -114,8 +118,9 @@ func (r *IamRoleService) List(ctx context.Context, query IamRoleListParams, opts
 
 // Lists the organization's roles, newest first.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `iam_roles.read`. Other users and service account tokens get `403`.
+// Its action is `iam_roles.read`. The organization owner can always call this
+// endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+// the action. Service account tokens get `403`.
 func (r *IamRoleService) ListAutoPaging(ctx context.Context, query IamRoleListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[IamRole] {
 	return pagination.NewDefaultFlatPaginationAutoPager(r.List(ctx, query, opts...))
 }
@@ -123,8 +128,9 @@ func (r *IamRoleService) ListAutoPaging(ctx context.Context, query IamRoleListPa
 // Deletes a role and its statements. A role that is still granted to a user or a
 // service account cannot be deleted and answers `409`, so revoke its grants first.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `iam_roles.delete`. Other users and service account tokens get `403`.
+// Its action is `iam_roles.delete`. The organization owner can always call this
+// endpoint. Once the organization has enabled IAM, so can a user whose roles allow
+// the action. Service account tokens get `403`.
 func (r *IamRoleService) Delete(ctx context.Context, id string, opts ...option.RequestOption) (res *IamRoleResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {

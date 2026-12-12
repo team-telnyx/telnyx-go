@@ -53,9 +53,9 @@ func NewIamAPIKeyScopeService(opts ...option.RequestOption) (r IamAPIKeyScopeSer
 // scoped key does whatever its user may do. A change applies to new requests
 // within five seconds.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `organization_api_keys.update`. Other users and service account tokens get
-// `403`.
+// Its action is `organization_api_keys.update`. The organization owner can always
+// call this endpoint. Once the organization has enabled IAM, so can a user whose
+// roles allow the action. Service account tokens get `403`.
 func (r *IamAPIKeyScopeService) New(ctx context.Context, id string, body IamAPIKeyScopeNewParams, opts ...option.RequestOption) (res *IamAPIKeyScopeResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -70,9 +70,9 @@ func (r *IamAPIKeyScopeService) New(ctx context.Context, id string, body IamAPIK
 // Replaces a scope statement's effect and actions. Both are required. A change
 // applies to new requests within five seconds.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `organization_api_keys.update`. Other users and service account tokens get
-// `403`.
+// Its action is `organization_api_keys.update`. The organization owner can always
+// call this endpoint. Once the organization has enabled IAM, so can a user whose
+// roles allow the action. Service account tokens get `403`.
 func (r *IamAPIKeyScopeService) Update(ctx context.Context, scopeID string, params IamAPIKeyScopeUpdateParams, opts ...option.RequestOption) (res *IamAPIKeyScopeResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if params.ID == "" {
@@ -91,8 +91,9 @@ func (r *IamAPIKeyScopeService) Update(ctx context.Context, scopeID string, para
 // Lists the scope statements of an API key, oldest first. A key without scope
 // statements may do everything its user may do.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `organization_api_keys.read`. Other users and service account tokens get `403`.
+// Its action is `organization_api_keys.read`. The organization owner can always
+// call this endpoint. Once the organization has enabled IAM, so can a user whose
+// roles allow the action. Service account tokens get `403`.
 func (r *IamAPIKeyScopeService) List(ctx context.Context, id string, query IamAPIKeyScopeListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[IamAPIKeyScope], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
@@ -117,8 +118,9 @@ func (r *IamAPIKeyScopeService) List(ctx context.Context, id string, query IamAP
 // Lists the scope statements of an API key, oldest first. A key without scope
 // statements may do everything its user may do.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `organization_api_keys.read`. Other users and service account tokens get `403`.
+// Its action is `organization_api_keys.read`. The organization owner can always
+// call this endpoint. Once the organization has enabled IAM, so can a user whose
+// roles allow the action. Service account tokens get `403`.
 func (r *IamAPIKeyScopeService) ListAutoPaging(ctx context.Context, id string, query IamAPIKeyScopeListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[IamAPIKeyScope] {
 	return pagination.NewDefaultFlatPaginationAutoPager(r.List(ctx, id, query, opts...))
 }
@@ -126,9 +128,9 @@ func (r *IamAPIKeyScopeService) ListAutoPaging(ctx context.Context, id string, q
 // Deletes one scope statement. A key left without scope statements is no longer
 // narrowed.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `organization_api_keys.update`. Other users and service account tokens get
-// `403`.
+// Its action is `organization_api_keys.update`. The organization owner can always
+// call this endpoint. Once the organization has enabled IAM, so can a user whose
+// roles allow the action. Service account tokens get `403`.
 func (r *IamAPIKeyScopeService) Delete(ctx context.Context, scopeID string, body IamAPIKeyScopeDeleteParams, opts ...option.RequestOption) (res *IamAPIKeyScopeResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if body.ID == "" {

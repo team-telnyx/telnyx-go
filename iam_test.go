@@ -29,6 +29,7 @@ func TestIamExplainWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Iam.Explain(context.TODO(), telnyx.IamExplainParams{
 		Action:        "number_order.create",
+		AuthMethod:    telnyx.IamExplainParamsAuthMethodOauth2,
 		PrincipalID:   "e6cd1ff6-6e3a-4ff3-88d5-2234142c1df2",
 		PrincipalType: telnyx.IamExplainParamsPrincipalTypeServiceAccount,
 		IP:            telnyx.String("ip"),
@@ -95,11 +96,13 @@ func TestIamSimulate(t *testing.T) {
 		PrincipalID:   "b1d7e2c4-9a3f-4e58-8c61-0f2a7d5e9b13",
 		PrincipalType: telnyx.IamSimulateParamsPrincipalTypeUser,
 		Requests: []telnyx.IamSimulateParamsRequest{{
-			Action: "number_order.create",
-			IP:     telnyx.String("ip"),
+			Action:     "number_order.create",
+			AuthMethod: "oauth2",
+			IP:         telnyx.String("ip"),
 		}, {
-			Action: "number.delete",
-			IP:     telnyx.String("ip"),
+			Action:     "number.delete",
+			AuthMethod: "oauth2",
+			IP:         telnyx.String("ip"),
 		}},
 		WithRoleIDs: []string{"8c4a9715-0246-4c6f-9eca-390e13bd8af0"},
 	})

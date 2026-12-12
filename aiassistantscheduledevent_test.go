@@ -36,7 +36,7 @@ func TestAIAssistantScheduledEventNewWithOptionalParams(t *testing.T) {
 			TelnyxConversationChannel: telnyx.ConversationChannelTypePhoneCall,
 			TelnyxEndUserTarget:       "telnyx_end_user_target",
 			CallSettings: telnyx.ScheduledCallSettingsParam{
-				SipRegion: telnyx.ScheduledCallSettingsSipRegionUs,
+				SipRegion: telnyx.SipRegionUs,
 			},
 			ConversationMetadata: map[string]telnyx.AIAssistantScheduledEventNewParamsConversationMetadataUnion{
 				"foo": {

@@ -38,9 +38,9 @@ func NewIamAPIKeyActionService(opts ...option.RequestOption) (r IamAPIKeyActionS
 // Sets an API key of any user of the organization to `active`, so it authenticates
 // again. An expired key cannot be activated and answers `422`.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `organization_api_keys.activate`. Other users and service account tokens get
-// `403`.
+// Its action is `organization_api_keys.activate`. The organization owner can
+// always call this endpoint. Once the organization has enabled IAM, so can a user
+// whose roles allow the action. Service account tokens get `403`.
 func (r *IamAPIKeyActionService) Activate(ctx context.Context, id string, opts ...option.RequestOption) (res *IamAPIKeyResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -55,9 +55,9 @@ func (r *IamAPIKeyActionService) Activate(ctx context.Context, id string, opts .
 // Sets an API key of any user of the organization to `inactive`, so it stops
 // authenticating until it is activated again. An expired key answers `422`.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `organization_api_keys.deactivate`. Other users and service account tokens get
-// `403`.
+// Its action is `organization_api_keys.deactivate`. The organization owner can
+// always call this endpoint. Once the organization has enabled IAM, so can a user
+// whose roles allow the action. Service account tokens get `403`.
 func (r *IamAPIKeyActionService) Deactivate(ctx context.Context, id string, opts ...option.RequestOption) (res *IamAPIKeyResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {

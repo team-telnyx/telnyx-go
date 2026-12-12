@@ -53,9 +53,9 @@ func NewIamServiceAccountTokenService(opts ...option.RequestOption) (r IamServic
 // This endpoint takes an API key or a Mission Control Portal session, not an OAuth
 // access token.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `service_account_tokens.create`. Other users and service account tokens get
-// `403`.
+// Its action is `service_account_tokens.create`. The organization owner can always
+// call this endpoint. Once the organization has enabled IAM, so can a user whose
+// roles allow the action. Service account tokens get `403`.
 func (r *IamServiceAccountTokenService) New(ctx context.Context, id string, body IamServiceAccountTokenNewParams, opts ...option.RequestOption) (res *IamServiceAccountTokenNewResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -69,8 +69,9 @@ func (r *IamServiceAccountTokenService) New(ctx context.Context, id string, body
 
 // Returns one token of a service account, without its value.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `service_account_tokens.read`. Other users and service account tokens get `403`.
+// Its action is `service_account_tokens.read`. The organization owner can always
+// call this endpoint. Once the organization has enabled IAM, so can a user whose
+// roles allow the action. Service account tokens get `403`.
 func (r *IamServiceAccountTokenService) Get(ctx context.Context, tokenID string, query IamServiceAccountTokenGetParams, opts ...option.RequestOption) (res *IamServiceAccountTokenResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if query.ID == "" {
@@ -89,9 +90,9 @@ func (r *IamServiceAccountTokenService) Get(ctx context.Context, tokenID string,
 // Changes a token's name, its tags, or both. A field left out keeps its value. The
 // service account must be active.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `service_account_tokens.update`. Other users and service account tokens get
-// `403`.
+// Its action is `service_account_tokens.update`. The organization owner can always
+// call this endpoint. Once the organization has enabled IAM, so can a user whose
+// roles allow the action. Service account tokens get `403`.
 func (r *IamServiceAccountTokenService) Update(ctx context.Context, tokenID string, params IamServiceAccountTokenUpdateParams, opts ...option.RequestOption) (res *IamServiceAccountTokenResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if params.ID == "" {
@@ -110,8 +111,9 @@ func (r *IamServiceAccountTokenService) Update(ctx context.Context, tokenID stri
 // Lists a service account's tokens, newest first, without their values. Deleted
 // tokens are not listed.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `service_account_tokens.read`. Other users and service account tokens get `403`.
+// Its action is `service_account_tokens.read`. The organization owner can always
+// call this endpoint. Once the organization has enabled IAM, so can a user whose
+// roles allow the action. Service account tokens get `403`.
 func (r *IamServiceAccountTokenService) List(ctx context.Context, id string, query IamServiceAccountTokenListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[IamServiceAccountToken], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
@@ -136,8 +138,9 @@ func (r *IamServiceAccountTokenService) List(ctx context.Context, id string, que
 // Lists a service account's tokens, newest first, without their values. Deleted
 // tokens are not listed.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `service_account_tokens.read`. Other users and service account tokens get `403`.
+// Its action is `service_account_tokens.read`. The organization owner can always
+// call this endpoint. Once the organization has enabled IAM, so can a user whose
+// roles allow the action. Service account tokens get `403`.
 func (r *IamServiceAccountTokenService) ListAutoPaging(ctx context.Context, id string, query IamServiceAccountTokenListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[IamServiceAccountToken] {
 	return pagination.NewDefaultFlatPaginationAutoPager(r.List(ctx, id, query, opts...))
 }
@@ -145,9 +148,9 @@ func (r *IamServiceAccountTokenService) ListAutoPaging(ctx context.Context, id s
 // Deletes a token. A deleted token no longer authenticates and cannot be activated
 // again.
 //
-// Only the organization owner can call this endpoint. Its action is
-// `service_account_tokens.delete`. Other users and service account tokens get
-// `403`.
+// Its action is `service_account_tokens.delete`. The organization owner can always
+// call this endpoint. Once the organization has enabled IAM, so can a user whose
+// roles allow the action. Service account tokens get `403`.
 func (r *IamServiceAccountTokenService) Delete(ctx context.Context, tokenID string, body IamServiceAccountTokenDeleteParams, opts ...option.RequestOption) (res *IamServiceAccountTokenResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if body.ID == "" {
@@ -168,7 +171,10 @@ type IamServiceAccountToken struct {
 	ID string `json:"id" api:"required"`
 	// When the token was created.
 	CreatedAt time.Time `json:"created_at" api:"required" format:"date-time"`
-	// When the token expires. `null` for a token that never expires.
+	// When the token expires. `null` for a token that never expires. When IAM lifetime
+	// enforcement applies, creation requires an explicit expiry within
+	// service_account_token_rules.max_lifetime_days from creation. Existing tokens are
+	// not rewritten.
 	ExpiresAt time.Time `json:"expires_at" api:"required" format:"date-time"`
 	// When the token last authenticated a request. `null` until it is used.
 	LastUsedAt time.Time `json:"last_used_at" api:"required" format:"date-time"`
@@ -317,7 +323,9 @@ type IamServiceAccountTokenNewParams struct {
 	// The token's name, unique among the service account's tokens.
 	Name string `json:"name" api:"required"`
 	// When the token expires, in the future. Leave it out for a token that never
-	// expires.
+	// expires. When IAM lifetime enforcement applies, creation requires an explicit
+	// expiry within service_account_token_rules.max_lifetime_days from creation.
+	// Existing tokens are not rewritten.
 	ExpiresAt param.Opt[time.Time] `json:"expires_at,omitzero" format:"date-time"`
 	// Up to 10 labels for grouping and filtering tokens, each up to 150 characters.
 	Tags []string `json:"tags,omitzero"`
