@@ -126,7 +126,7 @@ func TestTexmlAccountCallCallsWithOptionalParams(t *testing.T) {
 				MachineDetectionBeepSpectralMinPurity:    telnyx.Float(0.8),
 				MachineDetectionBeepSpectralRejectFaxCng: telnyx.Bool(true),
 				MachineDetectionBeepSpectralWindow:       telnyx.Int(100),
-				MachineDetectionPromptEndTimeout:         telnyx.Int(5000),
+				MachineDetectionPromptEndTimeout:         telnyx.Int(30000),
 				MachineDetectionSilenceTimeout:           telnyx.Int(2000),
 				MachineDetectionSpeechEndThreshold:       telnyx.Int(2000),
 				MachineDetectionSpeechThreshold:          telnyx.Int(2000),
