@@ -144,6 +144,10 @@ type FqdnConnection struct {
 	CallCostEnabled bool `json:"call_cost_enabled"`
 	// Specifies if call cost webhooks should be sent for this connection.
 	CallCostInWebhooks bool `json:"call_cost_in_webhooks"`
+	// Whether confirmed blind-transfer handling is requested for this SIP connection.
+	// Returns the saved value. The preference defaults to false on creation. Call
+	// handling depends on runtime support.
+	ConfirmBlindTransfer bool `json:"confirm_blind_transfer"`
 	// Whether conversation persistence is enabled for this connection. When enabled,
 	// calls handled by the connection are transcribed, stored, and indexed. Defaults
 	// to false.
@@ -262,6 +266,7 @@ type FqdnConnection struct {
 		BridgeGenerateComfortNoiseOnCn   respjson.Field
 		CallCostEnabled                  respjson.Field
 		CallCostInWebhooks               respjson.Field
+		ConfirmBlindTransfer             respjson.Field
 		ConversationPersistence          respjson.Field
 		CreatedAt                        respjson.Field
 		DefaultOnHoldComfortNoiseEnabled respjson.Field
@@ -843,6 +848,11 @@ type FqdnConnectionNewParams struct {
 	BridgeGenerateComfortNoiseOnCn param.Opt[bool] `json:"bridge_generate_comfort_noise_on_cn,omitzero"`
 	// Specifies if call cost webhooks should be sent for this connection.
 	CallCostInWebhooks param.Opt[bool] `json:"call_cost_in_webhooks,omitzero"`
+	// Whether confirmed blind-transfer handling is requested for this SIP connection.
+	// Optional. Defaults to false when omitted on creation. Only JSON true and false
+	// are accepted. Null and non-boolean values return HTTP 422. Call handling depends
+	// on runtime support.
+	ConfirmBlindTransfer param.Opt[bool] `json:"confirm_blind_transfer,omitzero"`
 	// When enabled, Telnyx will generate comfort noise when you place the call on
 	// hold. If disabled, you will need to generate comfort noise or on hold music to
 	// avoid RTP timeout.
@@ -965,6 +975,11 @@ type FqdnConnectionUpdateParams struct {
 	BridgeGenerateComfortNoiseOnCn param.Opt[bool] `json:"bridge_generate_comfort_noise_on_cn,omitzero"`
 	// Specifies if call cost webhooks should be sent for this connection.
 	CallCostInWebhooks param.Opt[bool] `json:"call_cost_in_webhooks,omitzero"`
+	// Whether confirmed blind-transfer handling is requested for this SIP connection.
+	// Optional. Omit this field to keep the saved value, or send false to disable the
+	// preference. Only JSON true and false are accepted. Null and non-boolean values
+	// return HTTP 422. Call handling depends on runtime support.
+	ConfirmBlindTransfer param.Opt[bool] `json:"confirm_blind_transfer,omitzero"`
 	// A user-assigned name to help manage the connection.
 	ConnectionName param.Opt[string] `json:"connection_name,omitzero"`
 	// Whether conversation persistence is enabled for this connection. When enabled,
