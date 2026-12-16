@@ -42,6 +42,7 @@ jobs:
     name: build
     permissions:
       contents: read
+      pull-requests: read
       id-token: write
     runs-on: ${{ github.repository == 'stainless-sdks/telnyx-go' && 'depot-ubuntu-24.04' || 'ubuntu-latest' }}
     if: |-
@@ -85,6 +86,9 @@ jobs:
 
       - name: Build release candidate
         if: github.repository == 'team-telnyx/telnyx-go'
+        shell: python3 .github/scripts/classify_production_ci.py --watch bash -e {0}
+        env:
+          CI_HEAD_TOKEN: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release-please--') && github.token || '' }}
         run: go build ./...
   lint:
     needs: classify-production-ci
@@ -111,6 +115,9 @@ jobs:
           go-version-file: ./go.mod
 
       - name: Run lints
+        shell: python3 .github/scripts/classify_production_ci.py --watch bash -e {0}
+        env:
+          CI_HEAD_TOKEN: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release-please--') && github.token || '' }}
         run: ./scripts/lint
 
       - name: Validate release gate policy
@@ -146,7 +153,13 @@ jobs:
           go-version-file: ./go.mod
 
       - name: Bootstrap
+        shell: python3 .github/scripts/classify_production_ci.py --watch bash -e {0}
+        env:
+          CI_HEAD_TOKEN: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release-please--') && github.token || '' }}
         run: ./scripts/bootstrap
 
       - name: Run tests
+        shell: python3 .github/scripts/classify_production_ci.py --watch bash -e {0}
+        env:
+          CI_HEAD_TOKEN: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release-please--') && github.token || '' }}
         run: ./scripts/test
