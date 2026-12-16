@@ -5869,12 +5869,22 @@ type InferenceEmbeddingVoiceSettings struct {
 	// `Georgian`, `Kannada`, `Malayalam` and `Tagalog` are accepted only for Telnyx
 	// Ultra. Telnyx Qwen3TTS accepts `auto`, `Chinese`, `English`, `French`, `German`,
 	// `Italian`, `Japanese`, `Korean`, `Portuguese`, `Russian` and `Spanish`. MiniMax
-	// accepts every listed value except `Bengali`, `Georgian`, `Gujarati`, `Kannada`,
-	// `Malayalam`, `Marathi`, `Māori`, `Punjabi`, `Tagalog` and `Telugu`. For any
-	// other voice, the API accepts every listed value except the four that are Telnyx
-	// Ultra only; whether the hint has an effect depends on the voice provider.
-	// Supports dynamic variable templates like `{{caller_language}}`, resolved from
-	// the assistant's dynamic variables at fetch time.
+	// accepts the plain language names except `Bengali`, `Georgian`, `Gujarati`,
+	// `Kannada`, `Malayalam`, `Marathi`, `Māori`, `Punjabi`, `Tagalog` and `Telugu`.
+	// For any other voice, the API accepts every plain language name except the four
+	// that are Telnyx Ultra only; whether the hint has an effect depends on the voice
+	// provider. The regional locales in this list are accepted only by Telnyx Ultra
+	// voices; other voices reject them with a `400`. Supports dynamic variable
+	// templates like `{{caller_language}}`, resolved from the assistant's dynamic
+	// variables at fetch time.
+	//
+	// Only Telnyx Ultra voices additionally accept regional locales in
+	// `<base>-<REGION>` form (`es-MX`, `en-GB`, `pt-BR`, …) — the regional locales
+	// Cartesia's Sonic 3 synthesis supports, used to select an accent where the voice
+	// offers one. A regional value is matched case-insensitively and with underscores
+	// normalized (`ES-mx` and `es_mx` both save as `es-MX`); a value that is not a
+	// supported locale is rejected with a `400`. This list mirrors the accepted
+	// regional locales; the plain names above stay accepted.
 	LanguageBoost InferenceEmbeddingVoiceSettingsLanguageBoost `json:"language_boost"`
 	// Per-language voice settings for AI Assistants: when the caller's language is
 	// detected, the assistant switches to the matching entry for the rest of the call.
@@ -6083,12 +6093,22 @@ func (r *InferenceEmbeddingVoiceSettingsBackgroundAudioMediaName) UnmarshalJSON(
 // `Georgian`, `Kannada`, `Malayalam` and `Tagalog` are accepted only for Telnyx
 // Ultra. Telnyx Qwen3TTS accepts `auto`, `Chinese`, `English`, `French`, `German`,
 // `Italian`, `Japanese`, `Korean`, `Portuguese`, `Russian` and `Spanish`. MiniMax
-// accepts every listed value except `Bengali`, `Georgian`, `Gujarati`, `Kannada`,
-// `Malayalam`, `Marathi`, `Māori`, `Punjabi`, `Tagalog` and `Telugu`. For any
-// other voice, the API accepts every listed value except the four that are Telnyx
-// Ultra only; whether the hint has an effect depends on the voice provider.
-// Supports dynamic variable templates like `{{caller_language}}`, resolved from
-// the assistant's dynamic variables at fetch time.
+// accepts the plain language names except `Bengali`, `Georgian`, `Gujarati`,
+// `Kannada`, `Malayalam`, `Marathi`, `Māori`, `Punjabi`, `Tagalog` and `Telugu`.
+// For any other voice, the API accepts every plain language name except the four
+// that are Telnyx Ultra only; whether the hint has an effect depends on the voice
+// provider. The regional locales in this list are accepted only by Telnyx Ultra
+// voices; other voices reject them with a `400`. Supports dynamic variable
+// templates like `{{caller_language}}`, resolved from the assistant's dynamic
+// variables at fetch time.
+//
+// Only Telnyx Ultra voices additionally accept regional locales in
+// `<base>-<REGION>` form (`es-MX`, `en-GB`, `pt-BR`, …) — the regional locales
+// Cartesia's Sonic 3 synthesis supports, used to select an accent where the voice
+// offers one. A regional value is matched case-insensitively and with underscores
+// normalized (`ES-mx` and `es_mx` both save as `es-MX`); a value that is not a
+// supported locale is rejected with a `400`. This list mirrors the accepted
+// regional locales; the plain names above stay accepted.
 type InferenceEmbeddingVoiceSettingsLanguageBoost string
 
 const (
@@ -6143,6 +6163,62 @@ const (
 	InferenceEmbeddingVoiceSettingsLanguageBoostPunjabi    InferenceEmbeddingVoiceSettingsLanguageBoost = "Punjabi"
 	InferenceEmbeddingVoiceSettingsLanguageBoostTagalog    InferenceEmbeddingVoiceSettingsLanguageBoost = "Tagalog"
 	InferenceEmbeddingVoiceSettingsLanguageBoostTelugu     InferenceEmbeddingVoiceSettingsLanguageBoost = "Telugu"
+	InferenceEmbeddingVoiceSettingsLanguageBoostBgBg       InferenceEmbeddingVoiceSettingsLanguageBoost = "bg-BG"
+	InferenceEmbeddingVoiceSettingsLanguageBoostBnIn       InferenceEmbeddingVoiceSettingsLanguageBoost = "bn-IN"
+	InferenceEmbeddingVoiceSettingsLanguageBoostCsCz       InferenceEmbeddingVoiceSettingsLanguageBoost = "cs-CZ"
+	InferenceEmbeddingVoiceSettingsLanguageBoostDaDk       InferenceEmbeddingVoiceSettingsLanguageBoost = "da-DK"
+	InferenceEmbeddingVoiceSettingsLanguageBoostDeDe       InferenceEmbeddingVoiceSettingsLanguageBoost = "de-DE"
+	InferenceEmbeddingVoiceSettingsLanguageBoostElGr       InferenceEmbeddingVoiceSettingsLanguageBoost = "el-GR"
+	InferenceEmbeddingVoiceSettingsLanguageBoostEnAu       InferenceEmbeddingVoiceSettingsLanguageBoost = "en-AU"
+	InferenceEmbeddingVoiceSettingsLanguageBoostEnCa       InferenceEmbeddingVoiceSettingsLanguageBoost = "en-CA"
+	InferenceEmbeddingVoiceSettingsLanguageBoostEnGB       InferenceEmbeddingVoiceSettingsLanguageBoost = "en-GB"
+	InferenceEmbeddingVoiceSettingsLanguageBoostEnIe       InferenceEmbeddingVoiceSettingsLanguageBoost = "en-IE"
+	InferenceEmbeddingVoiceSettingsLanguageBoostEnIn       InferenceEmbeddingVoiceSettingsLanguageBoost = "en-IN"
+	InferenceEmbeddingVoiceSettingsLanguageBoostEnNz       InferenceEmbeddingVoiceSettingsLanguageBoost = "en-NZ"
+	InferenceEmbeddingVoiceSettingsLanguageBoostEnSg       InferenceEmbeddingVoiceSettingsLanguageBoost = "en-SG"
+	InferenceEmbeddingVoiceSettingsLanguageBoostEnUs       InferenceEmbeddingVoiceSettingsLanguageBoost = "en-US"
+	InferenceEmbeddingVoiceSettingsLanguageBoostEnZa       InferenceEmbeddingVoiceSettingsLanguageBoost = "en-ZA"
+	InferenceEmbeddingVoiceSettingsLanguageBoostEsEs       InferenceEmbeddingVoiceSettingsLanguageBoost = "es-ES"
+	InferenceEmbeddingVoiceSettingsLanguageBoostEsMx       InferenceEmbeddingVoiceSettingsLanguageBoost = "es-MX"
+	InferenceEmbeddingVoiceSettingsLanguageBoostEsUs       InferenceEmbeddingVoiceSettingsLanguageBoost = "es-US"
+	InferenceEmbeddingVoiceSettingsLanguageBoostFiFi       InferenceEmbeddingVoiceSettingsLanguageBoost = "fi-FI"
+	InferenceEmbeddingVoiceSettingsLanguageBoostFrCa       InferenceEmbeddingVoiceSettingsLanguageBoost = "fr-CA"
+	InferenceEmbeddingVoiceSettingsLanguageBoostFrFr       InferenceEmbeddingVoiceSettingsLanguageBoost = "fr-FR"
+	InferenceEmbeddingVoiceSettingsLanguageBoostGuIn       InferenceEmbeddingVoiceSettingsLanguageBoost = "gu-IN"
+	InferenceEmbeddingVoiceSettingsLanguageBoostHeIl       InferenceEmbeddingVoiceSettingsLanguageBoost = "he-IL"
+	InferenceEmbeddingVoiceSettingsLanguageBoostHiIn       InferenceEmbeddingVoiceSettingsLanguageBoost = "hi-IN"
+	InferenceEmbeddingVoiceSettingsLanguageBoostHrHr       InferenceEmbeddingVoiceSettingsLanguageBoost = "hr-HR"
+	InferenceEmbeddingVoiceSettingsLanguageBoostHuHu       InferenceEmbeddingVoiceSettingsLanguageBoost = "hu-HU"
+	InferenceEmbeddingVoiceSettingsLanguageBoostIDID       InferenceEmbeddingVoiceSettingsLanguageBoost = "id-ID"
+	InferenceEmbeddingVoiceSettingsLanguageBoostItIt       InferenceEmbeddingVoiceSettingsLanguageBoost = "it-IT"
+	InferenceEmbeddingVoiceSettingsLanguageBoostJaJp       InferenceEmbeddingVoiceSettingsLanguageBoost = "ja-JP"
+	InferenceEmbeddingVoiceSettingsLanguageBoostKaGe       InferenceEmbeddingVoiceSettingsLanguageBoost = "ka-GE"
+	InferenceEmbeddingVoiceSettingsLanguageBoostKnIn       InferenceEmbeddingVoiceSettingsLanguageBoost = "kn-IN"
+	InferenceEmbeddingVoiceSettingsLanguageBoostKoKr       InferenceEmbeddingVoiceSettingsLanguageBoost = "ko-KR"
+	InferenceEmbeddingVoiceSettingsLanguageBoostMlIn       InferenceEmbeddingVoiceSettingsLanguageBoost = "ml-IN"
+	InferenceEmbeddingVoiceSettingsLanguageBoostMrIn       InferenceEmbeddingVoiceSettingsLanguageBoost = "mr-IN"
+	InferenceEmbeddingVoiceSettingsLanguageBoostMsMy       InferenceEmbeddingVoiceSettingsLanguageBoost = "ms-MY"
+	InferenceEmbeddingVoiceSettingsLanguageBoostNlBe       InferenceEmbeddingVoiceSettingsLanguageBoost = "nl-BE"
+	InferenceEmbeddingVoiceSettingsLanguageBoostNlNl       InferenceEmbeddingVoiceSettingsLanguageBoost = "nl-NL"
+	InferenceEmbeddingVoiceSettingsLanguageBoostNoNo       InferenceEmbeddingVoiceSettingsLanguageBoost = "no-NO"
+	InferenceEmbeddingVoiceSettingsLanguageBoostOrIn       InferenceEmbeddingVoiceSettingsLanguageBoost = "or-IN"
+	InferenceEmbeddingVoiceSettingsLanguageBoostPaIn       InferenceEmbeddingVoiceSettingsLanguageBoost = "pa-IN"
+	InferenceEmbeddingVoiceSettingsLanguageBoostPlPl       InferenceEmbeddingVoiceSettingsLanguageBoost = "pl-PL"
+	InferenceEmbeddingVoiceSettingsLanguageBoostPtBr       InferenceEmbeddingVoiceSettingsLanguageBoost = "pt-BR"
+	InferenceEmbeddingVoiceSettingsLanguageBoostPtPt       InferenceEmbeddingVoiceSettingsLanguageBoost = "pt-PT"
+	InferenceEmbeddingVoiceSettingsLanguageBoostRoRo       InferenceEmbeddingVoiceSettingsLanguageBoost = "ro-RO"
+	InferenceEmbeddingVoiceSettingsLanguageBoostRuRu       InferenceEmbeddingVoiceSettingsLanguageBoost = "ru-RU"
+	InferenceEmbeddingVoiceSettingsLanguageBoostSkSk       InferenceEmbeddingVoiceSettingsLanguageBoost = "sk-SK"
+	InferenceEmbeddingVoiceSettingsLanguageBoostSvSe       InferenceEmbeddingVoiceSettingsLanguageBoost = "sv-SE"
+	InferenceEmbeddingVoiceSettingsLanguageBoostTaIn       InferenceEmbeddingVoiceSettingsLanguageBoost = "ta-IN"
+	InferenceEmbeddingVoiceSettingsLanguageBoostTeIn       InferenceEmbeddingVoiceSettingsLanguageBoost = "te-IN"
+	InferenceEmbeddingVoiceSettingsLanguageBoostThTh       InferenceEmbeddingVoiceSettingsLanguageBoost = "th-TH"
+	InferenceEmbeddingVoiceSettingsLanguageBoostTlPh       InferenceEmbeddingVoiceSettingsLanguageBoost = "tl-PH"
+	InferenceEmbeddingVoiceSettingsLanguageBoostTrTr       InferenceEmbeddingVoiceSettingsLanguageBoost = "tr-TR"
+	InferenceEmbeddingVoiceSettingsLanguageBoostUkUa       InferenceEmbeddingVoiceSettingsLanguageBoost = "uk-UA"
+	InferenceEmbeddingVoiceSettingsLanguageBoostUrIn       InferenceEmbeddingVoiceSettingsLanguageBoost = "ur-IN"
+	InferenceEmbeddingVoiceSettingsLanguageBoostViVn       InferenceEmbeddingVoiceSettingsLanguageBoost = "vi-VN"
+	InferenceEmbeddingVoiceSettingsLanguageBoostZhCn       InferenceEmbeddingVoiceSettingsLanguageBoost = "zh-CN"
 )
 
 // Voice settings the assistant switches to when the caller's language is detected.
@@ -6167,6 +6243,12 @@ type InferenceEmbeddingVoiceSettingsLanguageVoice struct {
 	// variable templates are only supported on the assistant-level
 	// `voice_settings.language_boost`, not on an entry.
 	//
+	// The plain language names here are the common superset; the regional locales in
+	// this list are accepted only when the entry's voice is a Telnyx Ultra voice
+	// (`Telnyx.Ultra.*`), which also accepts them in `<base>-<REGION>` form (`es-MX`,
+	// `en-GB`, …), canonicalized the same way as the parent
+	// `voice_settings.language_boost`.
+	//
 	// Any of "auto", "Afrikaans", "Arabic", "Bengali", "Bulgarian", "Catalan",
 	// "Chinese", "Chinese,Yue", "Croatian", "Czech", "Danish", "Dutch", "English",
 	// "Filipino", "Finnish", "French", "Georgian", "German", "Greek", "Gujarati",
@@ -6174,7 +6256,13 @@ type InferenceEmbeddingVoiceSettingsLanguageVoice struct {
 	// "Korean", "Malay", "Malayalam", "Marathi", "Māori", "Norwegian", "Nynorsk",
 	// "Persian", "Polish", "Portuguese", "Punjabi", "Romanian", "Russian", "Slovak",
 	// "Slovenian", "Spanish", "Swedish", "Tagalog", "Tamil", "Telugu", "Thai",
-	// "Turkish", "Ukrainian", "Vietnamese".
+	// "Turkish", "Ukrainian", "Vietnamese", "bg-BG", "bn-IN", "cs-CZ", "da-DK",
+	// "de-DE", "el-GR", "en-AU", "en-CA", "en-GB", "en-IE", "en-IN", "en-NZ", "en-SG",
+	// "en-US", "en-ZA", "es-ES", "es-MX", "es-US", "fi-FI", "fr-CA", "fr-FR", "gu-IN",
+	// "he-IL", "hi-IN", "hr-HR", "hu-HU", "id-ID", "it-IT", "ja-JP", "ka-GE", "kn-IN",
+	// "ko-KR", "ml-IN", "mr-IN", "ms-MY", "nl-BE", "nl-NL", "no-NO", "or-IN", "pa-IN",
+	// "pl-PL", "pt-BR", "pt-PT", "ro-RO", "ru-RU", "sk-SK", "sv-SE", "ta-IN", "te-IN",
+	// "th-TH", "tl-PH", "tr-TR", "uk-UA", "ur-IN", "vi-VN", "zh-CN".
 	LanguageBoost string `json:"language_boost" api:"nullable"`
 	// ElevenLabs data residency stack that this entry's `api_key_ref` belongs to:
 	// `global` or a two-letter region code (e.g. `eu`). Requires the entry's own
@@ -6409,12 +6497,22 @@ type InferenceEmbeddingVoiceSettingsParam struct {
 	// `Georgian`, `Kannada`, `Malayalam` and `Tagalog` are accepted only for Telnyx
 	// Ultra. Telnyx Qwen3TTS accepts `auto`, `Chinese`, `English`, `French`, `German`,
 	// `Italian`, `Japanese`, `Korean`, `Portuguese`, `Russian` and `Spanish`. MiniMax
-	// accepts every listed value except `Bengali`, `Georgian`, `Gujarati`, `Kannada`,
-	// `Malayalam`, `Marathi`, `Māori`, `Punjabi`, `Tagalog` and `Telugu`. For any
-	// other voice, the API accepts every listed value except the four that are Telnyx
-	// Ultra only; whether the hint has an effect depends on the voice provider.
-	// Supports dynamic variable templates like `{{caller_language}}`, resolved from
-	// the assistant's dynamic variables at fetch time.
+	// accepts the plain language names except `Bengali`, `Georgian`, `Gujarati`,
+	// `Kannada`, `Malayalam`, `Marathi`, `Māori`, `Punjabi`, `Tagalog` and `Telugu`.
+	// For any other voice, the API accepts every plain language name except the four
+	// that are Telnyx Ultra only; whether the hint has an effect depends on the voice
+	// provider. The regional locales in this list are accepted only by Telnyx Ultra
+	// voices; other voices reject them with a `400`. Supports dynamic variable
+	// templates like `{{caller_language}}`, resolved from the assistant's dynamic
+	// variables at fetch time.
+	//
+	// Only Telnyx Ultra voices additionally accept regional locales in
+	// `<base>-<REGION>` form (`es-MX`, `en-GB`, `pt-BR`, …) — the regional locales
+	// Cartesia's Sonic 3 synthesis supports, used to select an accent where the voice
+	// offers one. A regional value is matched case-insensitively and with underscores
+	// normalized (`ES-mx` and `es_mx` both save as `es-MX`); a value that is not a
+	// supported locale is rejected with a `400`. This list mirrors the accepted
+	// regional locales; the plain names above stay accepted.
 	LanguageBoost InferenceEmbeddingVoiceSettingsLanguageBoost `json:"language_boost,omitzero"`
 	paramObj
 }
@@ -6622,6 +6720,12 @@ type InferenceEmbeddingVoiceSettingsLanguageVoiceParam struct {
 	// variable templates are only supported on the assistant-level
 	// `voice_settings.language_boost`, not on an entry.
 	//
+	// The plain language names here are the common superset; the regional locales in
+	// this list are accepted only when the entry's voice is a Telnyx Ultra voice
+	// (`Telnyx.Ultra.*`), which also accepts them in `<base>-<REGION>` form (`es-MX`,
+	// `en-GB`, …), canonicalized the same way as the parent
+	// `voice_settings.language_boost`.
+	//
 	// Any of "auto", "Afrikaans", "Arabic", "Bengali", "Bulgarian", "Catalan",
 	// "Chinese", "Chinese,Yue", "Croatian", "Czech", "Danish", "Dutch", "English",
 	// "Filipino", "Finnish", "French", "Georgian", "German", "Greek", "Gujarati",
@@ -6629,7 +6733,13 @@ type InferenceEmbeddingVoiceSettingsLanguageVoiceParam struct {
 	// "Korean", "Malay", "Malayalam", "Marathi", "Māori", "Norwegian", "Nynorsk",
 	// "Persian", "Polish", "Portuguese", "Punjabi", "Romanian", "Russian", "Slovak",
 	// "Slovenian", "Spanish", "Swedish", "Tagalog", "Tamil", "Telugu", "Thai",
-	// "Turkish", "Ukrainian", "Vietnamese".
+	// "Turkish", "Ukrainian", "Vietnamese", "bg-BG", "bn-IN", "cs-CZ", "da-DK",
+	// "de-DE", "el-GR", "en-AU", "en-CA", "en-GB", "en-IE", "en-IN", "en-NZ", "en-SG",
+	// "en-US", "en-ZA", "es-ES", "es-MX", "es-US", "fi-FI", "fr-CA", "fr-FR", "gu-IN",
+	// "he-IL", "hi-IN", "hr-HR", "hu-HU", "id-ID", "it-IT", "ja-JP", "ka-GE", "kn-IN",
+	// "ko-KR", "ml-IN", "mr-IN", "ms-MY", "nl-BE", "nl-NL", "no-NO", "or-IN", "pa-IN",
+	// "pl-PL", "pt-BR", "pt-PT", "ro-RO", "ru-RU", "sk-SK", "sv-SE", "ta-IN", "te-IN",
+	// "th-TH", "tl-PH", "tr-TR", "uk-UA", "ur-IN", "vi-VN", "zh-CN".
 	LanguageBoost string `json:"language_boost,omitzero"`
 	// ElevenLabs data residency stack that this entry's `api_key_ref` belongs to:
 	// `global` or a two-letter region code (e.g. `eu`). Requires the entry's own
@@ -6648,7 +6758,7 @@ func (r *InferenceEmbeddingVoiceSettingsLanguageVoiceParam) UnmarshalJSON(data [
 
 func init() {
 	apijson.RegisterFieldValidator[InferenceEmbeddingVoiceSettingsLanguageVoiceParam](
-		"language_boost", "auto", "Afrikaans", "Arabic", "Bengali", "Bulgarian", "Catalan", "Chinese", "Chinese,Yue", "Croatian", "Czech", "Danish", "Dutch", "English", "Filipino", "Finnish", "French", "Georgian", "German", "Greek", "Gujarati", "Hebrew", "Hindi", "Hungarian", "Indonesian", "Italian", "Japanese", "Kannada", "Korean", "Malay", "Malayalam", "Marathi", "Māori", "Norwegian", "Nynorsk", "Persian", "Polish", "Portuguese", "Punjabi", "Romanian", "Russian", "Slovak", "Slovenian", "Spanish", "Swedish", "Tagalog", "Tamil", "Telugu", "Thai", "Turkish", "Ukrainian", "Vietnamese",
+		"language_boost", "auto", "Afrikaans", "Arabic", "Bengali", "Bulgarian", "Catalan", "Chinese", "Chinese,Yue", "Croatian", "Czech", "Danish", "Dutch", "English", "Filipino", "Finnish", "French", "Georgian", "German", "Greek", "Gujarati", "Hebrew", "Hindi", "Hungarian", "Indonesian", "Italian", "Japanese", "Kannada", "Korean", "Malay", "Malayalam", "Marathi", "Māori", "Norwegian", "Nynorsk", "Persian", "Polish", "Portuguese", "Punjabi", "Romanian", "Russian", "Slovak", "Slovenian", "Spanish", "Swedish", "Tagalog", "Tamil", "Telugu", "Thai", "Turkish", "Ukrainian", "Vietnamese", "bg-BG", "bn-IN", "cs-CZ", "da-DK", "de-DE", "el-GR", "en-AU", "en-CA", "en-GB", "en-IE", "en-IN", "en-NZ", "en-SG", "en-US", "en-ZA", "es-ES", "es-MX", "es-US", "fi-FI", "fr-CA", "fr-FR", "gu-IN", "he-IL", "hi-IN", "hr-HR", "hu-HU", "id-ID", "it-IT", "ja-JP", "ka-GE", "kn-IN", "ko-KR", "ml-IN", "mr-IN", "ms-MY", "nl-BE", "nl-NL", "no-NO", "or-IN", "pa-IN", "pl-PL", "pt-BR", "pt-PT", "ro-RO", "ru-RU", "sk-SK", "sv-SE", "ta-IN", "te-IN", "th-TH", "tl-PH", "tr-TR", "uk-UA", "ur-IN", "vi-VN", "zh-CN",
 	)
 }
 
