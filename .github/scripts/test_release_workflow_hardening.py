@@ -35,15 +35,17 @@ class ReleaseWorkflowHardeningTests(unittest.TestCase):
             output = root / "out"
             event = root / "event"
 
-            def check(run, prs, expected):
+            def check(run, prs, expected=None, *, error=None, **overrides):
                 output.write_text("")
                 event.write_text(json.dumps({"workflow_run": run}))
                 env = dict(PATH=f"{root}:{os.environ['PATH']}", GITHUB_EVENT_PATH=str(event),
                            GITHUB_OUTPUT=str(output), GITHUB_REPOSITORY=repo["full_name"],
                            GITHUB_REF="refs/heads/main", GITHUB_REF_PROTECTED="true",
                            GITHUB_EVENT_NAME="workflow_run", PAGES=json.dumps(prs))
+                env.update(overrides)
                 result = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
-                if expected is None:
+                if error:
+                    self.assertEqual(result.stderr.strip(), error)
                     self.assertNotEqual(result.returncode, 0)
                     self.assertEqual(output.read_text(), "")
                 else:
@@ -52,14 +54,44 @@ class ReleaseWorkflowHardeningTests(unittest.TestCase):
                                      ["pr_number=42", f"head_sha={sha}", f"candidate={expected}"])
 
             check(ci, [[pr]], "false")
-            for field, value in [("event", "push"), ("workflow_id", 1), ("path", "wrong"),
-                                 ("head_sha", "b" * 40), ("head_branch", "other"),
-                                 ("head_repository", None), ("conclusion", "failure")]:
-                check(dict(ci, **{field: value}), [[pr]], None)
-            check(ci, [[pr], [dict(pr, number=43)]], None)
-            check(ci, [[dict(pr, state="closed")]], None)
+            bad_ci = "Unexpected CI run"
+            for field, value, reason in [
+                ("event", "push", bad_ci), ("workflow_id", 1, bad_ci), ("path", "wrong", bad_ci),
+                ("head_sha", "b" * 40, "Stale or ambiguous head"), ("head_branch", "other", "Source mismatch"),
+                ("head_repository", None, "Source mismatch"), ("conclusion", "failure", bad_ci),
+            ]:
+                check(dict(ci, **{field: value}), [[pr]], error=reason)
+            check(ci, [[pr], [dict(pr, number=43)]], error="Stale or ambiguous head")
+            check(ci, [[dict(pr, state="closed")]], error="Unexpected PR base or state")
+            link = dict(number=42, head=dict(sha=sha))
+            check(dict(ci, pull_requests=[link]), [[pr]], "false")
+            for links in [[dict(link, number=43)], [dict(link, head=dict(sha="b" * 40))], [link, link]]:
+                check(dict(ci, pull_requests=links), [[pr]], error="PR association mismatch")
+
             release = "release-please--branches--main"
-            check(dict(ci, head_branch=release), [[dict(pr, head=dict(pr["head"], ref=release))]], "true")
+            candidate = dict(pr, head=dict(pr["head"], ref=release))
+            check(dict(ci, head_branch=release), [[candidate]], "true")
+            fork = dict(full_name="other/telnyx-go")
+            check(dict(ci, head_branch=release, head_repository=fork),
+                  [[dict(candidate, head=dict(candidate["head"], repo=fork))]], error="Unexpected release source")
+
+            dispatch = dict(GITHUB_EVENT_NAME="workflow_dispatch", INPUT_PR_NUMBER="42", INPUT_EXPECTED_HEAD=sha)
+            check({}, [[candidate]], "true", **dispatch)
+            check({}, [[pr]], error="Expected release PR", **dispatch)
+            for key, value, message in [
+                ("INPUT_PR_NUMBER", "43", "Expected release PR"),
+                ("INPUT_EXPECTED_HEAD", "b" * 40, "Stale or ambiguous head"),
+                ("GITHUB_REF_PROTECTED", "false", "Expected protected main"),
+                ("GITHUB_REF", "refs/heads/ci/readiness-control", "Expected protected main"),
+            ]:
+                check({}, [[candidate]], error=message, **dict(dispatch, **{key: value}))
+
+    def test_readiness_ci_and_concurrency(self):
+        workflow = Path(".github/workflows/release-pr-readiness.yml").read_text()
+        self.assertIn("group: release-pr-readiness-${{ github.event.workflow_run.head_sha || inputs.expected_head }}", workflow)
+        self.assertIn("cancel-in-progress: false", workflow)
+        ci = Path(".github/workflows/ci.yml").read_text()
+        self.assertIn("python3 .github/scripts/test_release_workflow_hardening.py -v", ci)
 
     def test_mixed_manifests_allow_only_the_expected_version_field(self):
         cases: list[tuple[str, str, str, str]] = [

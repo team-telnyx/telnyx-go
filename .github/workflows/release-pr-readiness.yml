@@ -79,7 +79,8 @@ jobs:
                   and pr['base']['repo']['full_name'] == repo, 'Unexpected PR base or state')
           release = head['ref'].startswith('release-please--')
           if automatic:
-              require(head['repo']['full_name'] == run['head_repository']['full_name']
+              require(head['repo'] and run['head_repository']
+                      and head['repo']['full_name'] == run['head_repository']['full_name']
                       and head['ref'] == run['head_branch'], 'Source mismatch')
               links = run['pull_requests']
               if links:
