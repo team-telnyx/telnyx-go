@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.114.0](https://github.com/team-telnyx/telnyx-go/compare/v4.113.0...v4.114.0) (2026-12-16)
+
+
+### Features
+
+* promote from staging 83916c9 ([1634e59](https://github.com/team-telnyx/telnyx-go/commit/1634e59205ec74fd7ad644deb167805e1503fdf9))
+
 ## [4.113.0](https://github.com/team-telnyx/telnyx-go/compare/v4.112.0...v4.113.0) (2026-12-14)
 
 
