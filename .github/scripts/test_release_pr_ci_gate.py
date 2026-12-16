@@ -7,6 +7,56 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class ReleasePRGateWorkflowTests(unittest.TestCase):
+    def test_control_dispatch(self):
+        import json
+        import os
+        import textwrap
+        from unittest.mock import patch
+
+        workflow = (ROOT / ".github/workflows/release-pr-readiness.yml").read_text()
+        self.assertIn("  bootstrap-231:", workflow)
+        script = textwrap.dedent(workflow.split("shell: python\n        run: |\n")[1])
+        repo = dict(full_name="team-telnyx/telnyx-go")
+        sha = "08267327e97d330655c9ce1c7bd108d8ce78291e"
+        base = "891777cd7bacf9c7ecd641d43ff3a8e604c4278e"
+        env = dict(GITHUB_REPOSITORY=repo["full_name"], GITHUB_EVENT_NAME="workflow_dispatch",
+                   GITHUB_REF="refs/heads/ci/readiness-control", GITHUB_REF_PROTECTED="true",
+                   INPUT_PR_NUMBER="231", INPUT_EXPECTED_HEAD=sha, GITHUB_RUN_ID="123")
+        pr = dict(number=231, state="open", head=dict(ref="ci/trusted-readiness", sha=sha, repo=repo),
+                  base=dict(ref="main", sha=base, repo=repo))
+        run = dict(id=49771294497, workflow_id=191834559, path=".github/workflows/ci.yml",
+                   event="pull_request", status="completed", conclusion="success", repository=repo,
+                   head_sha=sha, head_branch=pr["head"]["ref"], head_repository=repo, pull_requests=[pr])
+        jobs = [dict(name=name, conclusion="success") for name in ("build", "lint", "test")]
+
+        def check(error=None, *, inputs=env, ci=run, rows=jobs, pulls=None):
+            pages = [[pr]] if pulls is None else pulls
+            responses = [ci, dict(jobs=rows), pages]
+            with patch.dict(os.environ, inputs, clear=True), patch("subprocess.check_output",
+                    side_effect=list(map(json.dumps, responses))), patch("subprocess.run") as publish:
+                if error:
+                    with self.assertRaisesRegex(SystemExit, error):
+                        exec(script, {})
+                    publish.assert_not_called()
+                else:
+                    exec(script, {})
+                    publish.assert_called_once()
+                    args = publish.call_args.args[0]
+                    self.assertIn(f"repos/team-telnyx/telnyx-go/statuses/{sha}", args)
+                    self.assertIn("context=release-provenance", args)
+                    self.assertIn("state=success", args)
+
+        check()
+        for field, value in [("GITHUB_REF", "refs/heads/main"), ("GITHUB_REF_PROTECTED", "false"),
+                             ("INPUT_PR_NUMBER", "232"), ("INPUT_EXPECTED_HEAD", "a" * 40)]:
+            check("Invalid dispatch", inputs=dict(env, **{field: value}))
+        check("Invalid CI", ci=dict(run, conclusion="failure"))
+        check("Invalid CI", ci=dict(run, pull_requests=[]))
+        check("Missing successful jobs", rows=jobs[:-1])
+        check("Ambiguous or stale", pulls=[[pr], [dict(pr, number=232)]])
+        check("Unexpected PR", pulls=[[dict(pr, head=dict(pr["head"], ref="release-please--main"))]])
+        check("Unexpected PR", pulls=[[dict(pr, base=dict(pr["base"], sha="b" * 40))]])
+
     def test_classifier_owns_every_full_ci_job(self):
         ci = (ROOT / ".github/workflows/ci.yml").read_text()
         self.assertIn("name: classify production CI", ci)
