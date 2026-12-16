@@ -45,12 +45,17 @@ jobs:
       id-token: write
     runs-on: ${{ github.repository == 'stainless-sdks/telnyx-go' && 'depot-ubuntu-24.04' || 'ubuntu-latest' }}
     if: |-
-      (github.repository == 'stainless-sdks/telnyx-go' &&
-       (github.event_name == 'push' || github.event.pull_request.head.repo.fork) &&
-       (github.event_name != 'push' || github.event.head_commit.message != 'codegen metadata')) ||
-      (github.repository == 'team-telnyx/telnyx-go' &&
-       needs.classify-production-ci.outputs.run_full == 'true')
+      ${{ !cancelled() && (needs.classify-production-ci.result != 'success' || (
+        (github.repository == 'stainless-sdks/telnyx-go' &&
+         (github.event_name == 'push' || github.event.pull_request.head.repo.fork) &&
+         (github.event_name != 'push' || github.event.head_commit.message != 'codegen metadata')) ||
+        (github.repository == 'team-telnyx/telnyx-go' &&
+         needs.classify-production-ci.outputs.run_full == 'true')
+      )) }}
     steps:
+      - name: Require successful CI classification
+        if: ${{ needs.classify-production-ci.result != 'success' }}
+        run: exit 1
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       - name: Get GitHub OIDC Token
@@ -87,12 +92,17 @@ jobs:
     name: lint
     runs-on: ${{ github.repository == 'stainless-sdks/telnyx-go' && 'depot-ubuntu-24.04' || 'ubuntu-latest' }}
     if: |-
-      (github.repository == 'stainless-sdks/telnyx-go' &&
-       (github.event_name == 'push' || github.event.pull_request.head.repo.fork)) ||
-      (github.repository == 'team-telnyx/telnyx-go' &&
-       needs.classify-production-ci.outputs.run_full == 'true')
+      ${{ !cancelled() && (needs.classify-production-ci.result != 'success' || (
+        (github.repository == 'stainless-sdks/telnyx-go' &&
+         (github.event_name == 'push' || github.event.pull_request.head.repo.fork)) ||
+        (github.repository == 'team-telnyx/telnyx-go' &&
+         needs.classify-production-ci.outputs.run_full == 'true')
+      )) }}
 
     steps:
+      - name: Require successful CI classification
+        if: ${{ needs.classify-production-ci.result != 'success' }}
+        run: exit 1
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       - name: Setup go
@@ -107,6 +117,7 @@ jobs:
         run: |
           python3 .github/scripts/test_release_pr_auto_merge.py -v
           python3 .github/scripts/test_release_pr_ci_gate.py -v
+          python3 .github/scripts/test_release_workflow_hardening.py -v
           python3 .github/scripts/test_classify_production_ci.py -v
           python3 .github/scripts/test_validate_next_provenance.py -v
           python3 .github/scripts/test_verify_go_release.py -v
@@ -117,11 +128,16 @@ jobs:
     name: test
     runs-on: ${{ github.repository == 'stainless-sdks/telnyx-go' && 'depot-ubuntu-24.04' || 'ubuntu-latest' }}
     if: |-
-      (github.repository == 'stainless-sdks/telnyx-go' &&
-       (github.event_name == 'push' || github.event.pull_request.head.repo.fork)) ||
-      (github.repository == 'team-telnyx/telnyx-go' &&
-       needs.classify-production-ci.outputs.run_full == 'true')
+      ${{ !cancelled() && (needs.classify-production-ci.result != 'success' || (
+        (github.repository == 'stainless-sdks/telnyx-go' &&
+         (github.event_name == 'push' || github.event.pull_request.head.repo.fork)) ||
+        (github.repository == 'team-telnyx/telnyx-go' &&
+         needs.classify-production-ci.outputs.run_full == 'true')
+      )) }}
     steps:
+      - name: Require successful CI classification
+        if: ${{ needs.classify-production-ci.result != 'success' }}
+        run: exit 1
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       - name: Setup go
