@@ -31,15 +31,28 @@ class ReleasePRGateWorkflowTests(unittest.TestCase):
 
         def check(error=None, *, inputs=env, ci=run, rows=jobs, pulls=None):
             pages = [[pr]] if pulls is None else pulls
-            responses = [ci, dict(jobs=rows), pages]
+            root = "repos/team-telnyx/telnyx-go"
+            run_path = f"{root}/actions/runs/49771294497"
+            reads = iter([
+                (["gh", "api", run_path], ci),
+                (["gh", "api", f"{run_path}/jobs?per_page=100"], dict(jobs=rows)),
+                (["gh", "api", "--paginate", "--slurp", f"{root}/pulls?state=open&per_page=100"], pages),
+            ])
+
+            def read(args):
+                expected, response = next(reads)
+                self.assertEqual(args, expected)
+                return json.dumps(response)
+
             with patch.dict(os.environ, inputs, clear=True), patch("subprocess.check_output",
-                    side_effect=list(map(json.dumps, responses))), patch("subprocess.run") as publish:
+                    side_effect=read), patch("subprocess.run") as publish:
                 if error:
                     with self.assertRaisesRegex(SystemExit, error):
                         exec(script, {})
                     publish.assert_not_called()
                 else:
                     exec(script, {})
+                    self.assertIsNone(next(reads, None))
                     publish.assert_called_once()
                     args = publish.call_args.args[0]
                     self.assertIn(f"repos/team-telnyx/telnyx-go/statuses/{sha}", args)
@@ -52,6 +65,8 @@ class ReleasePRGateWorkflowTests(unittest.TestCase):
             check("Invalid dispatch", inputs=dict(env, **{field: value}))
         check("Invalid CI", ci=dict(run, conclusion="failure"))
         check("Invalid CI", ci=dict(run, pull_requests=[]))
+        check("Invalid CI", ci=dict(run, head_sha="b" * 40))
+        check("Unexpected PR", pulls=[[dict(pr, number=232)]])
         check("Missing successful jobs", rows=jobs[:-1])
         check("Ambiguous or stale", pulls=[[pr], [dict(pr, number=232)]])
         check("Unexpected PR", pulls=[[dict(pr, head=dict(pr["head"], ref="release-please--main"))]])
