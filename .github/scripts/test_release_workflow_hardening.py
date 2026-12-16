@@ -9,6 +9,58 @@ from release_pr_auto_merge import GateError, GateConfig, require_version_only_ch
 
 
 class ReleaseWorkflowHardeningTests(unittest.TestCase):
+    def test_readiness_resolves_live_ci_head(self):
+        import json
+        import os
+        import subprocess
+        import tempfile
+        import textwrap
+
+        workflow = Path(".github/workflows/release-pr-readiness.yml").read_text()
+        self.assertIn("workflow_run:", workflow)
+        self.assertNotIn("pull_request_target:", workflow)
+        script = textwrap.dedent(workflow.split("id: candidate", 1)[1].split("run: |", 1)[1].split("\n      - name:", 1)[0])
+        repo = {"full_name": "team-telnyx/telnyx-go"}
+        sha = "a" * 40
+        ci = dict(event="pull_request", workflow_id=191834559, path=".github/workflows/ci.yml",
+                  head_sha=sha, head_branch="feature", head_repository=repo, repository=repo,
+                  status="completed", conclusion="success", pull_requests=[])
+        pr = dict(number=42, state="open", base=dict(ref="main", repo=repo),
+                  head=dict(sha=sha, ref="feature", repo=repo))
+        with tempfile.TemporaryDirectory(dir=".") as tmp:
+            root = Path(tmp).resolve()
+            gh = root / "gh"
+            gh.write_text('#!/bin/sh\nprintf "%s" "$PAGES"\n')
+            gh.chmod(0o755)
+            output = root / "out"
+            event = root / "event"
+
+            def check(run, prs, expected):
+                output.write_text("")
+                event.write_text(json.dumps({"workflow_run": run}))
+                env = dict(PATH=f"{root}:{os.environ['PATH']}", GITHUB_EVENT_PATH=str(event),
+                           GITHUB_OUTPUT=str(output), GITHUB_REPOSITORY=repo["full_name"],
+                           GITHUB_REF="refs/heads/main", GITHUB_REF_PROTECTED="true",
+                           GITHUB_EVENT_NAME="workflow_run", PAGES=json.dumps(prs))
+                result = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
+                if expected is None:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(output.read_text(), "")
+                else:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(output.read_text().splitlines(),
+                                     ["pr_number=42", f"head_sha={sha}", f"candidate={expected}"])
+
+            check(ci, [[pr]], "false")
+            for field, value in [("event", "push"), ("workflow_id", 1), ("path", "wrong"),
+                                 ("head_sha", "b" * 40), ("head_branch", "other"),
+                                 ("head_repository", None), ("conclusion", "failure")]:
+                check(dict(ci, **{field: value}), [[pr]], None)
+            check(ci, [[pr], [dict(pr, number=43)]], None)
+            check(ci, [[dict(pr, state="closed")]], None)
+            release = "release-please--branches--main"
+            check(dict(ci, head_branch=release), [[dict(pr, head=dict(pr["head"], ref=release))]], "true")
+
     def test_mixed_manifests_allow_only_the_expected_version_field(self):
         cases: list[tuple[str, str, str, str]] = [
             ("toml-version", "version = \"4.179.0\"\ndependencies = [\"safe\"]\n", "version = \"4.178.0\"\ndependencies = [\"safe\"]\n", "4.179.0"),

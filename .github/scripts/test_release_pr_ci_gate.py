@@ -52,7 +52,7 @@ class ReleasePRGateWorkflowTests(unittest.TestCase):
 
     def test_readiness_uses_trusted_policy_and_never_merges(self):
         workflow = (ROOT / ".github/workflows/release-pr-readiness.yml").read_text()
-        self.assertIn("pull_request_target:", workflow)
+        self.assertIn("workflow_run:", workflow)
         self.assertIn("ref: ${{ github.event.repository.default_branch || 'main' }}", workflow)
         self.assertIn("persist-credentials: false", workflow)
         self.assertIn("--expected-head", workflow)
