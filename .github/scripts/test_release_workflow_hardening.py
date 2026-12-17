@@ -364,6 +364,12 @@ fi
                         self.assertEqual(git(bare, 'rev-parse', branch), impostor)
                         self.assertFalse((home / 'actions').exists())
                     (home / 'history').write_text(json.dumps([merged]))
+                    competing = dict(merged, state='open', merged_at=None, base=dict(ref='other', repo=repo_id))
+                    (home / 'prs').write_text(json.dumps(noise + [competing]))
+                    self.assertNotEqual(replay().returncode, 0)
+                    self.assertEqual(git(bare, 'rev-parse', branch), impostor)
+                    self.assertFalse((home / 'actions').exists())
+                    (home / 'prs').write_text(json.dumps(noise))
                 if action == 'edit':
                     # Push succeeds, but the edit fails before changing PR metadata.
                     (home / 'interrupt').touch()

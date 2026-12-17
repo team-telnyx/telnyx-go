@@ -71,7 +71,9 @@ jobs:
           [[ $(git rev-parse HEAD) == "$GITHUB_SHA" && $(git rev-parse origin/next) == "$GITHUB_SHA" ]] || exit 1
           gh api user | jq -e '.login == "ankitTelnyx" and .id == 253082483' >/dev/null
           release_prs() {
-            gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" | jq -cs --arg repo "$REPO" --arg base "$BASE_BRANCH" '
+            gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" | jq -cs --arg repo "$REPO" --arg base "$BASE_BRANCH" --arg branch "${PR_BRANCH:-}" '
+              if any(.[][]; .head.repo.full_name == $repo and .head.ref == $branch and .base.ref != $base)
+              then error("release branch targets another base") else . end |
               def nonempty: type == "string" and length > 0;
               if length == 0 or any(.[]; type != "array") or
                  any(.[][]; ((.head.repo.full_name | nonempty) and (.head.ref | nonempty) and
