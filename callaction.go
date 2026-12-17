@@ -983,6 +983,186 @@ func (r *CallControlCommandResultWithConversationID) UnmarshalJSON(data []byte) 
 	return apijson.UnmarshalRoot(data, r)
 }
 
+func ConversationRelayBackgroundAudioParamOfPredefinedMedia(type_ string, value string) ConversationRelayBackgroundAudioUnionParam {
+	var variant ConversationRelayBackgroundAudioPredefinedMediaParam
+	variant.Type = type_
+	variant.Value = value
+	return ConversationRelayBackgroundAudioUnionParam{OfPredefinedMedia: &variant}
+}
+
+func ConversationRelayBackgroundAudioParamOfMediaURL(type_ string, value string) ConversationRelayBackgroundAudioUnionParam {
+	var variant ConversationRelayBackgroundAudioMediaURLParam
+	variant.Type = type_
+	variant.Value = value
+	return ConversationRelayBackgroundAudioUnionParam{OfMediaURL: &variant}
+}
+
+func ConversationRelayBackgroundAudioParamOfMediaName(type_ string, value string) ConversationRelayBackgroundAudioUnionParam {
+	var variant ConversationRelayBackgroundAudioMediaNameParam
+	variant.Type = type_
+	variant.Value = value
+	return ConversationRelayBackgroundAudioUnionParam{OfMediaName: &variant}
+}
+
+// Only one field can be non-zero.
+//
+// Use [param.IsOmitted] to confirm if a field is set.
+type ConversationRelayBackgroundAudioUnionParam struct {
+	OfPredefinedMedia *ConversationRelayBackgroundAudioPredefinedMediaParam `json:",omitzero,inline"`
+	OfMediaURL        *ConversationRelayBackgroundAudioMediaURLParam        `json:",omitzero,inline"`
+	OfMediaName       *ConversationRelayBackgroundAudioMediaNameParam       `json:",omitzero,inline"`
+	paramUnion
+}
+
+func (u ConversationRelayBackgroundAudioUnionParam) MarshalJSON() ([]byte, error) {
+	return param.MarshalUnion(u, u.OfPredefinedMedia, u.OfMediaURL, u.OfMediaName)
+}
+func (u *ConversationRelayBackgroundAudioUnionParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, u)
+}
+
+func (u *ConversationRelayBackgroundAudioUnionParam) asAny() any {
+	if !param.IsOmitted(u.OfPredefinedMedia) {
+		return u.OfPredefinedMedia
+	} else if !param.IsOmitted(u.OfMediaURL) {
+		return u.OfMediaURL
+	} else if !param.IsOmitted(u.OfMediaName) {
+		return u.OfMediaName
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ConversationRelayBackgroundAudioUnionParam) GetVolume() *float64 {
+	if vt := u.OfPredefinedMedia; vt != nil {
+		return &vt.Volume
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ConversationRelayBackgroundAudioUnionParam) GetType() *string {
+	if vt := u.OfPredefinedMedia; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfMediaURL; vt != nil {
+		return (*string)(&vt.Type)
+	} else if vt := u.OfMediaName; vt != nil {
+		return (*string)(&vt.Type)
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's property, if present.
+func (u ConversationRelayBackgroundAudioUnionParam) GetValue() *string {
+	if vt := u.OfPredefinedMedia; vt != nil {
+		return (*string)(&vt.Value)
+	} else if vt := u.OfMediaURL; vt != nil {
+		return (*string)(&vt.Value)
+	} else if vt := u.OfMediaName; vt != nil {
+		return (*string)(&vt.Value)
+	}
+	return nil
+}
+
+func init() {
+	apijson.RegisterUnion[ConversationRelayBackgroundAudioUnionParam](
+		"",
+		apijson.Variant[ConversationRelayBackgroundAudioPredefinedMediaParam](gjson.JSON),
+		apijson.Variant[ConversationRelayBackgroundAudioMediaURLParam](gjson.JSON),
+		apijson.Variant[ConversationRelayBackgroundAudioMediaNameParam](gjson.JSON),
+	)
+}
+
+// The properties Type, Value are required.
+type ConversationRelayBackgroundAudioPredefinedMediaParam struct {
+	// Select from predefined media options.
+	//
+	// Any of "predefined_media".
+	Type string `json:"type,omitzero" api:"required"`
+	// The predefined media to use. `silence` plays no background audio.
+	//
+	// Any of "office", "silence".
+	Value string `json:"value,omitzero" api:"required"`
+	// Volume level for the predefined background audio, from 0.0 to 1.0 in 0.1
+	// increments. `0.0` plays silence.
+	//
+	// Any of 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.
+	Volume float64 `json:"volume,omitzero"`
+	paramObj
+}
+
+func (r ConversationRelayBackgroundAudioPredefinedMediaParam) MarshalJSON() (data []byte, err error) {
+	type shadow ConversationRelayBackgroundAudioPredefinedMediaParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ConversationRelayBackgroundAudioPredefinedMediaParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ConversationRelayBackgroundAudioPredefinedMediaParam](
+		"type", "predefined_media",
+	)
+	apijson.RegisterFieldValidator[ConversationRelayBackgroundAudioPredefinedMediaParam](
+		"value", "office", "silence",
+	)
+	apijson.RegisterFieldValidator[ConversationRelayBackgroundAudioPredefinedMediaParam](
+		"volume", 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1,
+	)
+}
+
+// The properties Type, Value are required.
+type ConversationRelayBackgroundAudioMediaURLParam struct {
+	// Provide a direct URL to an audio file. The audio loops during the relay session.
+	//
+	// Any of "media_url".
+	Type string `json:"type,omitzero" api:"required"`
+	// Absolute HTTP(S) URL of an MP3 or WAV file.
+	Value string `json:"value" api:"required" format:"uri"`
+	paramObj
+}
+
+func (r ConversationRelayBackgroundAudioMediaURLParam) MarshalJSON() (data []byte, err error) {
+	type shadow ConversationRelayBackgroundAudioMediaURLParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ConversationRelayBackgroundAudioMediaURLParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ConversationRelayBackgroundAudioMediaURLParam](
+		"type", "media_url",
+	)
+}
+
+// The properties Type, Value are required.
+type ConversationRelayBackgroundAudioMediaNameParam struct {
+	// Reference a previously uploaded media by its name from Telnyx Media Storage.
+	//
+	// Any of "media_name".
+	Type string `json:"type,omitzero" api:"required"`
+	// The `media_name` of a media asset created with the
+	// [Media Storage API](/api-reference/media-storage-api/upload-media). The audio
+	// loops during the relay session.
+	Value string `json:"value" api:"required"`
+	paramObj
+}
+
+func (r ConversationRelayBackgroundAudioMediaNameParam) MarshalJSON() (data []byte, err error) {
+	type shadow ConversationRelayBackgroundAudioMediaNameParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *ConversationRelayBackgroundAudioMediaNameParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[ConversationRelayBackgroundAudioMediaNameParam](
+		"type", "media_name",
+	)
+}
+
 // Controls when caller input can interrupt assistant speech. `any` allows speech
 // or DTMF interruptions; `none` disables interruptions; `speech` allows speech
 // only; `dtmf` allows DTMF only.
@@ -6946,7 +7126,8 @@ type CallActionStartConversationRelayParams struct {
 	// prompts and the `eagerEndOfTurn` and `turnResumed` frames sent to your WebSocket
 	// server.
 	TranscriptionEngineConfig ConversationRelayTranscriptionEngineConfigParam `json:"transcription_engine_config,omitzero"`
-	// The settings associated with the voice selected
+	// The settings associated with the voice selected. `background_audio` sets audio
+	// that loops under the relay session for its whole duration.
 	VoiceSettings CallActionStartConversationRelayParamsVoiceSettingsUnion `json:"voice_settings,omitzero"`
 	paramObj
 }
@@ -7046,59 +7227,59 @@ const (
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type CallActionStartConversationRelayParamsVoiceSettingsUnion struct {
-	OfElevenlabs *ElevenLabsVoiceSettingsParam      `json:",omitzero,inline"`
-	OfTelnyx     *TelnyxVoiceSettingsParam          `json:",omitzero,inline"`
-	OfAws        *AwsVoiceSettingsParam             `json:",omitzero,inline"`
-	OfMinimax    *shared.MinimaxVoiceSettingsParam  `json:",omitzero,inline"`
-	OfAzure      *shared.AzureVoiceSettingsParam    `json:",omitzero,inline"`
-	OfResemble   *shared.ResembleVoiceSettingsParam `json:",omitzero,inline"`
-	OfInworld    *shared.InworldVoiceSettingsParam  `json:",omitzero,inline"`
-	OfXai        *shared.XaiVoiceSettingsParam      `json:",omitzero,inline"`
-	OfSoniox     *SonioxVoiceSettingsParam          `json:",omitzero,inline"`
+	OfElevenLabsVoiceSettings *CallActionStartConversationRelayParamsVoiceSettingsElevenLabsVoiceSettings `json:",omitzero,inline"`
+	OfTelnyxVoiceSettings     *CallActionStartConversationRelayParamsVoiceSettingsTelnyxVoiceSettings     `json:",omitzero,inline"`
+	OfAwsVoiceSettings        *CallActionStartConversationRelayParamsVoiceSettingsAwsVoiceSettings        `json:",omitzero,inline"`
+	OfMinimaxVoiceSettings    *CallActionStartConversationRelayParamsVoiceSettingsMinimaxVoiceSettings    `json:",omitzero,inline"`
+	OfAzureVoiceSettings      *CallActionStartConversationRelayParamsVoiceSettingsAzureVoiceSettings      `json:",omitzero,inline"`
+	OfResembleVoiceSettings   *CallActionStartConversationRelayParamsVoiceSettingsResembleVoiceSettings   `json:",omitzero,inline"`
+	OfInworldVoiceSettings    *CallActionStartConversationRelayParamsVoiceSettingsInworldVoiceSettings    `json:",omitzero,inline"`
+	OfXAIVoiceSettings        *CallActionStartConversationRelayParamsVoiceSettingsXAIVoiceSettings        `json:",omitzero,inline"`
+	OfSonioxVoiceSettings     *CallActionStartConversationRelayParamsVoiceSettingsSonioxVoiceSettings     `json:",omitzero,inline"`
 	paramUnion
 }
 
 func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) MarshalJSON() ([]byte, error) {
-	return param.MarshalUnion(u, u.OfElevenlabs,
-		u.OfTelnyx,
-		u.OfAws,
-		u.OfMinimax,
-		u.OfAzure,
-		u.OfResemble,
-		u.OfInworld,
-		u.OfXai,
-		u.OfSoniox)
+	return param.MarshalUnion(u, u.OfElevenLabsVoiceSettings,
+		u.OfTelnyxVoiceSettings,
+		u.OfAwsVoiceSettings,
+		u.OfMinimaxVoiceSettings,
+		u.OfAzureVoiceSettings,
+		u.OfResembleVoiceSettings,
+		u.OfInworldVoiceSettings,
+		u.OfXAIVoiceSettings,
+		u.OfSonioxVoiceSettings)
 }
 func (u *CallActionStartConversationRelayParamsVoiceSettingsUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
 }
 
 func (u *CallActionStartConversationRelayParamsVoiceSettingsUnion) asAny() any {
-	if !param.IsOmitted(u.OfElevenlabs) {
-		return u.OfElevenlabs
-	} else if !param.IsOmitted(u.OfTelnyx) {
-		return u.OfTelnyx
-	} else if !param.IsOmitted(u.OfAws) {
-		return u.OfAws
-	} else if !param.IsOmitted(u.OfMinimax) {
-		return u.OfMinimax
-	} else if !param.IsOmitted(u.OfAzure) {
-		return u.OfAzure
-	} else if !param.IsOmitted(u.OfResemble) {
-		return u.OfResemble
-	} else if !param.IsOmitted(u.OfInworld) {
-		return u.OfInworld
-	} else if !param.IsOmitted(u.OfXai) {
-		return u.OfXai
-	} else if !param.IsOmitted(u.OfSoniox) {
-		return u.OfSoniox
+	if !param.IsOmitted(u.OfElevenLabsVoiceSettings) {
+		return u.OfElevenLabsVoiceSettings
+	} else if !param.IsOmitted(u.OfTelnyxVoiceSettings) {
+		return u.OfTelnyxVoiceSettings
+	} else if !param.IsOmitted(u.OfAwsVoiceSettings) {
+		return u.OfAwsVoiceSettings
+	} else if !param.IsOmitted(u.OfMinimaxVoiceSettings) {
+		return u.OfMinimaxVoiceSettings
+	} else if !param.IsOmitted(u.OfAzureVoiceSettings) {
+		return u.OfAzureVoiceSettings
+	} else if !param.IsOmitted(u.OfResembleVoiceSettings) {
+		return u.OfResembleVoiceSettings
+	} else if !param.IsOmitted(u.OfInworldVoiceSettings) {
+		return u.OfInworldVoiceSettings
+	} else if !param.IsOmitted(u.OfXAIVoiceSettings) {
+		return u.OfXAIVoiceSettings
+	} else if !param.IsOmitted(u.OfSonioxVoiceSettings) {
+		return u.OfSonioxVoiceSettings
 	}
 	return nil
 }
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetVoiceSpeed() *float64 {
-	if vt := u.OfTelnyx; vt != nil && vt.VoiceSpeed.Valid() {
+	if vt := u.OfTelnyxVoiceSettings; vt != nil && vt.VoiceSpeed.Valid() {
 		return &vt.VoiceSpeed.Value
 	}
 	return nil
@@ -7106,7 +7287,7 @@ func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetVoiceSpeed(
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetLanguageBoost() *string {
-	if vt := u.OfMinimax; vt != nil {
+	if vt := u.OfMinimaxVoiceSettings; vt != nil {
 		return (*string)(&vt.LanguageBoost)
 	}
 	return nil
@@ -7114,7 +7295,7 @@ func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetLanguageBoo
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetPitch() *int64 {
-	if vt := u.OfMinimax; vt != nil && vt.Pitch.Valid() {
+	if vt := u.OfMinimaxVoiceSettings; vt != nil && vt.Pitch.Valid() {
 		return &vt.Pitch.Value
 	}
 	return nil
@@ -7122,7 +7303,7 @@ func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetPitch() *in
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetVol() *float64 {
-	if vt := u.OfMinimax; vt != nil && vt.Vol.Valid() {
+	if vt := u.OfMinimaxVoiceSettings; vt != nil && vt.Vol.Valid() {
 		return &vt.Vol.Value
 	}
 	return nil
@@ -7130,7 +7311,7 @@ func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetVol() *floa
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetDeploymentID() *string {
-	if vt := u.OfAzure; vt != nil && vt.DeploymentID.Valid() {
+	if vt := u.OfAzureVoiceSettings; vt != nil && vt.DeploymentID.Valid() {
 		return &vt.DeploymentID.Value
 	}
 	return nil
@@ -7138,7 +7319,7 @@ func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetDeploymentI
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetEffect() *string {
-	if vt := u.OfAzure; vt != nil {
+	if vt := u.OfAzureVoiceSettings; vt != nil {
 		return (*string)(&vt.Effect)
 	}
 	return nil
@@ -7146,7 +7327,7 @@ func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetEffect() *s
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetGender() *string {
-	if vt := u.OfAzure; vt != nil {
+	if vt := u.OfAzureVoiceSettings; vt != nil {
 		return (*string)(&vt.Gender)
 	}
 	return nil
@@ -7154,7 +7335,7 @@ func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetGender() *s
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetRegion() *string {
-	if vt := u.OfAzure; vt != nil && vt.Region.Valid() {
+	if vt := u.OfAzureVoiceSettings; vt != nil && vt.Region.Valid() {
 		return &vt.Region.Value
 	}
 	return nil
@@ -7162,7 +7343,7 @@ func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetRegion() *s
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetFormat() *string {
-	if vt := u.OfResemble; vt != nil {
+	if vt := u.OfResembleVoiceSettings; vt != nil {
 		return (*string)(&vt.Format)
 	}
 	return nil
@@ -7170,7 +7351,7 @@ func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetFormat() *s
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetPrecision() *string {
-	if vt := u.OfResemble; vt != nil {
+	if vt := u.OfResembleVoiceSettings; vt != nil {
 		return (*string)(&vt.Precision)
 	}
 	return nil
@@ -7178,7 +7359,7 @@ func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetPrecision()
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetSampleRate() *string {
-	if vt := u.OfResemble; vt != nil {
+	if vt := u.OfResembleVoiceSettings; vt != nil {
 		return (*string)(&vt.SampleRate)
 	}
 	return nil
@@ -7186,7 +7367,7 @@ func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetSampleRate(
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetDeliveryMode() *string {
-	if vt := u.OfInworld; vt != nil {
+	if vt := u.OfInworldVoiceSettings; vt != nil {
 		return (*string)(&vt.DeliveryMode)
 	}
 	return nil
@@ -7194,7 +7375,7 @@ func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetDeliveryMod
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetLanguage() *string {
-	if vt := u.OfXai; vt != nil && vt.Language.Valid() {
+	if vt := u.OfXAIVoiceSettings; vt != nil && vt.Language.Valid() {
 		return &vt.Language.Value
 	}
 	return nil
@@ -7202,7 +7383,7 @@ func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetLanguage() 
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetReduceSilence() *bool {
-	if vt := u.OfSoniox; vt != nil && vt.ReduceSilence.Valid() {
+	if vt := u.OfSonioxVoiceSettings; vt != nil && vt.ReduceSilence.Valid() {
 		return &vt.ReduceSilence.Value
 	}
 	return nil
@@ -7210,23 +7391,23 @@ func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetReduceSilen
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetType() *string {
-	if vt := u.OfElevenlabs; vt != nil {
+	if vt := u.OfElevenLabsVoiceSettings; vt != nil {
 		return (*string)(&vt.Type)
-	} else if vt := u.OfTelnyx; vt != nil {
+	} else if vt := u.OfTelnyxVoiceSettings; vt != nil {
 		return (*string)(&vt.Type)
-	} else if vt := u.OfAws; vt != nil {
+	} else if vt := u.OfAwsVoiceSettings; vt != nil {
 		return (*string)(&vt.Type)
-	} else if vt := u.OfMinimax; vt != nil {
+	} else if vt := u.OfMinimaxVoiceSettings; vt != nil {
 		return (*string)(&vt.Type)
-	} else if vt := u.OfAzure; vt != nil {
+	} else if vt := u.OfAzureVoiceSettings; vt != nil {
 		return (*string)(&vt.Type)
-	} else if vt := u.OfResemble; vt != nil {
+	} else if vt := u.OfResembleVoiceSettings; vt != nil {
 		return (*string)(&vt.Type)
-	} else if vt := u.OfInworld; vt != nil {
+	} else if vt := u.OfInworldVoiceSettings; vt != nil {
 		return (*string)(&vt.Type)
-	} else if vt := u.OfXai; vt != nil {
+	} else if vt := u.OfXAIVoiceSettings; vt != nil {
 		return (*string)(&vt.Type)
-	} else if vt := u.OfSoniox; vt != nil {
+	} else if vt := u.OfSonioxVoiceSettings; vt != nil {
 		return (*string)(&vt.Type)
 	}
 	return nil
@@ -7234,9 +7415,9 @@ func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetType() *str
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetAPIKeyRef() *string {
-	if vt := u.OfElevenlabs; vt != nil && vt.APIKeyRef.Valid() {
+	if vt := u.OfElevenLabsVoiceSettings; vt != nil && vt.APIKeyRef.Valid() {
 		return &vt.APIKeyRef.Value
-	} else if vt := u.OfAzure; vt != nil && vt.APIKeyRef.Valid() {
+	} else if vt := u.OfAzureVoiceSettings; vt != nil && vt.APIKeyRef.Valid() {
 		return &vt.APIKeyRef.Value
 	}
 	return nil
@@ -7244,10 +7425,35 @@ func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetAPIKeyRef()
 
 // Returns a pointer to the underlying variant's property, if present.
 func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetSpeed() *float64 {
-	if vt := u.OfMinimax; vt != nil && vt.Speed.Valid() {
+	if vt := u.OfMinimaxVoiceSettings; vt != nil && vt.Speed.Valid() {
 		return &vt.Speed.Value
-	} else if vt := u.OfSoniox; vt != nil && vt.Speed.Valid() {
+	} else if vt := u.OfSonioxVoiceSettings; vt != nil && vt.Speed.Valid() {
 		return &vt.Speed.Value
+	}
+	return nil
+}
+
+// Returns a pointer to the underlying variant's BackgroundAudio property, if
+// present.
+func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetBackgroundAudio() *ConversationRelayBackgroundAudioUnionParam {
+	if vt := u.OfElevenLabsVoiceSettings; vt != nil {
+		return &vt.BackgroundAudio
+	} else if vt := u.OfTelnyxVoiceSettings; vt != nil {
+		return &vt.BackgroundAudio
+	} else if vt := u.OfAwsVoiceSettings; vt != nil {
+		return &vt.BackgroundAudio
+	} else if vt := u.OfMinimaxVoiceSettings; vt != nil {
+		return &vt.BackgroundAudio
+	} else if vt := u.OfAzureVoiceSettings; vt != nil {
+		return &vt.BackgroundAudio
+	} else if vt := u.OfResembleVoiceSettings; vt != nil {
+		return &vt.BackgroundAudio
+	} else if vt := u.OfInworldVoiceSettings; vt != nil {
+		return &vt.BackgroundAudio
+	} else if vt := u.OfXAIVoiceSettings; vt != nil {
+		return &vt.BackgroundAudio
+	} else if vt := u.OfSonioxVoiceSettings; vt != nil {
+		return &vt.BackgroundAudio
 	}
 	return nil
 }
@@ -7255,16 +7461,205 @@ func (u CallActionStartConversationRelayParamsVoiceSettingsUnion) GetSpeed() *fl
 func init() {
 	apijson.RegisterUnion[CallActionStartConversationRelayParamsVoiceSettingsUnion](
 		"type",
-		apijson.Discriminator[ElevenLabsVoiceSettingsParam]("elevenlabs"),
-		apijson.Discriminator[TelnyxVoiceSettingsParam]("telnyx"),
-		apijson.Discriminator[AwsVoiceSettingsParam]("aws"),
-		apijson.Discriminator[shared.MinimaxVoiceSettingsParam]("minimax"),
-		apijson.Discriminator[shared.AzureVoiceSettingsParam]("azure"),
-		apijson.Discriminator[shared.ResembleVoiceSettingsParam]("resemble"),
-		apijson.Discriminator[shared.InworldVoiceSettingsParam]("inworld"),
-		apijson.Discriminator[shared.XaiVoiceSettingsParam]("xai"),
-		apijson.Discriminator[SonioxVoiceSettingsParam]("soniox"),
+		apijson.Discriminator[CallActionStartConversationRelayParamsVoiceSettingsElevenLabsVoiceSettings]("elevenlabs"),
+		apijson.Discriminator[CallActionStartConversationRelayParamsVoiceSettingsTelnyxVoiceSettings]("telnyx"),
+		apijson.Discriminator[CallActionStartConversationRelayParamsVoiceSettingsAwsVoiceSettings]("aws"),
+		apijson.Discriminator[CallActionStartConversationRelayParamsVoiceSettingsMinimaxVoiceSettings]("minimax"),
+		apijson.Discriminator[CallActionStartConversationRelayParamsVoiceSettingsAzureVoiceSettings]("azure"),
+		apijson.Discriminator[CallActionStartConversationRelayParamsVoiceSettingsResembleVoiceSettings]("resemble"),
+		apijson.Discriminator[CallActionStartConversationRelayParamsVoiceSettingsInworldVoiceSettings]("inworld"),
+		apijson.Discriminator[CallActionStartConversationRelayParamsVoiceSettingsXAIVoiceSettings]("xai"),
+		apijson.Discriminator[CallActionStartConversationRelayParamsVoiceSettingsSonioxVoiceSettings]("soniox"),
 	)
+}
+
+type CallActionStartConversationRelayParamsVoiceSettingsElevenLabsVoiceSettings struct {
+	// Background audio that Conversation Relay loops under the relay session. It
+	// starts with the session and stops when the session ends, so no `playback_stop`
+	// command is needed. `volume` applies to `predefined_media` only. An unrecognized
+	// `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+	// URL, plays silence without returning an error. This is the same setting as the
+	// TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+	// attributes; see
+	// [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+	BackgroundAudio ConversationRelayBackgroundAudioUnionParam `json:"background_audio,omitzero"`
+	ElevenLabsVoiceSettingsParam
+}
+
+func (r CallActionStartConversationRelayParamsVoiceSettingsElevenLabsVoiceSettings) MarshalJSON() (data []byte, err error) {
+	type shadow struct {
+		*CallActionStartConversationRelayParamsVoiceSettingsElevenLabsVoiceSettings
+		MarshalJSON bool `json:"-"` // Prevent inheriting [json.Marshaler] from the embedded field
+	}
+	return param.MarshalObject(r, shadow{&r, false})
+}
+
+type CallActionStartConversationRelayParamsVoiceSettingsTelnyxVoiceSettings struct {
+	// Background audio that Conversation Relay loops under the relay session. It
+	// starts with the session and stops when the session ends, so no `playback_stop`
+	// command is needed. `volume` applies to `predefined_media` only. An unrecognized
+	// `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+	// URL, plays silence without returning an error. This is the same setting as the
+	// TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+	// attributes; see
+	// [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+	BackgroundAudio ConversationRelayBackgroundAudioUnionParam `json:"background_audio,omitzero"`
+	TelnyxVoiceSettingsParam
+}
+
+func (r CallActionStartConversationRelayParamsVoiceSettingsTelnyxVoiceSettings) MarshalJSON() (data []byte, err error) {
+	type shadow struct {
+		*CallActionStartConversationRelayParamsVoiceSettingsTelnyxVoiceSettings
+		MarshalJSON bool `json:"-"` // Prevent inheriting [json.Marshaler] from the embedded field
+	}
+	return param.MarshalObject(r, shadow{&r, false})
+}
+
+type CallActionStartConversationRelayParamsVoiceSettingsAwsVoiceSettings struct {
+	// Background audio that Conversation Relay loops under the relay session. It
+	// starts with the session and stops when the session ends, so no `playback_stop`
+	// command is needed. `volume` applies to `predefined_media` only. An unrecognized
+	// `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+	// URL, plays silence without returning an error. This is the same setting as the
+	// TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+	// attributes; see
+	// [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+	BackgroundAudio ConversationRelayBackgroundAudioUnionParam `json:"background_audio,omitzero"`
+	AwsVoiceSettingsParam
+}
+
+func (r CallActionStartConversationRelayParamsVoiceSettingsAwsVoiceSettings) MarshalJSON() (data []byte, err error) {
+	type shadow struct {
+		*CallActionStartConversationRelayParamsVoiceSettingsAwsVoiceSettings
+		MarshalJSON bool `json:"-"` // Prevent inheriting [json.Marshaler] from the embedded field
+	}
+	return param.MarshalObject(r, shadow{&r, false})
+}
+
+type CallActionStartConversationRelayParamsVoiceSettingsMinimaxVoiceSettings struct {
+	// Background audio that Conversation Relay loops under the relay session. It
+	// starts with the session and stops when the session ends, so no `playback_stop`
+	// command is needed. `volume` applies to `predefined_media` only. An unrecognized
+	// `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+	// URL, plays silence without returning an error. This is the same setting as the
+	// TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+	// attributes; see
+	// [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+	BackgroundAudio ConversationRelayBackgroundAudioUnionParam `json:"background_audio,omitzero"`
+	shared.MinimaxVoiceSettingsParam
+}
+
+func (r CallActionStartConversationRelayParamsVoiceSettingsMinimaxVoiceSettings) MarshalJSON() (data []byte, err error) {
+	type shadow struct {
+		*CallActionStartConversationRelayParamsVoiceSettingsMinimaxVoiceSettings
+		MarshalJSON bool `json:"-"` // Prevent inheriting [json.Marshaler] from the embedded field
+	}
+	return param.MarshalObject(r, shadow{&r, false})
+}
+
+type CallActionStartConversationRelayParamsVoiceSettingsAzureVoiceSettings struct {
+	// Background audio that Conversation Relay loops under the relay session. It
+	// starts with the session and stops when the session ends, so no `playback_stop`
+	// command is needed. `volume` applies to `predefined_media` only. An unrecognized
+	// `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+	// URL, plays silence without returning an error. This is the same setting as the
+	// TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+	// attributes; see
+	// [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+	BackgroundAudio ConversationRelayBackgroundAudioUnionParam `json:"background_audio,omitzero"`
+	shared.AzureVoiceSettingsParam
+}
+
+func (r CallActionStartConversationRelayParamsVoiceSettingsAzureVoiceSettings) MarshalJSON() (data []byte, err error) {
+	type shadow struct {
+		*CallActionStartConversationRelayParamsVoiceSettingsAzureVoiceSettings
+		MarshalJSON bool `json:"-"` // Prevent inheriting [json.Marshaler] from the embedded field
+	}
+	return param.MarshalObject(r, shadow{&r, false})
+}
+
+type CallActionStartConversationRelayParamsVoiceSettingsResembleVoiceSettings struct {
+	// Background audio that Conversation Relay loops under the relay session. It
+	// starts with the session and stops when the session ends, so no `playback_stop`
+	// command is needed. `volume` applies to `predefined_media` only. An unrecognized
+	// `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+	// URL, plays silence without returning an error. This is the same setting as the
+	// TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+	// attributes; see
+	// [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+	BackgroundAudio ConversationRelayBackgroundAudioUnionParam `json:"background_audio,omitzero"`
+	shared.ResembleVoiceSettingsParam
+}
+
+func (r CallActionStartConversationRelayParamsVoiceSettingsResembleVoiceSettings) MarshalJSON() (data []byte, err error) {
+	type shadow struct {
+		*CallActionStartConversationRelayParamsVoiceSettingsResembleVoiceSettings
+		MarshalJSON bool `json:"-"` // Prevent inheriting [json.Marshaler] from the embedded field
+	}
+	return param.MarshalObject(r, shadow{&r, false})
+}
+
+type CallActionStartConversationRelayParamsVoiceSettingsInworldVoiceSettings struct {
+	// Background audio that Conversation Relay loops under the relay session. It
+	// starts with the session and stops when the session ends, so no `playback_stop`
+	// command is needed. `volume` applies to `predefined_media` only. An unrecognized
+	// `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+	// URL, plays silence without returning an error. This is the same setting as the
+	// TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+	// attributes; see
+	// [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+	BackgroundAudio ConversationRelayBackgroundAudioUnionParam `json:"background_audio,omitzero"`
+	shared.InworldVoiceSettingsParam
+}
+
+func (r CallActionStartConversationRelayParamsVoiceSettingsInworldVoiceSettings) MarshalJSON() (data []byte, err error) {
+	type shadow struct {
+		*CallActionStartConversationRelayParamsVoiceSettingsInworldVoiceSettings
+		MarshalJSON bool `json:"-"` // Prevent inheriting [json.Marshaler] from the embedded field
+	}
+	return param.MarshalObject(r, shadow{&r, false})
+}
+
+type CallActionStartConversationRelayParamsVoiceSettingsXAIVoiceSettings struct {
+	// Background audio that Conversation Relay loops under the relay session. It
+	// starts with the session and stops when the session ends, so no `playback_stop`
+	// command is needed. `volume` applies to `predefined_media` only. An unrecognized
+	// `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+	// URL, plays silence without returning an error. This is the same setting as the
+	// TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+	// attributes; see
+	// [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+	BackgroundAudio ConversationRelayBackgroundAudioUnionParam `json:"background_audio,omitzero"`
+	shared.XaiVoiceSettingsParam
+}
+
+func (r CallActionStartConversationRelayParamsVoiceSettingsXAIVoiceSettings) MarshalJSON() (data []byte, err error) {
+	type shadow struct {
+		*CallActionStartConversationRelayParamsVoiceSettingsXAIVoiceSettings
+		MarshalJSON bool `json:"-"` // Prevent inheriting [json.Marshaler] from the embedded field
+	}
+	return param.MarshalObject(r, shadow{&r, false})
+}
+
+type CallActionStartConversationRelayParamsVoiceSettingsSonioxVoiceSettings struct {
+	// Background audio that Conversation Relay loops under the relay session. It
+	// starts with the session and stops when the session ends, so no `playback_stop`
+	// command is needed. `volume` applies to `predefined_media` only. An unrecognized
+	// `type` or `predefined_media` name, or a `media_url` value that isn't an absolute
+	// URL, plays silence without returning an error. This is the same setting as the
+	// TeXML `<ConversationRelay>` `backgroundAudioType` and `backgroundAudioValue`
+	// attributes; see
+	// [Background audio](/docs/voice/programmable-voice/texml-verbs/conversationrelay#background-audio).
+	BackgroundAudio ConversationRelayBackgroundAudioUnionParam `json:"background_audio,omitzero"`
+	SonioxVoiceSettingsParam
+}
+
+func (r CallActionStartConversationRelayParamsVoiceSettingsSonioxVoiceSettings) MarshalJSON() (data []byte, err error) {
+	type shadow struct {
+		*CallActionStartConversationRelayParamsVoiceSettingsSonioxVoiceSettings
+		MarshalJSON bool `json:"-"` // Prevent inheriting [json.Marshaler] from the embedded field
+	}
+	return param.MarshalObject(r, shadow{&r, false})
 }
 
 type CallActionStartForkingParams struct {

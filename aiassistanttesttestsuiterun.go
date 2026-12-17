@@ -85,18 +85,14 @@ func (r *AIAssistantTestTestSuiteRunService) Trigger(ctx context.Context, suiteN
 }
 
 type Meta struct {
-	PageNumber   int64 `json:"page_number" api:"required"`
-	PageSize     int64 `json:"page_size" api:"required"`
-	TotalPages   int64 `json:"total_pages" api:"required"`
-	TotalResults int64 `json:"total_results" api:"required"`
+	NextCursor string `json:"next_cursor"`
+	PageSize   int64  `json:"page_size"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		PageNumber   respjson.Field
-		PageSize     respjson.Field
-		TotalPages   respjson.Field
-		TotalResults respjson.Field
-		ExtraFields  map[string]respjson.Field
-		raw          string
+		NextCursor  respjson.Field
+		PageSize    respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
 	} `json:"-"`
 }
 
@@ -114,7 +110,7 @@ type PaginatedTestRunList struct {
 	// Array of test run objects for the current page.
 	Data []TestRunResponse `json:"data" api:"required"`
 	// Pagination metadata including total counts and current page info.
-	Meta Meta `json:"meta" api:"required"`
+	Meta InferenceEmbeddingMeta `json:"meta" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field

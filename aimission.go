@@ -163,8 +163,8 @@ func (r *AIMissionService) UpdateMission(ctx context.Context, missionID string, 
 }
 
 type EventsListResponse struct {
-	Data []EventData `json:"data" api:"required"`
-	Meta Meta        `json:"meta" api:"required"`
+	Data []EventData           `json:"data" api:"required"`
+	Meta InferenceMissionsMeta `json:"meta" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -186,6 +186,28 @@ const (
 	ExecutionModeExternal ExecutionMode = "external"
 	ExecutionModeManaged  ExecutionMode = "managed"
 )
+
+type InferenceMissionsMeta struct {
+	PageNumber   int64 `json:"page_number" api:"required"`
+	PageSize     int64 `json:"page_size" api:"required"`
+	TotalPages   int64 `json:"total_pages" api:"required"`
+	TotalResults int64 `json:"total_results" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		PageNumber   respjson.Field
+		PageSize     respjson.Field
+		TotalPages   respjson.Field
+		TotalResults respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r InferenceMissionsMeta) RawJSON() string { return r.JSON.raw }
+func (r *InferenceMissionsMeta) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 type MissionData struct {
 	CreatedAt time.Time `json:"created_at" api:"required" format:"date-time"`

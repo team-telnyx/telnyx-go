@@ -473,6 +473,9 @@ type MeetingSessionConfig struct {
 	// Any of "gallery_view", "gallery_view_v2", "audio_only",
 	// "speaker_view_no_sidebar".
 	RecordingView string `json:"recording_view"`
+	// The sign-in settings frozen at creation: the login group reference and the
+	// applied mode. Account addresses and secrets are never returned.
+	SignIn MeetingSessionConfigSignIn `json:"sign_in"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		BargeIn                          respjson.Field
@@ -486,6 +489,7 @@ type MeetingSessionConfig struct {
 		RecordingRetention               respjson.Field
 		RecordingScreenshareParticipants respjson.Field
 		RecordingView                    respjson.Field
+		SignIn                           respjson.Field
 		ExtraFields                      map[string]respjson.Field
 		raw                              string
 	} `json:"-"`
@@ -581,6 +585,28 @@ type MeetingSessionConfigRecordingRetentionDeleteAt struct {
 // Returns the unmodified JSON received from the API
 func (r MeetingSessionConfigRecordingRetentionDeleteAt) RawJSON() string { return r.JSON.raw }
 func (r *MeetingSessionConfigRecordingRetentionDeleteAt) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The sign-in settings frozen at creation: the login group reference and the
+// applied mode. Account addresses and secrets are never returned.
+type MeetingSessionConfigSignIn struct {
+	// Login group ID: `blg_` followed by 16 letters or digits.
+	LoginGroupID string `json:"login_group_id" api:"required"`
+	// Any of "only_if_required", "always".
+	Mode string `json:"mode" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		LoginGroupID respjson.Field
+		Mode         respjson.Field
+		ExtraFields  map[string]respjson.Field
+		raw          string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r MeetingSessionConfigSignIn) RawJSON() string { return r.JSON.raw }
+func (r *MeetingSessionConfigSignIn) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -1415,6 +1441,13 @@ type MeetingSessionNewParams struct {
 	// Any of "speaker_view", "gallery_view", "gallery_view_v2", "audio_only",
 	// "speaker_view_no_sidebar".
 	RecordingView MeetingSessionNewParamsRecordingView `json:"recording_view,omitzero"`
+	// Join as one of the accounts in a login group owned by the authenticated account,
+	// instead of as an anonymous guest. Google Meet and Teams only. The bot uses the
+	// account's own display name and picture; `bot_name` is not shown. A signed-in bot
+	// never falls back to joining as a guest: when its sign-in fails, the session
+	// fails with `failure_reason` `join_failed`. See
+	// [Signed-in bots](/docs/meeting/join-meeting/signed-in-bots).
+	SignIn MeetingSessionNewParamsSignIn `json:"sign_in,omitzero"`
 	paramObj
 }
 
@@ -1701,6 +1734,40 @@ const (
 	MeetingSessionNewParamsRecordingViewAudioOnly            MeetingSessionNewParamsRecordingView = "audio_only"
 	MeetingSessionNewParamsRecordingViewSpeakerViewNoSidebar MeetingSessionNewParamsRecordingView = "speaker_view_no_sidebar"
 )
+
+// Join as one of the accounts in a login group owned by the authenticated account,
+// instead of as an anonymous guest. Google Meet and Teams only. The bot uses the
+// account's own display name and picture; `bot_name` is not shown. A signed-in bot
+// never falls back to joining as a guest: when its sign-in fails, the session
+// fails with `failure_reason` `join_failed`. See
+// [Signed-in bots](/docs/meeting/join-meeting/signed-in-bots).
+//
+// The property LoginGroupID is required.
+type MeetingSessionNewParamsSignIn struct {
+	// Login group ID: `blg_` followed by 16 letters or digits.
+	LoginGroupID string `json:"login_group_id" api:"required"`
+	// `only_if_required` joins as a guest first and signs in only when the meeting
+	// requires an account. `always` signs in before the first join attempt, which adds
+	// join time.
+	//
+	// Any of "only_if_required", "always".
+	Mode string `json:"mode,omitzero"`
+	paramObj
+}
+
+func (r MeetingSessionNewParamsSignIn) MarshalJSON() (data []byte, err error) {
+	type shadow MeetingSessionNewParamsSignIn
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *MeetingSessionNewParamsSignIn) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[MeetingSessionNewParamsSignIn](
+		"mode", "only_if_required", "always",
+	)
+}
 
 type MeetingSessionUpdateParams struct {
 	// Updated display name for the bot. Must contain at least one non-whitespace

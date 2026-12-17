@@ -314,6 +314,9 @@ type NumbersPhoneNumberDetailed struct {
 	// messaging profile details could not be retrieved, this value is the string
 	// `UNAVAILABLE`.
 	MessagingProfileName string `json:"messaging_profile_name" api:"nullable"`
+	// Whether dynamic emergency calling with PIDF-LO MIME is enabled for this phone
+	// number. If the field is omitted, the response does not report this setting.
+	PidfloMimeEnabled bool `json:"pidflo_mime_enabled"`
 	// Indicates if the phone number was purchased or ported in. For some numbers this
 	// information may not be available.
 	//
@@ -353,6 +356,7 @@ type NumbersPhoneNumberDetailed struct {
 		MessagingCampaignID   respjson.Field
 		MessagingProfileID    respjson.Field
 		MessagingProfileName  respjson.Field
+		PidfloMimeEnabled     respjson.Field
 		SourceType            respjson.Field
 		T38FaxGatewayEnabled  respjson.Field
 		UpdatedAt             respjson.Field

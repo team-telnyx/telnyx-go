@@ -253,7 +253,7 @@ func (r *AIConversationListResponse) UnmarshalJSON(data []byte) error {
 
 type AIConversationGetConversationsInsightsResponse struct {
 	Data []AIConversationGetConversationsInsightsResponseData `json:"data" api:"required"`
-	Meta Meta                                                 `json:"meta" api:"required"`
+	Meta InferenceEmbeddingMeta                               `json:"meta" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field

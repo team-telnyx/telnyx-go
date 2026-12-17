@@ -453,6 +453,11 @@ type Client struct {
 	SttIntegrations SttIntegrationService
 	// Detect the Telnyx text-to-speech watermark in audio.
 	AudioWatermarkDetections AudioWatermarkDetectionService
+	// Push and import events, and their signed webhook delivery.
+	AgentRepos AgentRepoService
+	// Manage the customer-owned Google Meet and Teams accounts that signed-in bots
+	// join as.
+	MeetingBotLoginGroups MeetingBotLoginGroupService
 }
 
 // DefaultClientOptions read from the environment (TELNYX_API_KEY,
@@ -701,6 +706,8 @@ func NewClient(opts ...option.RequestOption) (r Client) {
 	r.Iam = NewIamService(opts...)
 	r.SttIntegrations = NewSttIntegrationService(opts...)
 	r.AudioWatermarkDetections = NewAudioWatermarkDetectionService(opts...)
+	r.AgentRepos = NewAgentRepoService(opts...)
+	r.MeetingBotLoginGroups = NewMeetingBotLoginGroupService(opts...)
 
 	return
 }
