@@ -93,12 +93,14 @@ func TestVoiceCloneListWithOptionalParams(t *testing.T) {
 		option.WithAPIKey("My API Key"),
 	)
 	_, err := client.VoiceClones.List(context.TODO(), telnyx.VoiceCloneListParams{
-		FilterModelID:  telnyx.VoiceCloneListParamsFilterModelIDQwen3Tts,
-		FilterName:     telnyx.String("filter[name]"),
-		FilterProvider: telnyx.VoiceCloneListParamsFilterProviderTelnyx,
-		PageNumber:     telnyx.Int(1),
-		PageSize:       telnyx.Int(1),
-		Sort:           telnyx.VoiceCloneListParamsSortName,
+		FilterImportable:    telnyx.Bool(true),
+		FilterModelID:       telnyx.VoiceCloneListParamsFilterModelIDQwen3Tts,
+		FilterName:          telnyx.String("filter[name]"),
+		FilterProvider:      telnyx.VoiceCloneListParamsFilterProviderTelnyx,
+		FilterVoiceSampleID: telnyx.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+		PageNumber:          telnyx.Int(1),
+		PageSize:            telnyx.Int(1),
+		Sort:                telnyx.VoiceCloneListParamsSortName,
 	})
 	if err != nil {
 		var apierr *telnyx.Error
@@ -197,5 +199,37 @@ func TestVoiceCloneDownloadSample(t *testing.T) {
 	}
 	if !bytes.Equal(b, []byte("abc")) {
 		t.Fatalf("return value not %s: %s", "abc", b)
+	}
+}
+
+func TestVoiceCloneFromSampleWithOptionalParams(t *testing.T) {
+	t.Skip("Mock server tests are disabled")
+	baseURL := "http://localhost:4010"
+	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
+		baseURL = envURL
+	}
+	if !testutil.CheckTestServer(t, baseURL) {
+		return
+	}
+	client := telnyx.NewClient(
+		option.WithBaseURL(baseURL),
+		option.WithAPIKey("My API Key"),
+	)
+	_, err := client.VoiceClones.FromSample(context.TODO(), telnyx.VoiceCloneFromSampleParams{
+		Name:          "Narrator (Qwen3TTS)",
+		VoiceSampleID: "7a1c2e4b-5d6f-4a8b-9c0d-1e2f3a4b5c6d",
+		Gender:        telnyx.VoiceCloneFromSampleParamsGenderFemale,
+		Label:         telnyx.String("label"),
+		Language:      telnyx.String("language"),
+		ModelID:       telnyx.VoiceCloneFromSampleParamsModelIDQwen3Tts,
+		Provider:      telnyx.VoiceCloneFromSampleParamsProviderTelnyx,
+		RefText:       telnyx.String("ref_text"),
+	})
+	if err != nil {
+		var apierr *telnyx.Error
+		if errors.As(err, &apierr) {
+			t.Log(string(apierr.DumpRequest(true)))
+		}
+		t.Fatalf("err should be nil: %s", err.Error())
 	}
 }

@@ -458,6 +458,9 @@ type Client struct {
 	// Manage the customer-owned Google Meet and Teams accounts that signed-in bots
 	// join as.
 	MeetingBotLoginGroups MeetingBotLoginGroupService
+	// Store reusable reference recordings and clone them with any voice clone provider
+	// and model.
+	VoiceSamples VoiceSampleService
 }
 
 // DefaultClientOptions read from the environment (TELNYX_API_KEY,
@@ -708,6 +711,7 @@ func NewClient(opts ...option.RequestOption) (r Client) {
 	r.AudioWatermarkDetections = NewAudioWatermarkDetectionService(opts...)
 	r.AgentRepos = NewAgentRepoService(opts...)
 	r.MeetingBotLoginGroups = NewMeetingBotLoginGroupService(opts...)
+	r.VoiceSamples = NewVoiceSampleService(opts...)
 
 	return
 }
