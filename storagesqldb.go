@@ -115,23 +115,31 @@ type SqlDatabase struct {
 	CreatedAt  time.Time `json:"created_at" format:"date-time"`
 	Name       string    `json:"name"`
 	RecordType string    `json:"record_type"`
+	// Region hosting the database, set at creation. Absent for databases hosted in the
+	// platform's default region.
+	Region string `json:"region"`
 	// Provisioning status. A database is usable once `status` is `provision_ok`. Once
 	// deletion completes, the database no longer appears in the API.
 	//
 	// Any of "pending", "provision_ok", "provision_failed", "deleting",
 	// "delete_failed".
-	Status    SqlDatabaseStatus `json:"status"`
-	UpdatedAt time.Time         `json:"updated_at" format:"date-time"`
+	Status SqlDatabaseStatus `json:"status"`
+	// Region holding the database's artifacts (export dumps and import upload slots),
+	// mapped from `region` at create. Present only when `region` is set.
+	StorageRegion string    `json:"storage_region"`
+	UpdatedAt     time.Time `json:"updated_at" format:"date-time"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		ID          respjson.Field
-		CreatedAt   respjson.Field
-		Name        respjson.Field
-		RecordType  respjson.Field
-		Status      respjson.Field
-		UpdatedAt   respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
+		ID            respjson.Field
+		CreatedAt     respjson.Field
+		Name          respjson.Field
+		RecordType    respjson.Field
+		Region        respjson.Field
+		Status        respjson.Field
+		StorageRegion respjson.Field
+		UpdatedAt     respjson.Field
+		ExtraFields   map[string]respjson.Field
+		raw           string
 	} `json:"-"`
 }
 
@@ -173,6 +181,11 @@ type StorageSqldbNewParams struct {
 	// Database name. Lowercase letters, numbers, and hyphens only; must start and end
 	// with a letter or number.
 	Name string `json:"name" api:"required"`
+	// Region to host the database in, for example `us-east-2` or `eu-west-1`. The
+	// region is fixed at creation and cannot be changed later. Omitted values place
+	// the database in the platform's default region; regional responses expose the
+	// value as `region`.
+	Region param.Opt[string] `json:"region,omitzero"`
 	paramObj
 }
 

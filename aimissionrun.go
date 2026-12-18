@@ -254,8 +254,8 @@ func (r *MissionRunResponse) UnmarshalJSON(data []byte) error {
 }
 
 type MissionRunsListResponse struct {
-	Data []MissionRunData `json:"data" api:"required"`
-	Meta Meta             `json:"meta" api:"required"`
+	Data []MissionRunData      `json:"data" api:"required"`
+	Meta InferenceMissionsMeta `json:"meta" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field

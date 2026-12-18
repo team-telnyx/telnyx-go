@@ -120,7 +120,7 @@ type TexmlApplication struct {
 	//
 	// Any of "Latency", "Chicago, IL", "Ashburn, VA", "San Jose, CA", "Sydney,
 	// Australia", "Amsterdam, Netherlands", "London, UK", "Toronto, Canada",
-	// "Vancouver, Canada", "Frankfurt, Germany".
+	// "Frankfurt, Germany".
 	AnchorsiteOverride AnchorsiteOverride `json:"anchorsite_override"`
 	// Specifies if call cost webhooks should be sent for this TeXML Application.
 	CallCostInWebhooks bool `json:"call_cost_in_webhooks"`
@@ -374,7 +374,7 @@ type TexmlApplicationNewParams struct {
 	//
 	// Any of "Latency", "Chicago, IL", "Ashburn, VA", "San Jose, CA", "Sydney,
 	// Australia", "Amsterdam, Netherlands", "London, UK", "Toronto, Canada",
-	// "Vancouver, Canada", "Frankfurt, Germany".
+	// "Frankfurt, Germany".
 	AnchorsiteOverride AnchorsiteOverride `json:"anchorsite_override,omitzero"`
 	// Sets the type of DTMF digits sent from Telnyx to this Connection. Note that DTMF
 	// digits sent to Telnyx will be accepted in all formats.
@@ -509,7 +509,7 @@ type TexmlApplicationUpdateParams struct {
 	//
 	// Any of "Latency", "Chicago, IL", "Ashburn, VA", "San Jose, CA", "Sydney,
 	// Australia", "Amsterdam, Netherlands", "London, UK", "Toronto, Canada",
-	// "Vancouver, Canada", "Frankfurt, Germany".
+	// "Frankfurt, Germany".
 	AnchorsiteOverride AnchorsiteOverride `json:"anchorsite_override,omitzero"`
 	// Sets the type of DTMF digits sent from Telnyx to this Connection. Note that DTMF
 	// digits sent to Telnyx will be accepted in all formats.

@@ -59,9 +59,9 @@ func NewAISandboxService(opts ...option.RequestOption) (r AISandboxService) {
 // `GET /ai/sandboxes/{sandbox_id}/wait`.
 //
 // Set `gpu` to a type and a count from its `allowed_counts`, as listed by
-// `GET /ai/sandbox-gpu-types`. Currently each type lists one count, its node's GPU
-// count, so a sandbox rents a whole GPU node. Its CPU, memory and disk come from
-// the type.
+// `GET /ai/sandbox-gpu-types`: from one GPU up to the type's largest count, which
+// is a whole GPU node. The sandbox's CPU, memory and disk are the type's per-GPU
+// sizes × the count.
 //
 // Defaults: `timeout` 300 s (send `null` for no limit), `queue_timeout` 600 s,
 // network mode `public`.
@@ -70,6 +70,14 @@ func NewAISandboxService(opts ...option.RequestOption) (r AISandboxService) {
 // `queue_timeout`; queued and preparing time isn't billed. A create that would
 // take your organization over its GPU limit for the type fails at once with
 // `quota_exceeded`; contact support to raise the limit.
+//
+// Each identifier in `secrets` names one of your organization's integration
+// secrets and becomes an environment variable named by the identifier in upper
+// case (`hf_token` → `HF_TOKEN`), holding the secret's value when the sandbox
+// starts. Only `bearer` secrets whose identifiers are lowercase letters, digits
+// and `_` (not starting with a digit) can be named; anything else fails at once
+// with `invalid_env` or `unknown_secret`. A secret deleted before the sandbox
+// starts ends it with `secret_not_found`.
 //
 // Send an `Idempotency-Key`: if the response is lost, a retry with the same key
 // returns the same sandbox instead of starting (and billing) a second one.
@@ -264,11 +272,10 @@ func (r *AISandboxService) Terminate(ctx context.Context, sandboxID string, body
 
 // The GPU type and count to rent. Only types listed by `GET /ai/sandbox-gpu-types`
 // are accepted, with a count from their `allowed_counts`; anything else fails with
-// `resources_not_allowed`. Currently each type lists one count, so the sandbox
-// gets a whole node of that type.
+// `resources_not_allowed`. The type's largest count is a whole node of that type.
 type GPUSpec struct {
-	// A count from the type's `allowed_counts`. Currently that's the node's GPU count,
-	// so the sandbox rents a whole node.
+	// A count from the type's `allowed_counts`: from one GPU up to the node's GPU
+	// count, which rents the whole node.
 	Count int64 `json:"count" api:"required"`
 	// GPU type, e.g. `B300`.
 	Type string `json:"type" api:"required"`
@@ -298,13 +305,12 @@ func (r GPUSpec) ToParam() GPUSpecParam {
 
 // The GPU type and count to rent. Only types listed by `GET /ai/sandbox-gpu-types`
 // are accepted, with a count from their `allowed_counts`; anything else fails with
-// `resources_not_allowed`. Currently each type lists one count, so the sandbox
-// gets a whole node of that type.
+// `resources_not_allowed`. The type's largest count is a whole node of that type.
 //
 // The properties Count, Type are required.
 type GPUSpecParam struct {
-	// A count from the type's `allowed_counts`. Currently that's the node's GPU count,
-	// so the sandbox rents a whole node.
+	// A count from the type's `allowed_counts`: from one GPU up to the node's GPU
+	// count, which rents the whole node.
 	Count int64 `json:"count" api:"required"`
 	// GPU type, e.g. `B300`.
 	Type string `json:"type" api:"required"`
@@ -703,6 +709,9 @@ type Sandbox struct {
 	// What actually runs, resolved before the sandbox is placed. Set once the image is
 	// resolved.
 	Resolved SandboxResolved `json:"resolved" api:"required"`
+	// The identifiers of the integration secrets given to the sandbox as environment
+	// variables. Values are never shown.
+	Secrets []string `json:"secrets" api:"required"`
 	// When it entered `running`.
 	StartedAt time.Time `json:"started_at" api:"required" format:"date-time"`
 	// Lifecycle state: `queued` → `preparing` (GPU preparation, when needed) →
@@ -716,20 +725,22 @@ type Sandbox struct {
 	// When it entered `terminated`.
 	TerminatedAt time.Time `json:"terminated_at" api:"required" format:"date-time"`
 	// Why the sandbox ended, when there's more to say than `termination_reason`. Set
-	// in two cases only. With `image_pull_failed`, before the sandbox ran: the
+	// in three cases only. With `image_pull_failed`, before the sandbox ran: the
 	// registry's own message, or what Telnyx's checks of the image found (the
 	// reference, the image's platform, ENTRYPOINT/CMD, WorkingDir or User). Text from
 	// your registry is shown as received, cleaned of control characters. With
 	// `internal_error`: a short reason from Telnyx, such as the sandbox's disk not
-	// being ready.
+	// being ready. With `secret_not_found`: which secret couldn't be read, and why.
 	TerminationMessage string `json:"termination_message" api:"required"`
 	// Why the sandbox ended. Always set once `state` is `terminated`.
 	//
 	//   - Before running: `queue_timeout`, `terminated_by_user` (cancelled while
 	//     queued), `image_pull_failed` (the image can't be used; `termination_message`
 	//     says why when it's known), `no_command` (the image has no ENTRYPOINT or CMD
-	//     and no `command` was given), `account_suspended`, `killed_by_operator`,
-	//     `spend_limit_reached`, `internal_error`.
+	//     and no `command` was given), `secret_not_found` (a secret named in `secrets`
+	//     couldn't be read when the sandbox started; `termination_message` says which),
+	//     `account_suspended`, `killed_by_operator`, `spend_limit_reached`,
+	//     `internal_error`.
 	//   - From running: `exit` (see `exit_code`), `timeout`, `idle_timeout`,
 	//     `terminated_by_user`, `oom_killed`, `disk_limit_exceeded`,
 	//     `account_suspended`, `killed_by_operator`, `spend_limit_reached`, `node_lost`,
@@ -740,9 +751,9 @@ type Sandbox struct {
 	// the limit is raised.
 	//
 	// Any of "exit", "timeout", "idle_timeout", "queue_timeout", "terminated_by_user",
-	// "image_pull_failed", "no_command", "oom_killed", "disk_limit_exceeded",
-	// "account_suspended", "killed_by_operator", "spend_limit_reached", "node_lost",
-	// "internal_error".
+	// "image_pull_failed", "no_command", "secret_not_found", "oom_killed",
+	// "disk_limit_exceeded", "account_suspended", "killed_by_operator",
+	// "spend_limit_reached", "node_lost", "internal_error".
 	TerminationReason SandboxTerminationReason `json:"termination_reason" api:"required"`
 	// Maximum lifetime in seconds; `null` means no limit.
 	Timeout int64 `json:"timeout" api:"required"`
@@ -771,6 +782,7 @@ type Sandbox struct {
 		ReadinessProbe       respjson.Field
 		Ready                respjson.Field
 		Resolved             respjson.Field
+		Secrets              respjson.Field
 		StartedAt            respjson.Field
 		State                respjson.Field
 		Tags                 respjson.Field
@@ -845,8 +857,10 @@ func (r *SandboxResolved) UnmarshalJSON(data []byte) error {
 //   - Before running: `queue_timeout`, `terminated_by_user` (cancelled while
 //     queued), `image_pull_failed` (the image can't be used; `termination_message`
 //     says why when it's known), `no_command` (the image has no ENTRYPOINT or CMD
-//     and no `command` was given), `account_suspended`, `killed_by_operator`,
-//     `spend_limit_reached`, `internal_error`.
+//     and no `command` was given), `secret_not_found` (a secret named in `secrets`
+//     couldn't be read when the sandbox started; `termination_message` says which),
+//     `account_suspended`, `killed_by_operator`, `spend_limit_reached`,
+//     `internal_error`.
 //   - From running: `exit` (see `exit_code`), `timeout`, `idle_timeout`,
 //     `terminated_by_user`, `oom_killed`, `disk_limit_exceeded`,
 //     `account_suspended`, `killed_by_operator`, `spend_limit_reached`, `node_lost`,
@@ -865,6 +879,7 @@ const (
 	SandboxTerminationReasonTerminatedByUser  SandboxTerminationReason = "terminated_by_user"
 	SandboxTerminationReasonImagePullFailed   SandboxTerminationReason = "image_pull_failed"
 	SandboxTerminationReasonNoCommand         SandboxTerminationReason = "no_command"
+	SandboxTerminationReasonSecretNotFound    SandboxTerminationReason = "secret_not_found"
 	SandboxTerminationReasonOomKilled         SandboxTerminationReason = "oom_killed"
 	SandboxTerminationReasonDiskLimitExceeded SandboxTerminationReason = "disk_limit_exceeded"
 	SandboxTerminationReasonAccountSuspended  SandboxTerminationReason = "account_suspended"
@@ -1344,8 +1359,8 @@ func (r *AISandboxGetMetricsResponseDataSeriesGPU) UnmarshalJSON(data []byte) er
 
 type AISandboxNewParams struct {
 	// The GPU type and a count from its `allowed_counts`, as listed by
-	// `GET /ai/sandbox-gpu-types`. Currently that's the node's GPU count, so the
-	// sandbox gets a whole node of that type, with the type's CPU, memory and disk.
+	// `GET /ai/sandbox-gpu-types`. The sandbox gets that many GPUs of the type, with
+	// the type's per-GPU CPU, memory and disk × the count.
 	GPU GPUSpecParam `json:"gpu,omitzero" api:"required"`
 	// The container image to run. The image must be publicly pullable and have a
 	// `linux/amd64` variant.
@@ -1396,11 +1411,22 @@ type AISandboxNewParams struct {
 	Command []string `json:"command,omitzero"`
 	// Environment variables, on top of the image's. Names must be POSIX names and
 	// can't start with `TELNYX_SANDBOX_`; at most 256 variables, 32 KiB each and 256
-	// KiB in total (else `invalid_env`).
+	// KiB in total (else `invalid_env`). A secret wins over a plain variable of the
+	// same name.
 	Env map[string]string `json:"env,omitzero"`
 	// How to tell the sandbox is ready; drives the `ready` field. Set exactly one of
 	// `tcp_port` or `exec`; the other may be omitted or `null`.
 	ReadinessProbe ReadinessProbeUnionParam `json:"readiness_probe,omitzero"`
+	// Identifiers of integration secrets, each given to the sandbox as an environment
+	// variable named by the identifier in upper case (`hf_token` → `HF_TOKEN`),
+	// holding the secret's value when the sandbox starts. Identifiers must be
+	// lowercase letters, digits and `_`, not starting with a digit, at most 253
+	// characters; at most 32 secrets, none twice (else `invalid_env`). Only `bearer`
+	// secrets of your organization can be named (else `unknown_secret`). A secret wins
+	// over an `env` variable of the same name. Values are never stored or returned. If
+	// a secret is deleted before the sandbox starts, the sandbox ends with
+	// `secret_not_found`.
+	Secrets []string `json:"secrets,omitzero"`
 	// Your own key/value labels, e.g. `{"project": "llm-ft"}`. At most 20 tags; keys
 	// 1–63 characters, values up to 255. Filter on them with
 	// `GET /ai/sandboxes?tag[<key>]=<value>`.

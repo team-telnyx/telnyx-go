@@ -10958,11 +10958,16 @@ type AIAssistantNewParams struct {
 	Tags              []string               `json:"tags,omitzero"`
 	TelephonySettings TelephonySettingsParam `json:"telephony_settings,omitzero"`
 	// IDs of shared tools to attach to the assistant. New integrations should prefer
-	// `tool_ids` over inline `tools`.
+	// `tool_ids` over inline `tools`. Single-instance tool types are counted across
+	// inline `tools` and `tool_ids` combined, so attaching a shared tool of such a
+	// type when an instance already exists returns HTTP 400 with error code 10015.
 	ToolIDs []string `json:"tool_ids,omitzero"`
 	// Deprecated for new integrations. Inline tool definitions available to the
 	// assistant. Prefer `tool_ids` to attach shared tools created with the AI Tools
-	// endpoints.
+	// endpoints. Each tool type except `function`, `webhook`, and `client_side_tool`
+	// allows at most one instance per assistant, counted across inline `tools` and
+	// shared `tool_ids` combined — sending a duplicate of such a type returns HTTP 400
+	// with error code 10015.
 	Tools         []AssistantToolUnionParam            `json:"tools,omitzero"`
 	Transcription TranscriptionSettingsParam           `json:"transcription,omitzero"`
 	VoiceSettings InferenceEmbeddingVoiceSettingsParam `json:"voice_settings,omitzero"`

@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.115.0](https://github.com/team-telnyx/telnyx-go/compare/v4.114.0...v4.115.0) (2026-12-18)
+
+
+### Features
+
+* promote from staging 7cbec5d ([f233219](https://github.com/team-telnyx/telnyx-go/commit/f233219255b66a2997cd750e66c5a42c43ec7cd6))
+
+
+### Bug Fixes
+
+* **ci:** verify staging-only receipt removal during reconciliation ([#235](https://github.com/team-telnyx/telnyx-go/issues/235)) ([5c4bd5e](https://github.com/team-telnyx/telnyx-go/commit/5c4bd5e283b89e5267a5be2b9c59122dc55b096a))
+
 ## [4.114.0](https://github.com/team-telnyx/telnyx-go/compare/v4.113.0...v4.114.0) (2026-12-16)
 
 

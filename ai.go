@@ -217,14 +217,17 @@ func (r *AIService) GetSandboxAccess(ctx context.Context, opts ...option.Request
 	return res, err
 }
 
-// Lists the GPU types you can rent: each with its GPU count per node, the CPU,
-// memory and disk a sandbox of that type gets per GPU, and prices.
+// Lists the GPU types you can rent: each with the GPU counts it can be rented
+// with, the CPU, memory and disk a sandbox of that type gets per GPU, and your
+// organization's current price for it (`prices`). Types are priced per GPU per
+// minute and billed per second while a sandbox runs.
 //
-// A sandbox's `gpu.count` must be one of the type's `allowed_counts`. Currently
-// each type lists exactly one, its node's GPU count, so a sandbox rents the whole
-// node; read the count from this list rather than hard-coding it. A sandbox's CPU,
-// memory and disk are the type's per-GPU defaults × its GPU count. Requesting a
-// type or count that isn't listed fails with `resources_not_allowed`.
+// A sandbox's `gpu.count` must be one of the type's `allowed_counts`. The largest
+// is the number of GPUs on a node of the type, so it rents the whole node; a
+// smaller count, such as `1`, rents that many of the node's GPUs. Read the count
+// from this list rather than hard-coding it. A sandbox's CPU, memory and disk are
+// the type's per-GPU defaults × its GPU count. Requesting a type or count that
+// isn't listed fails with `resources_not_allowed`.
 func (r *AIService) GetSandboxGPUTypes(ctx context.Context, query AIGetSandboxGPUTypesParams, opts ...option.RequestOption) (res *AIGetSandboxGPUTypesResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "ai/sandbox-gpu-types"
@@ -579,12 +582,11 @@ func (r *AIGetSandboxGPUTypesResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// A GPU type you can rent; only types you can rent now are listed. Currently a
-// sandbox of this type gets a whole node.
+// A GPU type you can rent; only types you can rent now are listed.
 type AIGetSandboxGPUTypesResponseData struct {
-	// The GPU counts that can be requested as `gpu.count`. Currently each type lists
-	// exactly one, its node's GPU count, so a sandbox rents the whole node. Read
-	// `gpu.count` from this list rather than hard-coding it.
+	// The GPU counts that can be requested as `gpu.count`, in ascending order. The
+	// largest is the number of GPUs on a node of this type, so it rents the whole
+	// node. Read `gpu.count` from this list rather than hard-coding it.
 	AllowedCounts []int64 `json:"allowed_counts" api:"required"`
 	// CPU cores per GPU: a sandbox of this type gets `default` × its GPU count.
 	CPU AIGetSandboxGPUTypesResponseDataCPU `json:"cpu" api:"required"`
@@ -593,7 +595,10 @@ type AIGetSandboxGPUTypesResponseData struct {
 	DiskGib IntRange `json:"disk_gib" api:"required"`
 	// Memory in MiB per GPU: a sandbox of this type gets `default` × its GPU count.
 	MemoryMib IntRange `json:"memory_mib" api:"required"`
-	// Prices, billed per second while running; `null` until published.
+	// Your organization's current price for this type, billed per second while a
+	// sandbox runs. A sandbox costs `amount` × `gpu.count` per minute. Prices can
+	// change, and a change applies to running sandboxes too. `null` when the price
+	// isn't available right now; it doesn't mean the type is free.
 	Prices []AIGetSandboxGPUTypesResponseDataPrice `json:"prices" api:"required"`
 	// Limit in GiB of the root filesystem: the image plus everything written outside
 	// `/data`. It's for the whole sandbox, whatever its GPU count. Going past it ends
@@ -642,15 +647,15 @@ func (r *AIGetSandboxGPUTypesResponseDataCPU) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// One billed unit.
+// What one unit of a type costs.
 type AIGetSandboxGPUTypesResponseDataPrice struct {
 	// Price per unit, as a decimal string.
 	Amount string `json:"amount" api:"required"`
 	// ISO 4217 currency code, e.g. `USD`.
 	Currency string `json:"currency" api:"required"`
-	// Billing SKU, e.g. `sandbox.node.b300`.
+	// Billing code the type is charged under, e.g. `SANDBOXES-B300-USA`.
 	SKU string `json:"sku" api:"required"`
-	// Billing unit, e.g. `node-second`.
+	// What `amount` pays for: `gpu-minute`, one GPU for one minute.
 	Unit string `json:"unit" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {

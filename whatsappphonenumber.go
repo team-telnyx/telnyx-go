@@ -77,7 +77,7 @@ func (r *WhatsappPhoneNumberService) ListAutoPaging(ctx context.Context, query W
 	return pagination.NewDefaultFlatPaginationAutoPager(r.List(ctx, query, opts...))
 }
 
-// Removes the specified phone number from Telnyx WhatsApp management.
+// Delete a phone number's WhatsApp registration from your account.
 func (r *WhatsappPhoneNumberService) Delete(ctx context.Context, phoneNumber string, opts ...option.RequestOption) (err error) {
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)
@@ -98,7 +98,8 @@ func (r *WhatsappPhoneNumberService) Get(ctx context.Context, query WhatsappPhon
 	return res, err
 }
 
-// Requests a new verification code for the specified WhatsApp phone number.
+// Resend the verification code for a phone number that is being registered with
+// WhatsApp.
 func (r *WhatsappPhoneNumberService) ResendVerification(ctx context.Context, phoneNumber string, body WhatsappPhoneNumberResendVerificationParams, opts ...option.RequestOption) (err error) {
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)
@@ -139,7 +140,8 @@ func (r *WhatsappPhoneNumberService) GetPhoneNumber(ctx context.Context, phoneNu
 	return res, err
 }
 
-// Submits the verification code received for the specified WhatsApp phone number.
+// Submit the verification code to complete WhatsApp registration of a phone
+// number.
 func (r *WhatsappPhoneNumberService) Verify(ctx context.Context, phoneNumber string, body WhatsappPhoneNumberVerifyParams, opts ...option.RequestOption) (err error) {
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)

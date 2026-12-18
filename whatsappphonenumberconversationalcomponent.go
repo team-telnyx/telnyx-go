@@ -39,8 +39,8 @@ func NewWhatsappPhoneNumberConversationalComponentService(opts ...option.Request
 	return
 }
 
-// Returns the conversational components configured for the specified WhatsApp
-// phone number.
+// Retrieve the conversational components configuration for a WhatsApp phone
+// number.
 func (r *WhatsappPhoneNumberConversationalComponentService) List(ctx context.Context, phoneNumber string, opts ...option.RequestOption) (res *WhatsappPhoneNumberConversationalComponentListResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if phoneNumber == "" {
@@ -52,8 +52,8 @@ func (r *WhatsappPhoneNumberConversationalComponentService) List(ctx context.Con
 	return res, err
 }
 
-// Updates the conversational components configured for the specified WhatsApp
-// phone number.
+// Update the conversational components configuration, such as welcome messages and
+// commands, for a WhatsApp phone number.
 func (r *WhatsappPhoneNumberConversationalComponentService) PatchAll(ctx context.Context, phoneNumber string, body WhatsappPhoneNumberConversationalComponentPatchAllParams, opts ...option.RequestOption) (res *WhatsappPhoneNumberConversationalComponentPatchAllResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if phoneNumber == "" {

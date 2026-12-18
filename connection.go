@@ -127,7 +127,7 @@ type Connection struct {
 	//
 	// Any of "Latency", "Chicago, IL", "Ashburn, VA", "San Jose, CA", "Sydney,
 	// Australia", "Amsterdam, Netherlands", "London, UK", "Toronto, Canada",
-	// "Vancouver, Canada", "Frankfurt, Germany".
+	// "Frankfurt, Germany".
 	AnchorsiteOverride AnchorsiteOverride `json:"anchorsite_override"`
 	ConnectionName     string             `json:"connection_name"`
 	// ISO 8601 formatted date indicating when the resource was created.
