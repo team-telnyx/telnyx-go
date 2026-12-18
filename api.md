@@ -5957,9 +5957,14 @@ Params Types:
 
 - <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#AgentInputParam">AgentInputParam</a>
 
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#EnterpriseReputationLoaListResponse">EnterpriseReputationLoaListResponse</a>
+
 Methods:
 
 - <code title="patch /enterprises/{enterprise_id}/reputation/loa">client.Enterprises.Reputation.Loa.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#EnterpriseReputationLoaService.Update">Update</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, enterpriseID <a href="https://pkg.go.dev/builtin#string">string</a>, body <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#EnterpriseReputationLoaUpdateParams">EnterpriseReputationLoaUpdateParams</a>) (\*<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#EnterpriseReputationPublicWrapped">EnterpriseReputationPublicWrapped</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="get /enterprises/{enterprise_id}/reputation/loa">client.Enterprises.Reputation.Loa.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#EnterpriseReputationLoaService.List">List</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, enterpriseID <a href="https://pkg.go.dev/builtin#string">string</a>) (\*<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#EnterpriseReputationLoaListResponse">EnterpriseReputationLoaListResponse</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 - <code title="post /enterprises/{enterprise_id}/reputation/loa">client.Enterprises.Reputation.Loa.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#EnterpriseReputationLoaService.Render">Render</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, enterpriseID <a href="https://pkg.go.dev/builtin#string">string</a>, body <a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4">telnyx</a>.<a href="https://pkg.go.dev/github.com/team-telnyx/telnyx-go/v4#EnterpriseReputationLoaRenderParams">EnterpriseReputationLoaRenderParams</a>) (\*http.Response, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
 
 ### Remediation
