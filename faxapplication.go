@@ -129,7 +129,7 @@ type FaxApplication struct {
 	//
 	// Any of "Latency", "Chicago, IL", "Ashburn, VA", "San Jose, CA", "Sydney,
 	// Australia", "Amsterdam, Netherlands", "London, UK", "Toronto, Canada",
-	// "Vancouver, Canada", "Frankfurt, Germany".
+	// "Frankfurt, Germany".
 	AnchorsiteOverride AnchorsiteOverride `json:"anchorsite_override"`
 	// A user-assigned name to help manage the application.
 	ApplicationName string `json:"application_name"`
@@ -314,7 +314,7 @@ type FaxApplicationNewParams struct {
 	//
 	// Any of "Latency", "Chicago, IL", "Ashburn, VA", "San Jose, CA", "Sydney,
 	// Australia", "Amsterdam, Netherlands", "London, UK", "Toronto, Canada",
-	// "Vancouver, Canada", "Frankfurt, Germany".
+	// "Frankfurt, Germany".
 	AnchorsiteOverride AnchorsiteOverride              `json:"anchorsite_override,omitzero"`
 	Inbound            FaxApplicationNewParamsInbound  `json:"inbound,omitzero"`
 	Outbound           FaxApplicationNewParamsOutbound `json:"outbound,omitzero"`
@@ -404,7 +404,7 @@ type FaxApplicationUpdateParams struct {
 	//
 	// Any of "Latency", "Chicago, IL", "Ashburn, VA", "San Jose, CA", "Sydney,
 	// Australia", "Amsterdam, Netherlands", "London, UK", "Toronto, Canada",
-	// "Vancouver, Canada", "Frankfurt, Germany".
+	// "Frankfurt, Germany".
 	AnchorsiteOverride AnchorsiteOverride                 `json:"anchorsite_override,omitzero"`
 	Inbound            FaxApplicationUpdateParamsInbound  `json:"inbound,omitzero"`
 	Outbound           FaxApplicationUpdateParamsOutbound `json:"outbound,omitzero"`

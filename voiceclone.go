@@ -131,6 +131,21 @@ func (r *VoiceCloneService) DownloadSample(ctx context.Context, id string, opts 
 	return res, err
 }
 
+// Clones a stored voice sample with any provider and model. The sample is cut per
+// model: 10 seconds, cut at a pause for Qwen3TTS, Bayan, and Resemble; up to 60
+// seconds for Ultra; as is for Minimax. For models that use a transcript
+// (Qwen3TTS, Bayan), `ref_text` is transcribed from that exact cut unless given.
+// Automatic transcription is available only in US data locality; elsewhere, Bayan
+// clones require `ref_text`. Preview the cut and its transcript with
+// `GET /voice_samples/{id}/reference`. Ultra clones return `202` with status
+// `pending`; all other models return `201` with status `active`.
+func (r *VoiceCloneService) FromSample(ctx context.Context, body VoiceCloneFromSampleParams, opts ...option.RequestOption) (res *VoiceCloneResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	path := "voice_clones/from_sample"
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
+	return res, err
+}
+
 // A voice clone object.
 type VoiceCloneData struct {
 	// Unique identifier for the voice clone.
@@ -166,9 +181,11 @@ type VoiceCloneData struct {
 	//
 	// Any of "voice_clone".
 	RecordType VoiceCloneDataRecordType `json:"record_type"`
-	// UUID of the source voice design. `null` for upload-based clones.
+	// UUID of the source voice design. `null` for clones created from an upload or a
+	// voice sample.
 	SourceVoiceDesignID string `json:"source_voice_design_id" api:"nullable" format:"uuid"`
-	// Version of the source voice design used. `null` for upload-based clones.
+	// Version of the source voice design used. `null` for clones created from an
+	// upload or a voice sample.
 	SourceVoiceDesignVersion int64 `json:"source_voice_design_version" api:"nullable"`
 	// Clone status. pending for Ultra clones while on-prem import is in progress,
 	// active once ready, failed if verification timed out, expired if not kept alive.
@@ -177,6 +194,9 @@ type VoiceCloneData struct {
 	Status VoiceCloneDataStatus `json:"status"`
 	// Timestamp when the voice clone was last updated.
 	UpdatedAt time.Time `json:"updated_at" format:"date-time"`
+	// UUID of the voice sample this clone was created from or backs, if any. Becomes
+	// `null` when that voice sample is deleted.
+	VoiceSampleID string `json:"voice_sample_id" api:"nullable" format:"uuid"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ID                       respjson.Field
@@ -194,6 +214,7 @@ type VoiceCloneData struct {
 		SourceVoiceDesignVersion respjson.Field
 		Status                   respjson.Field
 		UpdatedAt                respjson.Field
+		VoiceSampleID            respjson.Field
 		ExtraFields              map[string]respjson.Field
 		raw                      string
 	} `json:"-"`
@@ -429,8 +450,14 @@ const (
 )
 
 type VoiceCloneListParams struct {
+	// When `true`, only voice clones that `POST /voice_samples/from_clone` accepts:
+	// uploaded clones with their own stored audio that do not back a voice sample yet.
+	FilterImportable param.Opt[bool] `query:"filter[importable],omitzero" json:"-"`
 	// Case-insensitive substring filter on the name field.
 	FilterName param.Opt[string] `query:"filter[name],omitzero" json:"-"`
+	// Only voice clones created from, or turned into, this voice sample. A malformed
+	// ID returns an empty list.
+	FilterVoiceSampleID param.Opt[string] `query:"filter[voice_sample_id],omitzero" format:"uuid" json:"-"`
 	// Page number for pagination (1-based).
 	PageNumber param.Opt[int64] `query:"page[number],omitzero" json:"-"`
 	// Number of results per page.
@@ -811,3 +838,84 @@ func init() {
 		"language", "ar", "da", "de", "el", "en", "en-US", "es", "fi", "fr-fr", "he", "hi", "it", "ja", "ko", "ms", "nl", "no", "pl", "pt", "ru", "sv", "sw", "tr", "ur", "zh",
 	)
 }
+
+type VoiceCloneFromSampleParams struct {
+	// Name for the voice clone. Must not be blank and must be unique per organization
+	// and provider.
+	Name string `json:"name" api:"required"`
+	// UUID of the voice sample to clone from.
+	VoiceSampleID string `json:"voice_sample_id" api:"required" format:"uuid"`
+	// Optional custom label describing the voice style.
+	Label param.Opt[string] `json:"label,omitzero"`
+	// Clone language. Defaults to the voice sample's language, mapped to the model's
+	// language code (for example `en` becomes `en-US` for Resemble `Pro`). A language
+	// the model doesn't support returns `422`.
+	Language param.Opt[string] `json:"language,omitzero"`
+	// Exact transcript of this model's cut, overriding the automatic one. Preview the
+	// cut and its transcript with `GET /voice_samples/{id}/reference`. When omitted,
+	// the sample's own `ref_text` is used if the cut keeps the whole sample; otherwise
+	// the cut is transcribed automatically, in US data locality only. Bayan needs a
+	// transcript, so outside US data locality pass `ref_text` unless the sample's own
+	// `ref_text` applies.
+	RefText param.Opt[string] `json:"ref_text,omitzero"`
+	// Gender of the voice clone.
+	//
+	// Any of "male", "female", "neutral".
+	Gender VoiceCloneFromSampleParamsGender `json:"gender,omitzero"`
+	// Model to clone with. Valid `provider` and `model_id` pairs: `telnyx` with
+	// `Qwen3TTS`, `Ultra`, or `Bayan`; `minimax` with `speech-2.8-turbo`; `resemble`
+	// with `Pro`, `Turbo`, or `Urdu`. Any other pair returns `422`. Defaults to
+	// `Qwen3TTS` for `telnyx` or `speech-2.8-turbo` for `minimax`; required for
+	// `resemble`.
+	//
+	// Any of "Qwen3TTS", "Ultra", "Bayan", "speech-2.8-turbo", "Pro", "Turbo", "Urdu".
+	ModelID VoiceCloneFromSampleParamsModelID `json:"model_id,omitzero"`
+	// Voice clone provider. Defaults to `telnyx`.
+	//
+	// Any of "telnyx", "minimax", "resemble".
+	Provider VoiceCloneFromSampleParamsProvider `json:"provider,omitzero"`
+	paramObj
+}
+
+func (r VoiceCloneFromSampleParams) MarshalJSON() (data []byte, err error) {
+	type shadow VoiceCloneFromSampleParams
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *VoiceCloneFromSampleParams) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Gender of the voice clone.
+type VoiceCloneFromSampleParamsGender string
+
+const (
+	VoiceCloneFromSampleParamsGenderMale    VoiceCloneFromSampleParamsGender = "male"
+	VoiceCloneFromSampleParamsGenderFemale  VoiceCloneFromSampleParamsGender = "female"
+	VoiceCloneFromSampleParamsGenderNeutral VoiceCloneFromSampleParamsGender = "neutral"
+)
+
+// Model to clone with. Valid `provider` and `model_id` pairs: `telnyx` with
+// `Qwen3TTS`, `Ultra`, or `Bayan`; `minimax` with `speech-2.8-turbo`; `resemble`
+// with `Pro`, `Turbo`, or `Urdu`. Any other pair returns `422`. Defaults to
+// `Qwen3TTS` for `telnyx` or `speech-2.8-turbo` for `minimax`; required for
+// `resemble`.
+type VoiceCloneFromSampleParamsModelID string
+
+const (
+	VoiceCloneFromSampleParamsModelIDQwen3Tts       VoiceCloneFromSampleParamsModelID = "Qwen3TTS"
+	VoiceCloneFromSampleParamsModelIDUltra          VoiceCloneFromSampleParamsModelID = "Ultra"
+	VoiceCloneFromSampleParamsModelIDBayan          VoiceCloneFromSampleParamsModelID = "Bayan"
+	VoiceCloneFromSampleParamsModelIDSpeech2_8Turbo VoiceCloneFromSampleParamsModelID = "speech-2.8-turbo"
+	VoiceCloneFromSampleParamsModelIDPro            VoiceCloneFromSampleParamsModelID = "Pro"
+	VoiceCloneFromSampleParamsModelIDTurbo          VoiceCloneFromSampleParamsModelID = "Turbo"
+	VoiceCloneFromSampleParamsModelIDUrdu           VoiceCloneFromSampleParamsModelID = "Urdu"
+)
+
+// Voice clone provider. Defaults to `telnyx`.
+type VoiceCloneFromSampleParamsProvider string
+
+const (
+	VoiceCloneFromSampleParamsProviderTelnyx   VoiceCloneFromSampleParamsProvider = "telnyx"
+	VoiceCloneFromSampleParamsProviderMinimax  VoiceCloneFromSampleParamsProvider = "minimax"
+	VoiceCloneFromSampleParamsProviderResemble VoiceCloneFromSampleParamsProvider = "resemble"
+)
