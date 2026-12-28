@@ -2822,56 +2822,6 @@ const (
 	TranscriptionEngineGoogleConfigTranscriptionEngineGoogle TranscriptionEngineGoogleConfigTranscriptionEngine = "Google"
 )
 
-type TranscriptionEngineHumainConfigParam struct {
-	// The language of the audio to be transcribed. `codeswitch` enables Arabic/English
-	// code-switching. `auto` resolves server-side to code-switching.
-	//
-	// Any of "ar", "en", "codeswitch", "auto".
-	Language TranscriptionEngineHumainConfigLanguage `json:"language,omitzero"`
-	// Engine identifier for Humain transcription service
-	//
-	// Any of "Humain".
-	TranscriptionEngine TranscriptionEngineHumainConfigTranscriptionEngine `json:"transcription_engine,omitzero"`
-	// The model to use for transcription.
-	//
-	// Any of "humain/realtime".
-	TranscriptionModel TranscriptionEngineHumainConfigTranscriptionModel `json:"transcription_model,omitzero"`
-	paramObj
-}
-
-func (r TranscriptionEngineHumainConfigParam) MarshalJSON() (data []byte, err error) {
-	type shadow TranscriptionEngineHumainConfigParam
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *TranscriptionEngineHumainConfigParam) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// The language of the audio to be transcribed. `codeswitch` enables Arabic/English
-// code-switching. `auto` resolves server-side to code-switching.
-type TranscriptionEngineHumainConfigLanguage string
-
-const (
-	TranscriptionEngineHumainConfigLanguageAr         TranscriptionEngineHumainConfigLanguage = "ar"
-	TranscriptionEngineHumainConfigLanguageEn         TranscriptionEngineHumainConfigLanguage = "en"
-	TranscriptionEngineHumainConfigLanguageCodeswitch TranscriptionEngineHumainConfigLanguage = "codeswitch"
-	TranscriptionEngineHumainConfigLanguageAuto       TranscriptionEngineHumainConfigLanguage = "auto"
-)
-
-// Engine identifier for Humain transcription service
-type TranscriptionEngineHumainConfigTranscriptionEngine string
-
-const (
-	TranscriptionEngineHumainConfigTranscriptionEngineHumain TranscriptionEngineHumainConfigTranscriptionEngine = "Humain"
-)
-
-// The model to use for transcription.
-type TranscriptionEngineHumainConfigTranscriptionModel string
-
-const (
-	TranscriptionEngineHumainConfigTranscriptionModelHumainRealtime TranscriptionEngineHumainConfigTranscriptionModel = "humain/realtime"
-)
-
 type TranscriptionEngineParakeetConfigParam struct {
 	// Whether to send also interim results. If set to false, only final results will
 	// be sent.
@@ -3346,27 +3296,27 @@ const (
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type TranscriptionStartRequestTranscriptionEngineConfigUnionParam struct {
-	OfTranscriptionEngineGoogleConfig       *TranscriptionEngineGoogleConfigParam       `json:",omitzero,inline"`
-	OfTranscriptionEngineTelnyxConfig       *TranscriptionEngineTelnyxConfigParam       `json:",omitzero,inline"`
-	OfDeepgramNova2Config                   *DeepgramNova2ConfigParam                   `json:",omitzero,inline"`
-	OfDeepgramNova2SpecialtyConfig          *DeepgramNova2SpecialtyConfigParam          `json:",omitzero,inline"`
-	OfDeepgramNova3Config                   *DeepgramNova3ConfigParam                   `json:",omitzero,inline"`
-	OfDeepgramNova3MedicalConfig            *DeepgramNova3MedicalConfigParam            `json:",omitzero,inline"`
-	OfDeepgramFluxConfig                    *DeepgramFluxConfigParam                    `json:",omitzero,inline"`
-	OfDeepgramFluxMultiConfig               *DeepgramFluxMultiConfigParam               `json:",omitzero,inline"`
-	OfTranscriptionEngineAzureConfig        *TranscriptionEngineAzureConfigParam        `json:",omitzero,inline"`
-	OfTranscriptionEngineXAIConfig          *TranscriptionEngineXaiConfigParam          `json:",omitzero,inline"`
-	OfTranscriptionEngineAssemblyAIConfig   *TranscriptionEngineAssemblyaiConfigParam   `json:",omitzero,inline"`
-	OfTranscriptionEngineSpeechmaticsConfig *TranscriptionEngineSpeechmaticsConfigParam `json:",omitzero,inline"`
-	OfTranscriptionEngineSonioxConfig       *TranscriptionEngineSonioxConfigParam       `json:",omitzero,inline"`
-	OfTranscriptionEngineParakeetConfig     *TranscriptionEngineParakeetConfigParam     `json:",omitzero,inline"`
-	OfTranscriptionEngineHumainConfig       *TranscriptionEngineHumainConfigParam       `json:",omitzero,inline"`
-	OfTranscriptionEngineReson8Config       *TranscriptionEngineReson8ConfigParam       `json:",omitzero,inline"`
-	OfTranscriptionEngineFishAudioConfig    *TranscriptionEngineFishAudioConfigParam    `json:",omitzero,inline"`
-	OfTranscriptionEngineCohereConfig       *TranscriptionEngineCohereConfigParam       `json:",omitzero,inline"`
-	OfTranscriptionEngineAConfig            *TranscriptionEngineAConfigParam            `json:",omitzero,inline"`
-	OfTranscriptionEngineBConfig            *TranscriptionEngineBConfigParam            `json:",omitzero,inline"`
-	OfTranscriptionEngineCommunityConfig    *TranscriptionEngineCommunityConfigParam    `json:",omitzero,inline"`
+	OfTranscriptionEngineGoogleConfig       *TranscriptionEngineGoogleConfigParam                                                   `json:",omitzero,inline"`
+	OfTranscriptionEngineTelnyxConfig       *TranscriptionEngineTelnyxConfigParam                                                   `json:",omitzero,inline"`
+	OfDeepgramNova2Config                   *DeepgramNova2ConfigParam                                                               `json:",omitzero,inline"`
+	OfDeepgramNova2SpecialtyConfig          *DeepgramNova2SpecialtyConfigParam                                                      `json:",omitzero,inline"`
+	OfDeepgramNova3Config                   *DeepgramNova3ConfigParam                                                               `json:",omitzero,inline"`
+	OfDeepgramNova3MedicalConfig            *DeepgramNova3MedicalConfigParam                                                        `json:",omitzero,inline"`
+	OfDeepgramFluxConfig                    *DeepgramFluxConfigParam                                                                `json:",omitzero,inline"`
+	OfDeepgramFluxMultiConfig               *DeepgramFluxMultiConfigParam                                                           `json:",omitzero,inline"`
+	OfTranscriptionEngineAzureConfig        *TranscriptionEngineAzureConfigParam                                                    `json:",omitzero,inline"`
+	OfTranscriptionEngineXAIConfig          *TranscriptionEngineXaiConfigParam                                                      `json:",omitzero,inline"`
+	OfTranscriptionEngineAssemblyAIConfig   *TranscriptionEngineAssemblyaiConfigParam                                               `json:",omitzero,inline"`
+	OfTranscriptionEngineSpeechmaticsConfig *TranscriptionEngineSpeechmaticsConfigParam                                             `json:",omitzero,inline"`
+	OfTranscriptionEngineSonioxConfig       *TranscriptionEngineSonioxConfigParam                                                   `json:",omitzero,inline"`
+	OfTranscriptionEngineParakeetConfig     *TranscriptionEngineParakeetConfigParam                                                 `json:",omitzero,inline"`
+	OfTranscriptionEngineHumainConfig       *TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineHumainConfigParam `json:",omitzero,inline"`
+	OfTranscriptionEngineReson8Config       *TranscriptionEngineReson8ConfigParam                                                   `json:",omitzero,inline"`
+	OfTranscriptionEngineFishAudioConfig    *TranscriptionEngineFishAudioConfigParam                                                `json:",omitzero,inline"`
+	OfTranscriptionEngineCohereConfig       *TranscriptionEngineCohereConfigParam                                                   `json:",omitzero,inline"`
+	OfTranscriptionEngineAConfig            *TranscriptionEngineAConfigParam                                                        `json:",omitzero,inline"`
+	OfTranscriptionEngineBConfig            *TranscriptionEngineBConfigParam                                                        `json:",omitzero,inline"`
+	OfTranscriptionEngineCommunityConfig    *TranscriptionEngineCommunityConfigParam                                                `json:",omitzero,inline"`
 	paramUnion
 }
 
@@ -3823,13 +3773,50 @@ func init() {
 		apijson.Variant[TranscriptionEngineSpeechmaticsConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineSonioxConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineParakeetConfigParam](gjson.JSON),
-		apijson.Variant[TranscriptionEngineHumainConfigParam](gjson.JSON),
+		apijson.Variant[TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineHumainConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineReson8ConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineFishAudioConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineCohereConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineAConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineBConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineCommunityConfigParam](gjson.JSON),
+	)
+}
+
+type TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineHumainConfigParam struct {
+	// The language of the audio to be transcribed. `codeswitch` enables Arabic/English
+	// code-switching. `auto` resolves server-side to code-switching.
+	//
+	// Any of "ar", "en", "codeswitch", "auto".
+	Language string `json:"language,omitzero"`
+	// Engine identifier for Humain transcription service
+	//
+	// Any of "Humain".
+	TranscriptionEngine string `json:"transcription_engine,omitzero"`
+	// The model to use for transcription.
+	//
+	// Any of "humain/realtime".
+	TranscriptionModel string `json:"transcription_model,omitzero"`
+	paramObj
+}
+
+func (r TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineHumainConfigParam) MarshalJSON() (data []byte, err error) {
+	type shadow TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineHumainConfigParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineHumainConfigParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineHumainConfigParam](
+		"language", "ar", "en", "codeswitch", "auto",
+	)
+	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineHumainConfigParam](
+		"transcription_engine", "Humain",
+	)
+	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineHumainConfigParam](
+		"transcription_model", "humain/realtime",
 	)
 }
 
