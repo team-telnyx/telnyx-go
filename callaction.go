@@ -2150,19 +2150,15 @@ type TranscriptionConfigParam struct {
 	// code-switching; language codes (`en`, `es`, `de`, `fr`, `pt`, `it`, `tr`, `nl`,
 	// `sv`, `no`, `da`, `fi`, `hi`, `vi`, `ar`, `he`, `ja`, `zh`, `ur`, `ru`, `ko`,
 	// `ca`, `gl`, `ro`, `et`, `fa`, `yue`, `af`, `mr`, `zu`, `xh`, `nn`) bias the
-	// session to that language. For `humain/realtime`, supported values are `ar`,
-	// `en`, `codeswitch` (Arabic/English code-switching), and `auto` (resolves
-	// server-side to code-switching). Unlike other models, `humain/realtime` does not
-	// fall back to `auto` when `language` is omitted — omitting it applies `en`
-	// instead. For `reson8/turns`, supported values are `auto` (or unset) for
-	// automatic language detection, and the language codes `nl`, `en`, `fr`, `fy`,
-	// `de`, `it`, `pl`, `pt`, `es`, and `sv` to fix the transcription language. For
-	// `cohere/ar-stt`, supported values are `ar` and `en`; unlike other models, this
-	// model does not auto-detect and defaults to `ar` when `language` is omitted. For
-	// `speechmatics/linden-1`, there is no auto-detect; set a code from Speechmatics'
-	// Realtime language list (see `SpeechmaticsTranscriptionLanguage`); unset defaults
-	// to `en`, while an explicit `auto`, `auto_beta`, or `multi` is rejected (unlike
-	// `speechmatics/standard`, which defaults to `en`). For
+	// session to that language. For `reson8/turns`, supported values are `auto` (or
+	// unset) for automatic language detection, and the language codes `nl`, `en`,
+	// `fr`, `fy`, `de`, `it`, `pl`, `pt`, `es`, and `sv` to fix the transcription
+	// language. For `cohere/ar-stt`, supported values are `ar` and `en`; unlike other
+	// models, this model does not auto-detect and defaults to `ar` when `language` is
+	// omitted. For `speechmatics/linden-1`, there is no auto-detect; set a code from
+	// Speechmatics' Realtime language list (see `SpeechmaticsTranscriptionLanguage`);
+	// unset defaults to `en`, while an explicit `auto`, `auto_beta`, or `multi` is
+	// rejected (unlike `speechmatics/standard`, which defaults to `en`). For
 	// `fish/transcribe-stream-2`, supported values are `auto` (or unset) and `ar`,
 	// `cs`, `da`, `de`, `el`, `en`, `es`, `fa`, `fi`, `fr`, `hi`, `hu`, `id`, `it`,
 	// `ja`, `ko`, `mk`, `ms`, `nl`, `pl`, `pt`, `ro`, `ru`, `sv`, `th`, `tl`, `tr`,
@@ -2191,8 +2187,6 @@ type TranscriptionConfigParam struct {
 	//     detection.
 	//   - `omi-health/omi-med-stt-v1` for English-only medical transcription
 	//     (Parakeet-based).
-	//   - `humain/realtime` for live streaming transcription with native Arabic and
-	//     Arabic/English code-switching support.
 	//   - `reson8/turns` for live streaming turn-based transcription of 10 European
 	//     languages with automatic language detection.
 	//   - `fish/transcribe-stream-2` for live streaming turn-based transcription with
@@ -2244,8 +2238,6 @@ func (r *TranscriptionConfigParam) UnmarshalJSON(data []byte) error {
 //     detection.
 //   - `omi-health/omi-med-stt-v1` for English-only medical transcription
 //     (Parakeet-based).
-//   - `humain/realtime` for live streaming transcription with native Arabic and
-//     Arabic/English code-switching support.
 //   - `reson8/turns` for live streaming turn-based transcription of 10 European
 //     languages with automatic language detection.
 //   - `fish/transcribe-stream-2` for live streaming turn-based transcription with
@@ -2282,7 +2274,6 @@ const (
 	TranscriptionConfigModelSonioxSttRtV6                 TranscriptionConfigModel = "soniox/stt-rt-v6"
 	TranscriptionConfigModelNvidiaParakeetV3              TranscriptionConfigModel = "nvidia/parakeet-v3"
 	TranscriptionConfigModelOmiHealthOmiMedSttV1          TranscriptionConfigModel = "omi-health/omi-med-stt-v1"
-	TranscriptionConfigModelHumainRealtime                TranscriptionConfigModel = "humain/realtime"
 	TranscriptionConfigModelReson8Turns                   TranscriptionConfigModel = "reson8/turns"
 	TranscriptionConfigModelFishTranscribeStream2         TranscriptionConfigModel = "fish/transcribe-stream-2"
 	TranscriptionConfigModelCohereArStt                   TranscriptionConfigModel = "cohere/ar-stt"
@@ -3284,7 +3275,6 @@ const (
 	TranscriptionStartRequestTranscriptionEngineSpeechmatics TranscriptionStartRequestTranscriptionEngine = "Speechmatics"
 	TranscriptionStartRequestTranscriptionEngineSoniox       TranscriptionStartRequestTranscriptionEngine = "Soniox"
 	TranscriptionStartRequestTranscriptionEngineParakeet     TranscriptionStartRequestTranscriptionEngine = "Parakeet"
-	TranscriptionStartRequestTranscriptionEngineHumain       TranscriptionStartRequestTranscriptionEngine = "Humain"
 	TranscriptionStartRequestTranscriptionEngineReson8       TranscriptionStartRequestTranscriptionEngine = "Reson8"
 	TranscriptionStartRequestTranscriptionEngineCohere       TranscriptionStartRequestTranscriptionEngine = "Cohere"
 	TranscriptionStartRequestTranscriptionEngineFishAudio    TranscriptionStartRequestTranscriptionEngine = "FishAudio"
@@ -3296,27 +3286,26 @@ const (
 //
 // Use [param.IsOmitted] to confirm if a field is set.
 type TranscriptionStartRequestTranscriptionEngineConfigUnionParam struct {
-	OfTranscriptionEngineGoogleConfig       *TranscriptionEngineGoogleConfigParam                                                   `json:",omitzero,inline"`
-	OfTranscriptionEngineTelnyxConfig       *TranscriptionEngineTelnyxConfigParam                                                   `json:",omitzero,inline"`
-	OfDeepgramNova2Config                   *DeepgramNova2ConfigParam                                                               `json:",omitzero,inline"`
-	OfDeepgramNova2SpecialtyConfig          *DeepgramNova2SpecialtyConfigParam                                                      `json:",omitzero,inline"`
-	OfDeepgramNova3Config                   *DeepgramNova3ConfigParam                                                               `json:",omitzero,inline"`
-	OfDeepgramNova3MedicalConfig            *DeepgramNova3MedicalConfigParam                                                        `json:",omitzero,inline"`
-	OfDeepgramFluxConfig                    *DeepgramFluxConfigParam                                                                `json:",omitzero,inline"`
-	OfDeepgramFluxMultiConfig               *DeepgramFluxMultiConfigParam                                                           `json:",omitzero,inline"`
-	OfTranscriptionEngineAzureConfig        *TranscriptionEngineAzureConfigParam                                                    `json:",omitzero,inline"`
-	OfTranscriptionEngineXAIConfig          *TranscriptionEngineXaiConfigParam                                                      `json:",omitzero,inline"`
-	OfTranscriptionEngineAssemblyAIConfig   *TranscriptionEngineAssemblyaiConfigParam                                               `json:",omitzero,inline"`
-	OfTranscriptionEngineSpeechmaticsConfig *TranscriptionEngineSpeechmaticsConfigParam                                             `json:",omitzero,inline"`
-	OfTranscriptionEngineSonioxConfig       *TranscriptionEngineSonioxConfigParam                                                   `json:",omitzero,inline"`
-	OfTranscriptionEngineParakeetConfig     *TranscriptionEngineParakeetConfigParam                                                 `json:",omitzero,inline"`
-	OfTranscriptionEngineHumainConfig       *TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineHumainConfigParam `json:",omitzero,inline"`
-	OfTranscriptionEngineReson8Config       *TranscriptionEngineReson8ConfigParam                                                   `json:",omitzero,inline"`
-	OfTranscriptionEngineFishAudioConfig    *TranscriptionEngineFishAudioConfigParam                                                `json:",omitzero,inline"`
-	OfTranscriptionEngineCohereConfig       *TranscriptionEngineCohereConfigParam                                                   `json:",omitzero,inline"`
-	OfTranscriptionEngineAConfig            *TranscriptionEngineAConfigParam                                                        `json:",omitzero,inline"`
-	OfTranscriptionEngineBConfig            *TranscriptionEngineBConfigParam                                                        `json:",omitzero,inline"`
-	OfTranscriptionEngineCommunityConfig    *TranscriptionEngineCommunityConfigParam                                                `json:",omitzero,inline"`
+	OfTranscriptionEngineGoogleConfig       *TranscriptionEngineGoogleConfigParam       `json:",omitzero,inline"`
+	OfTranscriptionEngineTelnyxConfig       *TranscriptionEngineTelnyxConfigParam       `json:",omitzero,inline"`
+	OfDeepgramNova2Config                   *DeepgramNova2ConfigParam                   `json:",omitzero,inline"`
+	OfDeepgramNova2SpecialtyConfig          *DeepgramNova2SpecialtyConfigParam          `json:",omitzero,inline"`
+	OfDeepgramNova3Config                   *DeepgramNova3ConfigParam                   `json:",omitzero,inline"`
+	OfDeepgramNova3MedicalConfig            *DeepgramNova3MedicalConfigParam            `json:",omitzero,inline"`
+	OfDeepgramFluxConfig                    *DeepgramFluxConfigParam                    `json:",omitzero,inline"`
+	OfDeepgramFluxMultiConfig               *DeepgramFluxMultiConfigParam               `json:",omitzero,inline"`
+	OfTranscriptionEngineAzureConfig        *TranscriptionEngineAzureConfigParam        `json:",omitzero,inline"`
+	OfTranscriptionEngineXAIConfig          *TranscriptionEngineXaiConfigParam          `json:",omitzero,inline"`
+	OfTranscriptionEngineAssemblyAIConfig   *TranscriptionEngineAssemblyaiConfigParam   `json:",omitzero,inline"`
+	OfTranscriptionEngineSpeechmaticsConfig *TranscriptionEngineSpeechmaticsConfigParam `json:",omitzero,inline"`
+	OfTranscriptionEngineSonioxConfig       *TranscriptionEngineSonioxConfigParam       `json:",omitzero,inline"`
+	OfTranscriptionEngineParakeetConfig     *TranscriptionEngineParakeetConfigParam     `json:",omitzero,inline"`
+	OfTranscriptionEngineReson8Config       *TranscriptionEngineReson8ConfigParam       `json:",omitzero,inline"`
+	OfTranscriptionEngineFishAudioConfig    *TranscriptionEngineFishAudioConfigParam    `json:",omitzero,inline"`
+	OfTranscriptionEngineCohereConfig       *TranscriptionEngineCohereConfigParam       `json:",omitzero,inline"`
+	OfTranscriptionEngineAConfig            *TranscriptionEngineAConfigParam            `json:",omitzero,inline"`
+	OfTranscriptionEngineBConfig            *TranscriptionEngineBConfigParam            `json:",omitzero,inline"`
+	OfTranscriptionEngineCommunityConfig    *TranscriptionEngineCommunityConfigParam    `json:",omitzero,inline"`
 	paramUnion
 }
 
@@ -3335,7 +3324,6 @@ func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) MarshalJSO
 		u.OfTranscriptionEngineSpeechmaticsConfig,
 		u.OfTranscriptionEngineSonioxConfig,
 		u.OfTranscriptionEngineParakeetConfig,
-		u.OfTranscriptionEngineHumainConfig,
 		u.OfTranscriptionEngineReson8Config,
 		u.OfTranscriptionEngineFishAudioConfig,
 		u.OfTranscriptionEngineCohereConfig,
@@ -3376,8 +3364,6 @@ func (u *TranscriptionStartRequestTranscriptionEngineConfigUnionParam) asAny() a
 		return u.OfTranscriptionEngineSonioxConfig
 	} else if !param.IsOmitted(u.OfTranscriptionEngineParakeetConfig) {
 		return u.OfTranscriptionEngineParakeetConfig
-	} else if !param.IsOmitted(u.OfTranscriptionEngineHumainConfig) {
-		return u.OfTranscriptionEngineHumainConfig
 	} else if !param.IsOmitted(u.OfTranscriptionEngineReson8Config) {
 		return u.OfTranscriptionEngineReson8Config
 	} else if !param.IsOmitted(u.OfTranscriptionEngineFishAudioConfig) {
@@ -3488,8 +3474,6 @@ func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetLanguag
 		return (*string)(&vt.Language)
 	} else if vt := u.OfTranscriptionEngineSonioxConfig; vt != nil && vt.Language.Valid() {
 		return &vt.Language.Value
-	} else if vt := u.OfTranscriptionEngineHumainConfig; vt != nil {
-		return (*string)(&vt.Language)
 	} else if vt := u.OfTranscriptionEngineReson8Config; vt != nil {
 		return (*string)(&vt.Language)
 	} else if vt := u.OfTranscriptionEngineFishAudioConfig; vt != nil && vt.Language.Valid() {
@@ -3576,8 +3560,6 @@ func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetTranscr
 		return (*string)(&vt.TranscriptionEngine)
 	} else if vt := u.OfTranscriptionEngineParakeetConfig; vt != nil {
 		return (*string)(&vt.TranscriptionEngine)
-	} else if vt := u.OfTranscriptionEngineHumainConfig; vt != nil {
-		return (*string)(&vt.TranscriptionEngine)
 	} else if vt := u.OfTranscriptionEngineReson8Config; vt != nil {
 		return (*string)(&vt.TranscriptionEngine)
 	} else if vt := u.OfTranscriptionEngineFishAudioConfig; vt != nil {
@@ -3627,8 +3609,6 @@ func (u TranscriptionStartRequestTranscriptionEngineConfigUnionParam) GetTranscr
 	} else if vt := u.OfTranscriptionEngineSonioxConfig; vt != nil {
 		return (*string)(&vt.TranscriptionModel)
 	} else if vt := u.OfTranscriptionEngineParakeetConfig; vt != nil {
-		return (*string)(&vt.TranscriptionModel)
-	} else if vt := u.OfTranscriptionEngineHumainConfig; vt != nil {
 		return (*string)(&vt.TranscriptionModel)
 	} else if vt := u.OfTranscriptionEngineReson8Config; vt != nil {
 		return (*string)(&vt.TranscriptionModel)
@@ -3773,50 +3753,12 @@ func init() {
 		apijson.Variant[TranscriptionEngineSpeechmaticsConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineSonioxConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineParakeetConfigParam](gjson.JSON),
-		apijson.Variant[TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineHumainConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineReson8ConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineFishAudioConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineCohereConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineAConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineBConfigParam](gjson.JSON),
 		apijson.Variant[TranscriptionEngineCommunityConfigParam](gjson.JSON),
-	)
-}
-
-type TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineHumainConfigParam struct {
-	// The language of the audio to be transcribed. `codeswitch` enables Arabic/English
-	// code-switching. `auto` resolves server-side to code-switching.
-	//
-	// Any of "ar", "en", "codeswitch", "auto".
-	Language string `json:"language,omitzero"`
-	// Engine identifier for Humain transcription service
-	//
-	// Any of "Humain".
-	TranscriptionEngine string `json:"transcription_engine,omitzero"`
-	// The model to use for transcription.
-	//
-	// Any of "humain/realtime".
-	TranscriptionModel string `json:"transcription_model,omitzero"`
-	paramObj
-}
-
-func (r TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineHumainConfigParam) MarshalJSON() (data []byte, err error) {
-	type shadow TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineHumainConfigParam
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineHumainConfigParam) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-func init() {
-	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineHumainConfigParam](
-		"language", "ar", "en", "codeswitch", "auto",
-	)
-	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineHumainConfigParam](
-		"transcription_engine", "Humain",
-	)
-	apijson.RegisterFieldValidator[TranscriptionStartRequestTranscriptionEngineConfigTranscriptionEngineHumainConfigParam](
-		"transcription_model", "humain/realtime",
 	)
 }
 
@@ -5325,10 +5267,6 @@ type CallActionGatherUsingAIParams struct {
 	//     `voice_settings` to configure `speed` (0.7 to 1.3) and `reduce_silence`.
 	//   - **xAI:** Use `xAI.<VoiceId>` (e.g., `xAI.eve`). Available voices: `eve`,
 	//     `ara`, `rex`, `sal`, `leo`.
-	//   - **Humain:** Use `Humain.<VoiceId>` (e.g., `Humain.sara-ar`). Available voices:
-	//     `sara-en`, `abdulaziz-en`, `sara-ar`, `abdulaziz-ar`, `nourah-ar`,
-	//     `abdullah-ar`. Native Arabic (Saudi dialect) and English voices only — no
-	//     `ModelId` segment.
 	Voice param.Opt[string] `json:"voice,omitzero"`
 	// Assistant configuration including choice of LLM, custom instructions, and tools.
 	Assistant AssistantParam `json:"assistant,omitzero"`
@@ -5679,10 +5617,6 @@ type CallActionGatherUsingSpeakParams struct {
 	//     `voice_settings` to configure `speed` (0.7 to 1.3) and `reduce_silence`.
 	//   - **xAI:** Use `xAI.<VoiceId>` (e.g., `xAI.eve`). Available voices: `eve`,
 	//     `ara`, `rex`, `sal`, `leo`.
-	//   - **Humain:** Use `Humain.<VoiceId>` (e.g., `Humain.sara-ar`). Available voices:
-	//     `sara-en`, `abdulaziz-en`, `sara-ar`, `abdulaziz-ar`, `nourah-ar`,
-	//     `abdullah-ar`. Native Arabic (Saudi dialect) and English voices only — no
-	//     `ModelId` segment.
 	//
 	// For service_level basic, you may define the gender of the speaker (male or
 	// female).
@@ -6483,10 +6417,6 @@ type CallActionSpeakParams struct {
 	//     `voice_settings` to configure `speed` (0.7 to 1.3) and `reduce_silence`.
 	//   - **xAI:** Use `xAI.<VoiceId>` (e.g., `xAI.eve`). Available voices: `eve`,
 	//     `ara`, `rex`, `sal`, `leo`.
-	//   - **Humain:** Use `Humain.<VoiceId>` (e.g., `Humain.sara-ar`). Available voices:
-	//     `sara-en`, `abdulaziz-en`, `sara-ar`, `abdulaziz-ar`, `nourah-ar`,
-	//     `abdullah-ar`. Native Arabic (Saudi dialect) and English voices only — no
-	//     `ModelId` segment.
 	//
 	// For service_level basic, you may define the gender of the speaker (male or
 	// female).
@@ -7050,10 +6980,6 @@ type CallActionStartConversationRelayParams struct {
 	//     `voice_settings` to configure `speed` (0.7 to 1.3) and `reduce_silence`.
 	//   - **xAI:** Use `xAI.<VoiceId>` (e.g., `xAI.eve`). Available voices: `eve`,
 	//     `ara`, `rex`, `sal`, `leo`.
-	//   - **Humain:** Use `Humain.<VoiceId>` (e.g., `Humain.sara-ar`). Available voices:
-	//     `sara-en`, `abdulaziz-en`, `sara-ar`, `abdulaziz-ar`, `nourah-ar`,
-	//     `abdullah-ar`. Native Arabic (Saudi dialect) and English voices only — no
-	//     `ModelId` segment.
 	Voice param.Opt[string] `json:"voice,omitzero"`
 	// Custom parameters for the Conversation Relay session. Pass key-value data as
 	// `assistant.dynamic_variables` to make it available to the relay session.

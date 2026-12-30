@@ -9160,7 +9160,7 @@ type TranscriptionChallenger struct {
 	// `deepgram/nova-2`, `assemblyai/stt-3-7-realtime-agent` or its legacy aliases
 	// `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`, and
 	// `assemblyai/universal-streaming`, `xai/grok-stt`, `soniox/stt-rt-v4`,
-	// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, `reson8/turns`,
+	// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `reson8/turns`,
 	// `fish/transcribe-stream-2`) or both non-streaming (`azure/fast`,
 	// `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`, `cohere/ar-stt`,
 	// `distil-whisper/distil-large-v2`, `openai/whisper-large-v3-turbo`,
@@ -9171,8 +9171,8 @@ type TranscriptionChallenger struct {
 	// "assemblyai/stt-3-7-realtime-agent", "assemblyai/universal-3-6-pro",
 	// "assemblyai/universal-3-5-pro", "assemblyai/universal-streaming",
 	// "xai/grok-stt", "soniox/stt-rt-v4", "soniox/stt-rt-v5", "soniox/stt-rt-v6",
-	// "nvidia/parakeet-v3", "omi-health/omi-med-stt-v1", "humain/realtime",
-	// "reson8/turns", "fish/transcribe-stream-2", "cohere/ar-stt", "telnyx/basira",
+	// "nvidia/parakeet-v3", "omi-health/omi-med-stt-v1", "reson8/turns",
+	// "fish/transcribe-stream-2", "cohere/ar-stt", "telnyx/basira",
 	// "distil-whisper/distil-large-v2", "openai/whisper-large-v3-turbo".
 	Model TranscriptionChallengerModel `json:"model" api:"required"`
 	// The language this model transcribes. Omit it or set it to `null` to use the
@@ -9238,7 +9238,7 @@ func (r TranscriptionChallenger) ToParam() TranscriptionChallengerParam {
 // `deepgram/nova-2`, `assemblyai/stt-3-7-realtime-agent` or its legacy aliases
 // `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`, and
 // `assemblyai/universal-streaming`, `xai/grok-stt`, `soniox/stt-rt-v4`,
-// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, `reson8/turns`,
+// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `reson8/turns`,
 // `fish/transcribe-stream-2`) or both non-streaming (`azure/fast`,
 // `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`, `cohere/ar-stt`,
 // `distil-whisper/distil-large-v2`, `openai/whisper-large-v3-turbo`,
@@ -9261,7 +9261,6 @@ const (
 	TranscriptionChallengerModelSonioxSttRtV6                 TranscriptionChallengerModel = "soniox/stt-rt-v6"
 	TranscriptionChallengerModelNvidiaParakeetV3              TranscriptionChallengerModel = "nvidia/parakeet-v3"
 	TranscriptionChallengerModelOmiHealthOmiMedSttV1          TranscriptionChallengerModel = "omi-health/omi-med-stt-v1"
-	TranscriptionChallengerModelHumainRealtime                TranscriptionChallengerModel = "humain/realtime"
 	TranscriptionChallengerModelReson8Turns                   TranscriptionChallengerModel = "reson8/turns"
 	TranscriptionChallengerModelFishTranscribeStream2         TranscriptionChallengerModel = "fish/transcribe-stream-2"
 	TranscriptionChallengerModelCohereArStt                   TranscriptionChallengerModel = "cohere/ar-stt"
@@ -9306,7 +9305,7 @@ type TranscriptionChallengerParam struct {
 	// `deepgram/nova-2`, `assemblyai/stt-3-7-realtime-agent` or its legacy aliases
 	// `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`, and
 	// `assemblyai/universal-streaming`, `xai/grok-stt`, `soniox/stt-rt-v4`,
-	// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, `reson8/turns`,
+	// `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `reson8/turns`,
 	// `fish/transcribe-stream-2`) or both non-streaming (`azure/fast`,
 	// `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`, `cohere/ar-stt`,
 	// `distil-whisper/distil-large-v2`, `openai/whisper-large-v3-turbo`,
@@ -9317,8 +9316,8 @@ type TranscriptionChallengerParam struct {
 	// "assemblyai/stt-3-7-realtime-agent", "assemblyai/universal-3-6-pro",
 	// "assemblyai/universal-3-5-pro", "assemblyai/universal-streaming",
 	// "xai/grok-stt", "soniox/stt-rt-v4", "soniox/stt-rt-v5", "soniox/stt-rt-v6",
-	// "nvidia/parakeet-v3", "omi-health/omi-med-stt-v1", "humain/realtime",
-	// "reson8/turns", "fish/transcribe-stream-2", "cohere/ar-stt", "telnyx/basira",
+	// "nvidia/parakeet-v3", "omi-health/omi-med-stt-v1", "reson8/turns",
+	// "fish/transcribe-stream-2", "cohere/ar-stt", "telnyx/basira",
 	// "distil-whisper/distil-large-v2", "openai/whisper-large-v3-turbo".
 	Model TranscriptionChallengerModel `json:"model,omitzero" api:"required"`
 	// The language this model transcribes. Omit it or set it to `null` to use the
@@ -9440,13 +9439,13 @@ type TranscriptionFallbackModel struct {
 	// its legacy aliases `assemblyai/universal-3-6-pro`,
 	// `assemblyai/universal-3-5-pro`, and `assemblyai/universal-streaming`),
 	// `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`,
-	// `humain/realtime`, `reson8/turns`, or `fish/transcribe-stream-2`.
+	// `reson8/turns`, or `fish/transcribe-stream-2`.
 	//
 	// Any of "deepgram/flux", "deepgram/nova-3", "deepgram/nova-2",
 	// "assemblyai/stt-3-7-realtime-agent", "assemblyai/universal-3-6-pro",
 	// "assemblyai/universal-3-5-pro", "assemblyai/universal-streaming",
 	// "xai/grok-stt", "soniox/stt-rt-v4", "soniox/stt-rt-v5", "soniox/stt-rt-v6",
-	// "humain/realtime", "reson8/turns", "fish/transcribe-stream-2".
+	// "reson8/turns", "fish/transcribe-stream-2".
 	Model TranscriptionFallbackModelModel `json:"model" api:"required"`
 	// The language the fallback transcribes. Omit it or set it to `null` to use the
 	// language of `transcription.model`. The request is rejected when the fallback
@@ -9490,7 +9489,7 @@ func (r TranscriptionFallbackModel) ToParam() TranscriptionFallbackModelParam {
 // its legacy aliases `assemblyai/universal-3-6-pro`,
 // `assemblyai/universal-3-5-pro`, and `assemblyai/universal-streaming`),
 // `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`,
-// `humain/realtime`, `reson8/turns`, or `fish/transcribe-stream-2`.
+// `reson8/turns`, or `fish/transcribe-stream-2`.
 type TranscriptionFallbackModelModel string
 
 const (
@@ -9505,7 +9504,6 @@ const (
 	TranscriptionFallbackModelModelSonioxSttRtV4                 TranscriptionFallbackModelModel = "soniox/stt-rt-v4"
 	TranscriptionFallbackModelModelSonioxSttRtV5                 TranscriptionFallbackModelModel = "soniox/stt-rt-v5"
 	TranscriptionFallbackModelModelSonioxSttRtV6                 TranscriptionFallbackModelModel = "soniox/stt-rt-v6"
-	TranscriptionFallbackModelModelHumainRealtime                TranscriptionFallbackModelModel = "humain/realtime"
 	TranscriptionFallbackModelModelReson8Turns                   TranscriptionFallbackModelModel = "reson8/turns"
 	TranscriptionFallbackModelModelFishTranscribeStream2         TranscriptionFallbackModelModel = "fish/transcribe-stream-2"
 )
@@ -9521,13 +9519,13 @@ type TranscriptionFallbackModelParam struct {
 	// its legacy aliases `assemblyai/universal-3-6-pro`,
 	// `assemblyai/universal-3-5-pro`, and `assemblyai/universal-streaming`),
 	// `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`,
-	// `humain/realtime`, `reson8/turns`, or `fish/transcribe-stream-2`.
+	// `reson8/turns`, or `fish/transcribe-stream-2`.
 	//
 	// Any of "deepgram/flux", "deepgram/nova-3", "deepgram/nova-2",
 	// "assemblyai/stt-3-7-realtime-agent", "assemblyai/universal-3-6-pro",
 	// "assemblyai/universal-3-5-pro", "assemblyai/universal-streaming",
 	// "xai/grok-stt", "soniox/stt-rt-v4", "soniox/stt-rt-v5", "soniox/stt-rt-v6",
-	// "humain/realtime", "reson8/turns", "fish/transcribe-stream-2".
+	// "reson8/turns", "fish/transcribe-stream-2".
 	Model TranscriptionFallbackModelModel `json:"model,omitzero" api:"required"`
 	// The language the fallback transcribes. Omit it or set it to `null` to use the
 	// language of `transcription.model`. The request is rejected when the fallback
@@ -9576,15 +9574,11 @@ type TranscriptionSettings struct {
 	// `soniox/stt-rt-v5`, and `soniox/stt-rt-v6`, `auto` omits the language hint and
 	// lets Soniox auto-detect; ISO 639-1 codes (e.g. `en`, `es`) bias detection toward
 	// that language; `settings.language_hints` can pin multiple languages at once
-	// instead. For `humain/realtime`, supported values are `ar`, `en`, `codeswitch`
-	// (Arabic/English code-switching), and `auto` (resolves server-side to
-	// code-switching). Unlike other models, `humain/realtime` does not fall back to
-	// `auto` when `language` is omitted — omitting it applies `en` instead. For
-	// `reson8/turns`, supported values are `auto` (or unset) for automatic language
-	// detection, and the language codes `nl`, `en`, `fr`, `fy`, `de`, `it`, `pl`,
-	// `pt`, `es`, and `sv` to fix the transcription language. For `cohere/ar-stt`,
-	// supported values are `ar` and `en`; unlike other models, this model does not
-	// auto-detect and defaults to `ar` when `language` is omitted. For
+	// instead. For `reson8/turns`, supported values are `auto` (or unset) for
+	// automatic language detection, and the language codes `nl`, `en`, `fr`, `fy`,
+	// `de`, `it`, `pl`, `pt`, `es`, and `sv` to fix the transcription language. For
+	// `cohere/ar-stt`, supported values are `ar` and `en`; unlike other models, this
+	// model does not auto-detect and defaults to `ar` when `language` is omitted. For
 	// `speechmatics/linden-1`, there is no auto-detect; set a code from Speechmatics'
 	// Realtime language list (67 language codes, including `es-bilingual-en` for
 	// Spanish and English bilingual, and the spelling and script variants `en-US`,
@@ -9621,8 +9615,6 @@ type TranscriptionSettings struct {
 	//     language detection.
 	//   - `omi-health/omi-med-stt-v1` is an English-only medical transcription model
 	//     (Parakeet-based).
-	//   - `humain/realtime` is a streaming model with native Arabic and Arabic/English
-	//     code-switching support.
 	//   - `reson8/turns` is a turn-based streaming model covering 10 European languages
 	//     with automatic language detection.
 	//   - `fish/transcribe-stream-2` is a vendor-hosted turn-based streaming model that
@@ -9694,8 +9686,6 @@ func (r TranscriptionSettings) ToParam() TranscriptionSettingsParam {
 //     language detection.
 //   - `omi-health/omi-med-stt-v1` is an English-only medical transcription model
 //     (Parakeet-based).
-//   - `humain/realtime` is a streaming model with native Arabic and Arabic/English
-//     code-switching support.
 //   - `reson8/turns` is a turn-based streaming model covering 10 European languages
 //     with automatic language detection.
 //   - `fish/transcribe-stream-2` is a vendor-hosted turn-based streaming model that
@@ -9727,7 +9717,6 @@ const (
 	TranscriptionSettingsModelSonioxSttRtV6                 TranscriptionSettingsModel = "soniox/stt-rt-v6"
 	TranscriptionSettingsModelNvidiaParakeetV3              TranscriptionSettingsModel = "nvidia/parakeet-v3"
 	TranscriptionSettingsModelOmiHealthOmiMedSttV1          TranscriptionSettingsModel = "omi-health/omi-med-stt-v1"
-	TranscriptionSettingsModelHumainRealtime                TranscriptionSettingsModel = "humain/realtime"
 	TranscriptionSettingsModelReson8Turns                   TranscriptionSettingsModel = "reson8/turns"
 	TranscriptionSettingsModelFishTranscribeStream2         TranscriptionSettingsModel = "fish/transcribe-stream-2"
 	TranscriptionSettingsModelCohereArStt                   TranscriptionSettingsModel = "cohere/ar-stt"
@@ -9750,15 +9739,11 @@ type TranscriptionSettingsParam struct {
 	// `soniox/stt-rt-v5`, and `soniox/stt-rt-v6`, `auto` omits the language hint and
 	// lets Soniox auto-detect; ISO 639-1 codes (e.g. `en`, `es`) bias detection toward
 	// that language; `settings.language_hints` can pin multiple languages at once
-	// instead. For `humain/realtime`, supported values are `ar`, `en`, `codeswitch`
-	// (Arabic/English code-switching), and `auto` (resolves server-side to
-	// code-switching). Unlike other models, `humain/realtime` does not fall back to
-	// `auto` when `language` is omitted — omitting it applies `en` instead. For
-	// `reson8/turns`, supported values are `auto` (or unset) for automatic language
-	// detection, and the language codes `nl`, `en`, `fr`, `fy`, `de`, `it`, `pl`,
-	// `pt`, `es`, and `sv` to fix the transcription language. For `cohere/ar-stt`,
-	// supported values are `ar` and `en`; unlike other models, this model does not
-	// auto-detect and defaults to `ar` when `language` is omitted. For
+	// instead. For `reson8/turns`, supported values are `auto` (or unset) for
+	// automatic language detection, and the language codes `nl`, `en`, `fr`, `fy`,
+	// `de`, `it`, `pl`, `pt`, `es`, and `sv` to fix the transcription language. For
+	// `cohere/ar-stt`, supported values are `ar` and `en`; unlike other models, this
+	// model does not auto-detect and defaults to `ar` when `language` is omitted. For
 	// `speechmatics/linden-1`, there is no auto-detect; set a code from Speechmatics'
 	// Realtime language list (67 language codes, including `es-bilingual-en` for
 	// Spanish and English bilingual, and the spelling and script variants `en-US`,
@@ -9810,8 +9795,6 @@ type TranscriptionSettingsParam struct {
 	//     language detection.
 	//   - `omi-health/omi-med-stt-v1` is an English-only medical transcription model
 	//     (Parakeet-based).
-	//   - `humain/realtime` is a streaming model with native Arabic and Arabic/English
-	//     code-switching support.
 	//   - `reson8/turns` is a turn-based streaming model covering 10 European languages
 	//     with automatic language detection.
 	//   - `fish/transcribe-stream-2` is a vendor-hosted turn-based streaming model that

@@ -50,7 +50,7 @@ func NewTextToSpeechService(opts ...option.RequestOption) (r TextToSpeechService
 // parameters.
 //
 // Supported providers: `aws`, `telnyx`, `azure`, `elevenlabs`, `minimax`,
-// `resemble`, `xai`, `humain`, `soniox`.
+// `resemble`, `xai`, `soniox`.
 //
 // The Telnyx `Ultra` model supports 44 languages with emotion control, speed
 // adjustment, and volume control. Use the `telnyx` provider-specific parameters to
@@ -80,7 +80,7 @@ func (r *TextToSpeechService) ListVoices(ctx context.Context, query TextToSpeech
 // synthesize; receive JSON frames containing base64-encoded audio chunks.
 //
 // Supported providers: `aws`, `telnyx`, `azure`, `minimax`, `resemble`,
-// `elevenlabs`, `xai`, `humain`, `soniox`.
+// `elevenlabs`, `xai`, `soniox`.
 //
 // **Connection flow:**
 //
@@ -197,10 +197,6 @@ type TextToSpeechGenerateSpeechParams struct {
 	Azure TextToSpeechGenerateSpeechParamsAzure `json:"azure,omitzero"`
 	// ElevenLabs provider-specific parameters.
 	Elevenlabs TextToSpeechGenerateSpeechParamsElevenlabs `json:"elevenlabs,omitzero"`
-	// Humain provider-specific parameters. Unlike other providers, Humain has no
-	// format/sample-rate negotiation (output is always PCM16 24kHz mono) and no
-	// language parameter — language is fixed per voice.
-	Humain TextToSpeechGenerateSpeechParamsHumain `json:"humain,omitzero"`
 	// Minimax provider-specific parameters.
 	Minimax TextToSpeechGenerateSpeechParamsMinimax `json:"minimax,omitzero"`
 	// Determines the response format. `binary_output` returns raw audio bytes,
@@ -211,7 +207,7 @@ type TextToSpeechGenerateSpeechParams struct {
 	// TTS provider. Required unless `voice` is provided.
 	//
 	// Any of "aws", "telnyx", "azure", "elevenlabs", "minimax", "resemble", "xai",
-	// "humain", "soniox".
+	// "soniox".
 	Provider TextToSpeechGenerateSpeechParamsProvider `json:"provider,omitzero"`
 	// Resemble AI provider-specific parameters.
 	Resemble TextToSpeechGenerateSpeechParamsResemble `json:"resemble,omitzero"`
@@ -333,36 +329,6 @@ func (r *TextToSpeechGenerateSpeechParamsElevenlabs) UnmarshalJSON(data []byte) 
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Humain provider-specific parameters. Unlike other providers, Humain has no
-// format/sample-rate negotiation (output is always PCM16 24kHz mono) and no
-// language parameter — language is fixed per voice.
-//
-// The property VoiceID is required.
-type TextToSpeechGenerateSpeechParamsHumain struct {
-	// Humain voice identifier.
-	//
-	// Any of "sara-en", "abdulaziz-en", "sara-ar", "abdulaziz-ar", "nourah-ar",
-	// "abdullah-ar".
-	VoiceID string `json:"voice_id,omitzero" api:"required"`
-	// Time-to-first-byte eagerness, trading synthesis latency for quality.
-	TtfbEagerness param.Opt[float64] `json:"ttfb_eagerness,omitzero"`
-	paramObj
-}
-
-func (r TextToSpeechGenerateSpeechParamsHumain) MarshalJSON() (data []byte, err error) {
-	type shadow TextToSpeechGenerateSpeechParamsHumain
-	return param.MarshalObject(r, (*shadow)(&r))
-}
-func (r *TextToSpeechGenerateSpeechParamsHumain) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-func init() {
-	apijson.RegisterFieldValidator[TextToSpeechGenerateSpeechParamsHumain](
-		"voice_id", "sara-en", "abdulaziz-en", "sara-ar", "abdulaziz-ar", "nourah-ar", "abdullah-ar",
-	)
-}
-
 // Minimax provider-specific parameters.
 type TextToSpeechGenerateSpeechParamsMinimax struct {
 	// Language code to boost pronunciation for.
@@ -406,7 +372,6 @@ const (
 	TextToSpeechGenerateSpeechParamsProviderMinimax    TextToSpeechGenerateSpeechParamsProvider = "minimax"
 	TextToSpeechGenerateSpeechParamsProviderResemble   TextToSpeechGenerateSpeechParamsProvider = "resemble"
 	TextToSpeechGenerateSpeechParamsProviderXai        TextToSpeechGenerateSpeechParamsProvider = "xai"
-	TextToSpeechGenerateSpeechParamsProviderHumain     TextToSpeechGenerateSpeechParamsProvider = "humain"
 	TextToSpeechGenerateSpeechParamsProviderSoniox     TextToSpeechGenerateSpeechParamsProvider = "soniox"
 )
 
@@ -582,7 +547,7 @@ type TextToSpeechListVoicesParams struct {
 	// Filter voices by provider. If omitted, voices from all providers are returned.
 	//
 	// Any of "aws", "telnyx", "azure", "elevenlabs", "minimax", "resemble", "xai",
-	// "humain", "soniox".
+	// "soniox".
 	Provider TextToSpeechListVoicesParamsProvider `query:"provider,omitzero" json:"-"`
 	paramObj
 }
@@ -607,7 +572,6 @@ const (
 	TextToSpeechListVoicesParamsProviderMinimax    TextToSpeechListVoicesParamsProvider = "minimax"
 	TextToSpeechListVoicesParamsProviderResemble   TextToSpeechListVoicesParamsProvider = "resemble"
 	TextToSpeechListVoicesParamsProviderXai        TextToSpeechListVoicesParamsProvider = "xai"
-	TextToSpeechListVoicesParamsProviderHumain     TextToSpeechListVoicesParamsProvider = "humain"
 	TextToSpeechListVoicesParamsProviderSoniox     TextToSpeechListVoicesParamsProvider = "soniox"
 )
 
@@ -638,7 +602,7 @@ type TextToSpeechGetSpeechParams struct {
 	// provided.
 	//
 	// Any of "aws", "telnyx", "azure", "elevenlabs", "minimax", "resemble", "xai",
-	// "humain", "soniox".
+	// "soniox".
 	Provider TextToSpeechGetSpeechParamsProvider `query:"provider,omitzero" json:"-"`
 	paramObj
 }
@@ -674,6 +638,5 @@ const (
 	TextToSpeechGetSpeechParamsProviderMinimax    TextToSpeechGetSpeechParamsProvider = "minimax"
 	TextToSpeechGetSpeechParamsProviderResemble   TextToSpeechGetSpeechParamsProvider = "resemble"
 	TextToSpeechGetSpeechParamsProviderXai        TextToSpeechGetSpeechParamsProvider = "xai"
-	TextToSpeechGetSpeechParamsProviderHumain     TextToSpeechGetSpeechParamsProvider = "humain"
 	TextToSpeechGetSpeechParamsProviderSoniox     TextToSpeechGetSpeechParamsProvider = "soniox"
 )
