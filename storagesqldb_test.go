@@ -13,7 +13,7 @@ import (
 	"github.com/team-telnyx/telnyx-go/v4/option"
 )
 
-func TestStorageSqldbNew(t *testing.T) {
+func TestStorageSqldbNewWithOptionalParams(t *testing.T) {
 	t.Skip("Mock server tests are disabled")
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
@@ -27,7 +27,8 @@ func TestStorageSqldbNew(t *testing.T) {
 		option.WithAPIKey("My API Key"),
 	)
 	_, err := client.Storage.Sqldbs.New(context.TODO(), telnyx.StorageSqldbNewParams{
-		Name: "my-database",
+		Name:   "my-database",
+		Region: telnyx.String("us-east-2"),
 	})
 	if err != nil {
 		var apierr *telnyx.Error

@@ -81,8 +81,12 @@ type AIConversationMessageListResponse struct {
 	// The datetime the message was created on the conversation. This does not
 	// necesarily correspond to the time the message was sent. The best field to use to
 	// determine the time the end user experienced the message is `sent_at`.
-	CreatedAt time.Time                                                 `json:"created_at" format:"date-time"`
-	Metadata  map[string]AIConversationMessageListResponseMetadataUnion `json:"metadata"`
+	CreatedAt time.Time `json:"created_at" format:"date-time"`
+	// When the message turn ended. On user messages, the time end-of-speech was
+	// detected; on assistant messages, the time the response finished. Optional on
+	// message create; null while the message has not ended.
+	EndedAt  time.Time                                                 `json:"ended_at" api:"nullable" format:"date-time"`
+	Metadata map[string]AIConversationMessageListResponseMetadataUnion `json:"metadata"`
 	// The datetime the message was sent to the end user.
 	SentAt time.Time `json:"sent_at" format:"date-time"`
 	// Optional tool calls made by the assistant.
@@ -92,6 +96,7 @@ type AIConversationMessageListResponse struct {
 		Role        respjson.Field
 		Text        respjson.Field
 		CreatedAt   respjson.Field
+		EndedAt     respjson.Field
 		Metadata    respjson.Field
 		SentAt      respjson.Field
 		ToolCalls   respjson.Field

@@ -46,7 +46,7 @@ func NewWhatsappBusinessAccountService(opts ...option.RequestOption) (r Whatsapp
 	return
 }
 
-// Returns the configuration and status of the specified WhatsApp Business Account.
+// Retrieve the details of a specific WhatsApp Business Account.
 func (r *WhatsappBusinessAccountService) Get(ctx context.Context, id string, opts ...option.RequestOption) (res *WhatsappBusinessAccountGetResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if id == "" {
@@ -58,7 +58,8 @@ func (r *WhatsappBusinessAccountService) Get(ctx context.Context, id string, opt
 	return res, err
 }
 
-// Returns WhatsApp Business Accounts linked to the authenticated Telnyx account.
+// Retrieve a list of the WhatsApp Business Accounts (WABAs) connected to your
+// Telnyx account.
 func (r *WhatsappBusinessAccountService) List(ctx context.Context, query WhatsappBusinessAccountListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[WhatsappBusinessAccountListResponse], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
@@ -76,13 +77,13 @@ func (r *WhatsappBusinessAccountService) List(ctx context.Context, query Whatsap
 	return res, nil
 }
 
-// Returns WhatsApp Business Accounts linked to the authenticated Telnyx account.
+// Retrieve a list of the WhatsApp Business Accounts (WABAs) connected to your
+// Telnyx account.
 func (r *WhatsappBusinessAccountService) ListAutoPaging(ctx context.Context, query WhatsappBusinessAccountListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[WhatsappBusinessAccountListResponse] {
 	return pagination.NewDefaultFlatPaginationAutoPager(r.List(ctx, query, opts...))
 }
 
-// Unlinks and deletes the specified WhatsApp Business Account resource from
-// Telnyx.
+// Delete a WhatsApp Business Account connection from your Telnyx account.
 func (r *WhatsappBusinessAccountService) Delete(ctx context.Context, id string, opts ...option.RequestOption) (err error) {
 	opts = slices.Concat(r.Options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)

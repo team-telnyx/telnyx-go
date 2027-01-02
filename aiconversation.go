@@ -253,7 +253,7 @@ func (r *AIConversationListResponse) UnmarshalJSON(data []byte) error {
 
 type AIConversationGetConversationsInsightsResponse struct {
 	Data []AIConversationGetConversationsInsightsResponseData `json:"data" api:"required"`
-	Meta Meta                                                 `json:"meta" api:"required"`
+	Meta InferenceEmbeddingMeta                               `json:"meta" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Data        respjson.Field
@@ -402,7 +402,11 @@ func (r AIConversationListParams) URLQuery() (v url.Values, err error) {
 }
 
 type AIConversationAddMessageParams struct {
-	Role           string                                                 `json:"role" api:"required"`
+	Role string `json:"role" api:"required"`
+	// When the message turn ended. On user messages, the time end-of-speech was
+	// detected; on assistant messages, the time the response finished. Optional on
+	// message create; null while the message has not ended.
+	EndedAt        param.Opt[time.Time]                                   `json:"ended_at,omitzero" format:"date-time"`
 	Content        param.Opt[string]                                      `json:"content,omitzero"`
 	Name           param.Opt[string]                                      `json:"name,omitzero"`
 	SentAt         param.Opt[time.Time]                                   `json:"sent_at,omitzero" format:"date-time"`

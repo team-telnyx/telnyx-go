@@ -183,9 +183,18 @@ func TestCallActionAnswerWithOptionalParams(t *testing.T) {
 					TtsProvider:           telnyx.String("telnyx"),
 					Voice:                 telnyx.String("Telnyx.Ultra.alloy"),
 					VoiceSettings: telnyx.ConversationRelayLanguageVoiceSettingsUnionParam{
-						OfElevenlabs: &telnyx.ElevenLabsVoiceSettingsParam{
-							Type:      telnyx.ElevenLabsVoiceSettingsTypeElevenlabs,
-							APIKeyRef: telnyx.String("my_elevenlabs_api_key"),
+						OfElevenLabsVoiceSettings: &telnyx.ConversationRelayLanguageVoiceSettingsElevenLabsVoiceSettingsParam{
+							ElevenLabsVoiceSettingsParam: telnyx.ElevenLabsVoiceSettingsParam{
+								Type:      telnyx.ElevenLabsVoiceSettingsTypeElevenlabs,
+								APIKeyRef: telnyx.String("my_elevenlabs_api_key"),
+							},
+							BackgroundAudio: telnyx.ConversationRelayBackgroundAudioUnionParam{
+								OfPredefinedMedia: &telnyx.ConversationRelayBackgroundAudioPredefinedMediaParam{
+									Type:   "predefined_media",
+									Value:  "office",
+									Volume: 0.5,
+								},
+							},
 						},
 					},
 				}},
@@ -203,9 +212,18 @@ func TestCallActionAnswerWithOptionalParams(t *testing.T) {
 				TtsProvider: telnyx.String("telnyx"),
 				Voice:       telnyx.String("Telnyx.KokoroTTS.af"),
 				VoiceSettings: telnyx.ConversationRelayEmbeddedConfigVoiceSettingsUnionParam{
-					OfTelnyx: &telnyx.TelnyxVoiceSettingsParam{
-						Type:       telnyx.TelnyxVoiceSettingsTypeTelnyx,
-						VoiceSpeed: telnyx.Float(1),
+					OfElevenLabsVoiceSettings: &telnyx.ConversationRelayEmbeddedConfigVoiceSettingsElevenLabsVoiceSettingsParam{
+						ElevenLabsVoiceSettingsParam: telnyx.ElevenLabsVoiceSettingsParam{
+							Type:      telnyx.ElevenLabsVoiceSettingsTypeElevenlabs,
+							APIKeyRef: telnyx.String("my_elevenlabs_api_key"),
+						},
+						BackgroundAudio: telnyx.ConversationRelayBackgroundAudioUnionParam{
+							OfPredefinedMedia: &telnyx.ConversationRelayBackgroundAudioPredefinedMediaParam{
+								Type:   "predefined_media",
+								Value:  "office",
+								Volume: 0.5,
+							},
+						},
 					},
 				},
 			},
@@ -1207,9 +1225,18 @@ func TestCallActionStartConversationRelayWithOptionalParams(t *testing.T) {
 					TtsProvider:           telnyx.String("telnyx"),
 					Voice:                 telnyx.String("Telnyx.KokoroTTS.af"),
 					VoiceSettings: telnyx.ConversationRelayLanguageVoiceSettingsUnionParam{
-						OfElevenlabs: &telnyx.ElevenLabsVoiceSettingsParam{
-							Type:      telnyx.ElevenLabsVoiceSettingsTypeElevenlabs,
-							APIKeyRef: telnyx.String("my_elevenlabs_api_key"),
+						OfElevenLabsVoiceSettings: &telnyx.ConversationRelayLanguageVoiceSettingsElevenLabsVoiceSettingsParam{
+							ElevenLabsVoiceSettingsParam: telnyx.ElevenLabsVoiceSettingsParam{
+								Type:      telnyx.ElevenLabsVoiceSettingsTypeElevenlabs,
+								APIKeyRef: telnyx.String("my_elevenlabs_api_key"),
+							},
+							BackgroundAudio: telnyx.ConversationRelayBackgroundAudioUnionParam{
+								OfPredefinedMedia: &telnyx.ConversationRelayBackgroundAudioPredefinedMediaParam{
+									Type:   "predefined_media",
+									Value:  "office",
+									Volume: 0.5,
+								},
+							},
 						},
 					},
 				}},
@@ -1243,9 +1270,18 @@ func TestCallActionStartConversationRelayWithOptionalParams(t *testing.T) {
 				TtsProvider:           telnyx.String("telnyx"),
 				Voice:                 telnyx.String("Telnyx.KokoroTTS.af"),
 				VoiceSettings: telnyx.ConversationRelayLanguageVoiceSettingsUnionParam{
-					OfElevenlabs: &telnyx.ElevenLabsVoiceSettingsParam{
-						Type:      telnyx.ElevenLabsVoiceSettingsTypeElevenlabs,
-						APIKeyRef: telnyx.String("my_elevenlabs_api_key"),
+					OfElevenLabsVoiceSettings: &telnyx.ConversationRelayLanguageVoiceSettingsElevenLabsVoiceSettingsParam{
+						ElevenLabsVoiceSettingsParam: telnyx.ElevenLabsVoiceSettingsParam{
+							Type:      telnyx.ElevenLabsVoiceSettingsTypeElevenlabs,
+							APIKeyRef: telnyx.String("my_elevenlabs_api_key"),
+						},
+						BackgroundAudio: telnyx.ConversationRelayBackgroundAudioUnionParam{
+							OfPredefinedMedia: &telnyx.ConversationRelayBackgroundAudioPredefinedMediaParam{
+								Type:   "predefined_media",
+								Value:  "office",
+								Volume: 0.5,
+							},
+						},
 					},
 				},
 			}},
@@ -1267,9 +1303,18 @@ func TestCallActionStartConversationRelayWithOptionalParams(t *testing.T) {
 			URL:         telnyx.String("wss://example.com/conversation-relay"),
 			Voice:       telnyx.String("Telnyx.KokoroTTS.af"),
 			VoiceSettings: telnyx.CallActionStartConversationRelayParamsVoiceSettingsUnion{
-				OfTelnyx: &telnyx.TelnyxVoiceSettingsParam{
-					Type:       telnyx.TelnyxVoiceSettingsTypeTelnyx,
-					VoiceSpeed: telnyx.Float(1),
+				OfElevenLabsVoiceSettings: &telnyx.CallActionStartConversationRelayParamsVoiceSettingsElevenLabsVoiceSettings{
+					ElevenLabsVoiceSettingsParam: telnyx.ElevenLabsVoiceSettingsParam{
+						Type:      telnyx.ElevenLabsVoiceSettingsTypeElevenlabs,
+						APIKeyRef: telnyx.String("my_elevenlabs_api_key"),
+					},
+					BackgroundAudio: telnyx.ConversationRelayBackgroundAudioUnionParam{
+						OfPredefinedMedia: &telnyx.ConversationRelayBackgroundAudioPredefinedMediaParam{
+							Type:   "predefined_media",
+							Value:  "office",
+							Volume: 0.5,
+						},
+					},
 				},
 			},
 		},

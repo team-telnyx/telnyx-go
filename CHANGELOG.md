@@ -1,5 +1,18 @@
 # Changelog
 
+## [4.115.0](https://github.com/team-telnyx/telnyx-go/compare/v4.114.0...v4.115.0) (2027-01-02)
+
+
+### Features
+
+* promote from staging 9d86d8b ([a29ec90](https://github.com/team-telnyx/telnyx-go/commit/a29ec9088315bd42bfb66930f726ac7c9b324b8b))
+
+
+### Bug Fixes
+
+* **ci:** verify staging-only receipt removal during reconciliation ([#235](https://github.com/team-telnyx/telnyx-go/issues/235)) ([5c4bd5e](https://github.com/team-telnyx/telnyx-go/commit/5c4bd5e283b89e5267a5be2b9c59122dc55b096a))
+* **ci:** wait for active language analysis on provisional neutral CodeQL ([#240](https://github.com/team-telnyx/telnyx-go/issues/240)) ([77a6512](https://github.com/team-telnyx/telnyx-go/commit/77a651214db301ce819b8ff37acdcc31bbd213d0))
+
 ## [4.114.0](https://github.com/team-telnyx/telnyx-go/compare/v4.113.0...v4.114.0) (2026-12-16)
 
 

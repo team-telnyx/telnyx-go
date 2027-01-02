@@ -72,10 +72,14 @@ func TestMeetingSessionNewWithOptionalParams(t *testing.T) {
 		},
 		RecordingScreenshareParticipants: telnyx.MeetingSessionNewParamsRecordingScreenshareParticipantsOverlap,
 		RecordingView:                    telnyx.MeetingSessionNewParamsRecordingViewSpeakerView,
-		SpeakOnEnter:                     telnyx.String("x"),
-		SummarizeOnEnd:                   telnyx.Bool(true),
-		Voice:                            telnyx.String("x"),
-		WebhookURL:                       telnyx.String("https://example.com"),
+		SignIn: telnyx.MeetingSessionNewParamsSignIn{
+			LoginGroupID: "blg_Ab12Cd34Ef56Gh78",
+			Mode:         "only_if_required",
+		},
+		SpeakOnEnter:   telnyx.String("x"),
+		SummarizeOnEnd: telnyx.Bool(true),
+		Voice:          telnyx.String("x"),
+		WebhookURL:     telnyx.String("https://example.com"),
 	})
 	if err != nil {
 		var apierr *telnyx.Error

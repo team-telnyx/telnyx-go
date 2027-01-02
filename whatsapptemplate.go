@@ -39,8 +39,8 @@ func NewWhatsappTemplateService(opts ...option.RequestOption) (r WhatsappTemplat
 	return
 }
 
-// Creates a WhatsApp message template for review and subsequent use in template
-// messages.
+// Create a new WhatsApp message template. Templates must be approved by WhatsApp
+// before they can be used in messages.
 func (r *WhatsappTemplateService) New(ctx context.Context, body WhatsappTemplateNewParams, opts ...option.RequestOption) (res *WhatsappTemplateNewResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	path := "whatsapp/message_templates"
@@ -48,8 +48,7 @@ func (r *WhatsappTemplateService) New(ctx context.Context, body WhatsappTemplate
 	return res, err
 }
 
-// Returns WhatsApp message templates owned by the authenticated account, including
-// their current review state.
+// Retrieve the WhatsApp message templates for your WhatsApp Business Accounts.
 func (r *WhatsappTemplateService) List(ctx context.Context, query WhatsappTemplateListParams, opts ...option.RequestOption) (res *pagination.DefaultFlatPagination[shared.WhatsappTemplateData], err error) {
 	var raw *http.Response
 	opts = slices.Concat(r.Options, opts)
@@ -67,8 +66,7 @@ func (r *WhatsappTemplateService) List(ctx context.Context, query WhatsappTempla
 	return res, nil
 }
 
-// Returns WhatsApp message templates owned by the authenticated account, including
-// their current review state.
+// Retrieve the WhatsApp message templates for your WhatsApp Business Accounts.
 func (r *WhatsappTemplateService) ListAutoPaging(ctx context.Context, query WhatsappTemplateListParams, opts ...option.RequestOption) *pagination.DefaultFlatPaginationAutoPager[shared.WhatsappTemplateData] {
 	return pagination.NewDefaultFlatPaginationAutoPager(r.List(ctx, query, opts...))
 }
