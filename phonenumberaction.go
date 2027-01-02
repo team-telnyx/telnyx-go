@@ -66,6 +66,36 @@ func (r *PhoneNumberActionService) EnableEmergency(ctx context.Context, id strin
 	return res, err
 }
 
+// Disable dynamic emergency calling with PIDF-LO MIME on this phone number. If
+// standard emergency calling is active, its registered address and configuration
+// stay in effect. Send the request without a body.
+func (r *PhoneNumberActionService) UpdateDisablePidfloMime(ctx context.Context, id string, opts ...option.RequestOption) (res *PhoneNumberActionUpdateDisablePidfloMimeResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	if id == "" {
+		err = errors.New("missing required id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("phone_numbers/%s/actions/disable_pidflo_mime", url.PathEscape(id))
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPatch, path, nil, &res, opts...)
+	return res, err
+}
+
+// Enable dynamic emergency calling so the caller can supply a location in a
+// PIDF-LO MIME attachment in the SIP INVITE. The account must have accepted the
+// emergency calling terms, and the number must be eligible for updates. Numbers
+// using Operator Connect dynamic emergency calling are ineligible. Standard
+// emergency calling can remain active. Send the request without a body.
+func (r *PhoneNumberActionService) UpdateEnablePidfloMime(ctx context.Context, id string, opts ...option.RequestOption) (res *PhoneNumberActionUpdateEnablePidfloMimeResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	if id == "" {
+		err = errors.New("missing required id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("phone_numbers/%s/actions/enable_pidflo_mime", url.PathEscape(id))
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPatch, path, nil, &res, opts...)
+	return res, err
+}
+
 // Verifies ownership of the provided phone numbers and returns a mapping of
 // numbers to their IDs, plus a list of numbers not found in the account.
 func (r *PhoneNumberActionService) VerifyOwnership(ctx context.Context, body PhoneNumberActionVerifyOwnershipParams, opts ...option.RequestOption) (res *PhoneNumberActionVerifyOwnershipResponse, err error) {
@@ -74,45 +104,6 @@ func (r *PhoneNumberActionService) VerifyOwnership(ctx context.Context, body Pho
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
 	return res, err
 }
-
-// The emergency services settings for a phone number.
-type EmergencySettings struct {
-	// Identifies the address to be used with emergency services.
-	EmergencyAddressID string `json:"emergency_address_id"`
-	// Allows you to enable or disable emergency services on the phone number. In order
-	// to enable emergency services, you must also set an emergency_address_id.
-	EmergencyEnabled bool `json:"emergency_enabled"`
-	// Represents the state of the number regarding emergency activation.
-	//
-	// Any of "disabled", "active", "provisioning", "deprovisioning",
-	// "provisioning-failed".
-	EmergencyStatus EmergencySettingsEmergencyStatus `json:"emergency_status"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		EmergencyAddressID respjson.Field
-		EmergencyEnabled   respjson.Field
-		EmergencyStatus    respjson.Field
-		ExtraFields        map[string]respjson.Field
-		raw                string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r EmergencySettings) RawJSON() string { return r.JSON.raw }
-func (r *EmergencySettings) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// Represents the state of the number regarding emergency activation.
-type EmergencySettingsEmergencyStatus string
-
-const (
-	EmergencySettingsEmergencyStatusDisabled           EmergencySettingsEmergencyStatus = "disabled"
-	EmergencySettingsEmergencyStatusActive             EmergencySettingsEmergencyStatus = "active"
-	EmergencySettingsEmergencyStatusProvisioning       EmergencySettingsEmergencyStatus = "provisioning"
-	EmergencySettingsEmergencyStatusDeprovisioning     EmergencySettingsEmergencyStatus = "deprovisioning"
-	EmergencySettingsEmergencyStatusProvisioningFailed EmergencySettingsEmergencyStatus = "provisioning-failed"
-)
 
 type NumbersPhoneNumberWithVoiceSettings struct {
 	// Identifies the type of resource.
@@ -139,7 +130,7 @@ type NumbersPhoneNumberWithVoiceSettings struct {
 	// A customer reference string for customer look ups.
 	CustomerReference string `json:"customer_reference"`
 	// The emergency services settings for a phone number.
-	Emergency EmergencySettings `json:"emergency"`
+	Emergency NumbersPhoneNumberWithVoiceSettingsEmergency `json:"emergency"`
 	// The inbound_call_screening setting is a phone number configuration option
 	// variable that allows users to configure their settings to block or flag
 	// fraudulent calls. It can be set to disabled, reject_calls, or flag_calls. This
@@ -202,6 +193,38 @@ const (
 	NumbersPhoneNumberWithVoiceSettingsCallerIDNameLookupTierEnhanced NumbersPhoneNumberWithVoiceSettingsCallerIDNameLookupTier = "enhanced"
 )
 
+// The emergency services settings for a phone number.
+type NumbersPhoneNumberWithVoiceSettingsEmergency struct {
+	// Identifies the address to be used with emergency services.
+	EmergencyAddressID string `json:"emergency_address_id"`
+	// Allows you to enable or disable emergency services on the phone number. In order
+	// to enable emergency services, you must also set an emergency_address_id.
+	EmergencyEnabled bool `json:"emergency_enabled"`
+	// Represents the state of the number regarding emergency activation.
+	//
+	// Any of "disabled", "active", "provisioning", "deprovisioning",
+	// "provisioning-failed".
+	EmergencyStatus string `json:"emergency_status"`
+	// Whether dynamic emergency calling with PIDF-LO MIME is enabled for this phone
+	// number. If the field is omitted, the response does not report this setting.
+	PidfloMimeEnabled bool `json:"pidflo_mime_enabled"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		EmergencyAddressID respjson.Field
+		EmergencyEnabled   respjson.Field
+		EmergencyStatus    respjson.Field
+		PidfloMimeEnabled  respjson.Field
+		ExtraFields        map[string]respjson.Field
+		raw                string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r NumbersPhoneNumberWithVoiceSettingsEmergency) RawJSON() string { return r.JSON.raw }
+func (r *NumbersPhoneNumberWithVoiceSettingsEmergency) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // The inbound_call_screening setting is a phone number configuration option
 // variable that allows users to configure their settings to block or flag
 // fraudulent calls. It can be set to disabled, reject_calls, or flag_calls. This
@@ -221,6 +244,23 @@ const (
 	NumbersPhoneNumberWithVoiceSettingsUsagePaymentMethodPayPerMinute NumbersPhoneNumberWithVoiceSettingsUsagePaymentMethod = "pay-per-minute"
 	NumbersPhoneNumberWithVoiceSettingsUsagePaymentMethodChannel      NumbersPhoneNumberWithVoiceSettingsUsagePaymentMethod = "channel"
 )
+
+type PhoneNumberWithEmbeddedVoiceSettings struct {
+	Voice NumbersPhoneNumberWithVoiceSettings `json:"voice" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Voice       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+	NumbersPhoneNumberDetailed
+}
+
+// Returns the unmodified JSON received from the API
+func (r PhoneNumberWithEmbeddedVoiceSettings) RawJSON() string { return r.JSON.raw }
+func (r *PhoneNumberWithEmbeddedVoiceSettings) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 type PhoneNumberActionChangeBundleStatusResponse struct {
 	Data NumbersPhoneNumberWithVoiceSettings `json:"data"`
@@ -251,6 +291,38 @@ type PhoneNumberActionEnableEmergencyResponse struct {
 // Returns the unmodified JSON received from the API
 func (r PhoneNumberActionEnableEmergencyResponse) RawJSON() string { return r.JSON.raw }
 func (r *PhoneNumberActionEnableEmergencyResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type PhoneNumberActionUpdateDisablePidfloMimeResponse struct {
+	Data PhoneNumberWithEmbeddedVoiceSettings `json:"data" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Data        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r PhoneNumberActionUpdateDisablePidfloMimeResponse) RawJSON() string { return r.JSON.raw }
+func (r *PhoneNumberActionUpdateDisablePidfloMimeResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type PhoneNumberActionUpdateEnablePidfloMimeResponse struct {
+	Data PhoneNumberWithEmbeddedVoiceSettings `json:"data" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Data        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r PhoneNumberActionUpdateEnablePidfloMimeResponse) RawJSON() string { return r.JSON.raw }
+func (r *PhoneNumberActionUpdateEnablePidfloMimeResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

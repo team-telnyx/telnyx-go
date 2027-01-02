@@ -43,6 +43,8 @@ type AgentGatewayService struct {
 	PolicyAttachments AgentGatewayPolicyAttachmentService
 	// Teams on an instance: shared model lists, budgets, and rate limits.
 	Teams AgentGatewayTeamService
+	// Custom CA certificates an instance trusts for outbound HTTPS calls.
+	CaCertificates AgentGatewayCaCertificateService
 }
 
 // NewAgentGatewayService generates a new service that applies the given options to
@@ -58,6 +60,7 @@ func NewAgentGatewayService(opts ...option.RequestOption) (r AgentGatewayService
 	r.Policies = NewAgentGatewayPolicyService(opts...)
 	r.PolicyAttachments = NewAgentGatewayPolicyAttachmentService(opts...)
 	r.Teams = NewAgentGatewayTeamService(opts...)
+	r.CaCertificates = NewAgentGatewayCaCertificateService(opts...)
 	return
 }
 

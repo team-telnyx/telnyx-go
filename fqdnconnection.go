@@ -128,7 +128,7 @@ type FqdnConnection struct {
 	//
 	// Any of "Latency", "Chicago, IL", "Ashburn, VA", "San Jose, CA", "Sydney,
 	// Australia", "Amsterdam, Netherlands", "London, UK", "Toronto, Canada",
-	// "Vancouver, Canada", "Frankfurt, Germany".
+	// "Frankfurt, Germany".
 	AnchorsiteOverride AnchorsiteOverride `json:"anchorsite_override"`
 	// The uuid of the push credential for Android
 	AndroidPushCredentialID string `json:"android_push_credential_id" api:"nullable"`
@@ -881,7 +881,7 @@ type FqdnConnectionNewParams struct {
 	//
 	// Any of "Latency", "Chicago, IL", "Ashburn, VA", "San Jose, CA", "Sydney,
 	// Australia", "Amsterdam, Netherlands", "London, UK", "Toronto, Canada",
-	// "Vancouver, Canada", "Frankfurt, Germany".
+	// "Frankfurt, Germany".
 	AnchorsiteOverride AnchorsiteOverride `json:"anchorsite_override,omitzero"`
 	// Sets the type of DTMF digits sent from Telnyx to this Connection. Note that DTMF
 	// digits sent to Telnyx will be accepted in all formats.
@@ -1011,7 +1011,7 @@ type FqdnConnectionUpdateParams struct {
 	//
 	// Any of "Latency", "Chicago, IL", "Ashburn, VA", "San Jose, CA", "Sydney,
 	// Australia", "Amsterdam, Netherlands", "London, UK", "Toronto, Canada",
-	// "Vancouver, Canada", "Frankfurt, Germany".
+	// "Frankfurt, Germany".
 	AnchorsiteOverride AnchorsiteOverride `json:"anchorsite_override,omitzero"`
 	// Sets the type of DTMF digits sent from Telnyx to this Connection. Note that DTMF
 	// digits sent to Telnyx will be accepted in all formats.

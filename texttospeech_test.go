@@ -52,10 +52,6 @@ func TestTextToSpeechGenerateSpeechWithOptionalParams(t *testing.T) {
 				"foo": "bar",
 			},
 		},
-		Humain: telnyx.TextToSpeechGenerateSpeechParamsHumain{
-			VoiceID:       "sara-en",
-			TtfbEagerness: telnyx.Float(0),
-		},
 		Language: telnyx.String("string"),
 		Minimax: telnyx.TextToSpeechGenerateSpeechParamsMinimax{
 			LanguageBoost:  telnyx.String("string"),

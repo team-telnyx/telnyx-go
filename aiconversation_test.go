@@ -176,6 +176,7 @@ func TestAIConversationAddMessageWithOptionalParams(t *testing.T) {
 		telnyx.AIConversationAddMessageParams{
 			Role:    "Role",
 			Content: telnyx.String(""),
+			EndedAt: telnyx.Time(time.Now()),
 			Metadata: map[string]telnyx.AIConversationAddMessageParamsMetadataUnion{
 				"foo": {
 					OfString: telnyx.String("string"),

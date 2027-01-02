@@ -51,6 +51,7 @@ func TestAISandboxNewWithOptionalParams(t *testing.T) {
 				Exec:    nil,
 			},
 		},
+		Secrets: []string{"_1k__0"},
 		Tags: map[string]string{
 			"project": "llm-ft",
 		},

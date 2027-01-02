@@ -39,7 +39,7 @@ func NewWhatsappPhoneNumberCallingSettingService(opts ...option.RequestOption) (
 	return
 }
 
-// Returns the WhatsApp calling configuration for the specified phone number.
+// Retrieve the WhatsApp calling settings for a phone number.
 func (r *WhatsappPhoneNumberCallingSettingService) Get(ctx context.Context, phoneNumber string, opts ...option.RequestOption) (res *WhatsappPhoneNumberCallingSettingGetResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if phoneNumber == "" {
@@ -51,7 +51,8 @@ func (r *WhatsappPhoneNumberCallingSettingService) Get(ctx context.Context, phon
 	return res, err
 }
 
-// Enables or disables WhatsApp calling for the specified phone number.
+// Enable or disable WhatsApp calling for a phone number and manage its calling
+// configuration.
 func (r *WhatsappPhoneNumberCallingSettingService) Update(ctx context.Context, phoneNumber string, body WhatsappPhoneNumberCallingSettingUpdateParams, opts ...option.RequestOption) (res *WhatsappPhoneNumberCallingSettingUpdateResponse, err error) {
 	opts = slices.Concat(r.Options, opts)
 	if phoneNumber == "" {

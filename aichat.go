@@ -35,7 +35,11 @@ func NewAIChatService(opts ...option.RequestOption) (r AIChatService) {
 type BucketIDs struct {
 	// List of
 	// [embedded storage buckets](https://developers.telnyx.com/api-reference/embeddings/embed-documents)
-	// to use for retrieval-augmented generation.
+	// to use for retrieval-augmented generation. Multiple buckets can be searched
+	// through a single retrieval tool: list them all here. An assistant allows only
+	// one tool of type `retrieval` (HTTP 400 with error code 10015 otherwise), so a
+	// per-language or per-topic knowledge base is added by appending its bucket id to
+	// this array, not by attaching a second retrieval tool.
 	BucketIDs []string `json:"bucket_ids" api:"required"`
 	// The maximum number of results to retrieve as context for the language model.
 	MaxNumResults int64 `json:"max_num_results"`
@@ -67,7 +71,11 @@ func (r BucketIDs) ToParam() BucketIDsParam {
 type BucketIDsParam struct {
 	// List of
 	// [embedded storage buckets](https://developers.telnyx.com/api-reference/embeddings/embed-documents)
-	// to use for retrieval-augmented generation.
+	// to use for retrieval-augmented generation. Multiple buckets can be searched
+	// through a single retrieval tool: list them all here. An assistant allows only
+	// one tool of type `retrieval` (HTTP 400 with error code 10015 otherwise), so a
+	// per-language or per-topic knowledge base is added by appending its bucket id to
+	// this array, not by attaching a second retrieval tool.
 	BucketIDs []string `json:"bucket_ids,omitzero" api:"required"`
 	// The maximum number of results to retrieve as context for the language model.
 	MaxNumResults param.Opt[int64] `json:"max_num_results,omitzero"`

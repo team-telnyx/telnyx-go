@@ -72,7 +72,7 @@ func (r *SpeechToTextService) ListProviders(ctx context.Context, query SpeechToT
 // `Authorization: Bearer <API_KEY>` header.
 //
 // Supported engines: `Azure`, `Deepgram`, `Google`, `Telnyx`, `xAI`,
-// `Speechmatics`, `Soniox`, `Parakeet`, `Humain`, `Reson8`, `Cohere`, `FishAudio`.
+// `Speechmatics`, `Soniox`, `Parakeet`, `Reson8`, `Cohere`, `FishAudio`.
 //
 // **Connection flow:**
 //
@@ -256,7 +256,6 @@ const (
 	SpeechToTextListProvidersParamsProviderXai          SpeechToTextListProvidersParamsProvider = "xai"
 	SpeechToTextListProvidersParamsProviderSoniox       SpeechToTextListProvidersParamsProvider = "soniox"
 	SpeechToTextListProvidersParamsProviderParakeet     SpeechToTextListProvidersParamsProvider = "parakeet"
-	SpeechToTextListProvidersParamsProviderHumain       SpeechToTextListProvidersParamsProvider = "humain"
 	SpeechToTextListProvidersParamsProviderReson8       SpeechToTextListProvidersParamsProvider = "reson8"
 	SpeechToTextListProvidersParamsProviderFish         SpeechToTextListProvidersParamsProvider = "fish"
 	SpeechToTextListProvidersParamsProviderCohere       SpeechToTextListProvidersParamsProvider = "cohere"
@@ -276,7 +275,7 @@ type SpeechToTextGetTranscriptionParams struct {
 	// The transcription engine to use for processing the audio stream.
 	//
 	// Any of "Azure", "Deepgram", "Google", "Telnyx", "xAI", "Speechmatics", "Soniox",
-	// "Parakeet", "Humain", "Reson8", "Cohere", "FishAudio".
+	// "Parakeet", "Reson8", "Cohere", "FishAudio".
 	TranscriptionEngine SpeechToTextGetTranscriptionParamsTranscriptionEngine `query:"transcription_engine,omitzero" api:"required" json:"-"`
 	// Silence duration (in milliseconds) that triggers end-of-speech detection. When
 	// set, the engine uses this value to determine when a speaker has stopped talking.
@@ -317,8 +316,8 @@ type SpeechToTextGetTranscriptionParams struct {
 	// "medical_conversation", "medical_dictation", "openai/whisper-tiny",
 	// "openai/whisper-large-v3-turbo", "xai/grok-stt", "speechmatics/standard",
 	// "speechmatics/linden-1", "soniox/stt-rt-v4", "soniox/stt-rt-v6",
-	// "nvidia/parakeet-v3", "omi-health/omi-med-stt-v1", "humain/realtime",
-	// "reson8/turns", "fish/transcribe-stream-2", "cohere/ar-stt".
+	// "nvidia/parakeet-v3", "omi-health/omi-med-stt-v1", "reson8/turns",
+	// "fish/transcribe-stream-2", "cohere/ar-stt".
 	Model SpeechToTextGetTranscriptionParamsModel `query:"model,omitzero" json:"-"`
 	paramObj
 }
@@ -358,7 +357,6 @@ const (
 	SpeechToTextGetTranscriptionParamsTranscriptionEngineSpeechmatics SpeechToTextGetTranscriptionParamsTranscriptionEngine = "Speechmatics"
 	SpeechToTextGetTranscriptionParamsTranscriptionEngineSoniox       SpeechToTextGetTranscriptionParamsTranscriptionEngine = "Soniox"
 	SpeechToTextGetTranscriptionParamsTranscriptionEngineParakeet     SpeechToTextGetTranscriptionParamsTranscriptionEngine = "Parakeet"
-	SpeechToTextGetTranscriptionParamsTranscriptionEngineHumain       SpeechToTextGetTranscriptionParamsTranscriptionEngine = "Humain"
 	SpeechToTextGetTranscriptionParamsTranscriptionEngineReson8       SpeechToTextGetTranscriptionParamsTranscriptionEngine = "Reson8"
 	SpeechToTextGetTranscriptionParamsTranscriptionEngineCohere       SpeechToTextGetTranscriptionParamsTranscriptionEngine = "Cohere"
 	SpeechToTextGetTranscriptionParamsTranscriptionEngineFishAudio    SpeechToTextGetTranscriptionParamsTranscriptionEngine = "FishAudio"
@@ -388,7 +386,6 @@ const (
 	SpeechToTextGetTranscriptionParamsModelSonioxSttRtV6             SpeechToTextGetTranscriptionParamsModel = "soniox/stt-rt-v6"
 	SpeechToTextGetTranscriptionParamsModelNvidiaParakeetV3          SpeechToTextGetTranscriptionParamsModel = "nvidia/parakeet-v3"
 	SpeechToTextGetTranscriptionParamsModelOmiHealthOmiMedSttV1      SpeechToTextGetTranscriptionParamsModel = "omi-health/omi-med-stt-v1"
-	SpeechToTextGetTranscriptionParamsModelHumainRealtime            SpeechToTextGetTranscriptionParamsModel = "humain/realtime"
 	SpeechToTextGetTranscriptionParamsModelReson8Turns               SpeechToTextGetTranscriptionParamsModel = "reson8/turns"
 	SpeechToTextGetTranscriptionParamsModelFishTranscribeStream2     SpeechToTextGetTranscriptionParamsModel = "fish/transcribe-stream-2"
 	SpeechToTextGetTranscriptionParamsModelCohereArStt               SpeechToTextGetTranscriptionParamsModel = "cohere/ar-stt"
