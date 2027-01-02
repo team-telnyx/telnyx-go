@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"reflect"
 	"slices"
+	"strings"
 
 	"github.com/tidwall/gjson"
 )
@@ -41,9 +42,12 @@ func RegisterFieldValidator[T any, V string | bool | int | float64](fieldName st
 	var field reflect.StructField
 	found := false
 	for i := 0; i < parentType.NumField(); i++ {
-		ptag, ok := parseJSONStructTag(parentType.Field(i))
-		if ok && ptag.name == fieldName {
-			field = parentType.Field(i)
+		// Registration only needs the JSON name, not the decoder options.
+		candidate := parentType.Field(i)
+		raw, ok := candidate.Tag.Lookup(jsonStructTag)
+		name, _, _ := strings.Cut(raw, ",")
+		if ok && name == fieldName {
+			field = candidate
 			found = true
 			break
 		}
